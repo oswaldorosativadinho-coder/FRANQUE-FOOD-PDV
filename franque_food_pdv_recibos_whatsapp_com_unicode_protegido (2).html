@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Franque Food - Alimentação Escolar | PDV &amp; Nuvem</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fontes Fredoka e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+  <!-- Ícones Phosphor -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Fredoka', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            franque: {
+              orange: '#F37021',
+              orangeDark: '#D95B12',
+              orangeLight: '#FFF3EB',
+              green: '#1B6B2E',
+              greenDark: '#145223',
+              greenLight: '#EAF6ED',
+              cream: '#FBF9F2',
+              brown: '#6B2410',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #FBF9F2;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F4F0E4; }
+    ::-webkit-scrollbar-thumb { background: #D6CEB8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #F37021; }
+
+    .tab-active {
+      color: #1B6B2E !important;
+      background-color: #FBF9F2;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    @media (max-width: 768px) {
+      .mobile-nav-active {
+        color: #F37021 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-0">
+
+  <!-- TOAST / NOTIFICAÇÕES -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- CABEÇALHO OFICIAL FRANQUE FOOD -->
+  <header class="bg-gradient-to-r from-[#F37021] via-[#F37021] to-[#E66014] text-white shadow-md sticky top-0 z-30 border-b-4 border-[#1B6B2E]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2 sm:gap-3">
+
+      <!-- Logo Oficial: Emblema Ursinho SVG + Placa Creme -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-12 h-12 rounded-2xl bg-[#FBF9F2] p-1 flex items-center justify-center shrink-0 shadow-md border-2 border-[#6B2410]">
+          <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Ursinho Franque Food">
+            <path d="M28 22C18 22 12 30 14 40C15 44 18 47 21 49C19 55 19 62 21 69C25 85 43 102 60 109C77 102 95 85 99 69C101 62 101 55 99 49C102 47 105 44 106 40C108 30 102 22 92 22C85 22 79 26 76 31C71 29 65 28 60 28C55 28 49 29 44 31C41 26 35 22 28 22Z" fill="#FFFDF7" />
+            <circle cx="29" cy="36" r="13" fill="#6B2410" />
+            <circle cx="91" cy="36" r="13" fill="#6B2410" />
+            <circle cx="30" cy="37" r="7.5" fill="#F37021" />
+            <circle cx="90" cy="37" r="7.5" fill="#F37021" />
+            <path d="M23 56C23 38 39 29 60 29C81 29 97 38 97 56C97 78 78 96 60 104C42 96 23 78 23 56Z" fill="#D94814" stroke="#6B2410" stroke-width="5" />
+            <path d="M28 55C28 40 42 32 60 32C78 32 92 40 92 55C92 71 76 83 60 85C44 83 28 71 28 55Z" fill="#F37021" />
+            <ellipse cx="60" cy="67" rx="16" ry="13" fill="#FCE5B8" />
+            <circle cx="43" cy="54" r="4.2" fill="#4A1508" />
+            <circle cx="44.3" cy="52.6" r="1.3" fill="#FFFFFF" />
+            <circle cx="77" cy="54" r="4.2" fill="#4A1508" />
+            <circle cx="78.3" cy="52.6" r="1.3" fill="#FFFFFF" />
+            <ellipse cx="60" cy="61" rx="6.5" ry="4.5" fill="#6B2410" />
+            <ellipse cx="58.2" cy="59.6" rx="2" ry="1" fill="#F8B49A" />
+            <path d="M60 65.5V70M51 69.5C53.5 73 57.5 73 60 70C62.5 73 66.5 73 69 69.5" stroke="#6B2410" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <div class="bg-[#FBF9F2] px-3 py-1.5 rounded-2xl shadow-sm border border-[#6B2410]/20 truncate">
+          <h1 id="header-store-name" class="font-display font-bold text-lg sm:text-xl leading-none text-[#1B6B2E] tracking-tight truncate">
+            Franque Food
+          </h1>
+          <p id="header-store-subtitle" class="text-[11px] sm:text-xs font-extrabold text-[#F37021] leading-tight mt-0.5 truncate">
+            alimentação escolar
+          </p>
+        </div>
+      </div>
+
+      <!-- Navegação Desktop -->
+      <nav class="hidden md:flex items-center gap-1.5 h-11 bg-black/10 p-1 rounded-2xl">
+        <button onclick="switchTab('pdv')" id="desk-tab-pdv" class="h-full px-4 rounded-xl flex items-center gap-2 text-sm font-bold text-white/95 hover:text-white transition tab-active">
+          <i class="ph-bold ph-shopping-cart text-lg"></i> Vender (PDV)
+        </button>
+        <button onclick="switchTab('clientes')" id="desk-tab-clientes" class="h-full px-4 rounded-xl flex items-center gap-2 text-sm font-bold text-white/95 hover:text-white transition">
+          <i class="ph-bold ph-users text-lg"></i> Clientes &amp; Fiado
+        </button>
+        <button onclick="switchTab('produtos')" id="desk-tab-produtos" class="h-full px-4 rounded-xl flex items-center gap-2 text-sm font-bold text-white/95 hover:text-white transition">
+          <i class="ph-bold ph-package text-lg"></i> Produtos &amp; Estoque
+        </button>
+        <button onclick="switchTab('nuvem')" id="desk-tab-nuvem" class="h-full px-4 rounded-xl flex items-center gap-2 text-sm font-bold text-white/95 hover:text-white transition">
+          <i class="ph-bold ph-cloud-arrow-up text-lg"></i> Nuvem &amp; Config
+        </button>
+      </nav>
+
+      <!-- Indicador Status Nuvem / Local -->
+      <button onclick="switchTab('nuvem')" id="cloud-status-badge" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold flex items-center gap-1.5 shrink-0 shadow-sm hover:opacity-95 transition" title="Status da sincronização na nuvem">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" id="cloud-status-dot"></span>
+        <span id="cloud-status-text">Conectando...</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4">
+
+    <!-- ==================== ABA 1: PDV / VENDER ==================== -->
+    <section id="view-pdv" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Coluna Esquerda: Catálogo de Produtos (7 colunas) -->
+      <div class="lg:col-span-7 flex flex-col gap-3">
+        <!-- Busca + Botão Item Avulso -->
+        <div class="bg-white p-3 rounded-2xl shadow-sm border border-[#E6DFC8] flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#F37021] text-lg"></i>
+            <input type="text" id="pdv-search" oninput="renderPdvProducts()" placeholder="Buscar lanche, salgado, bebida..." class="w-full pl-10 pr-4 py-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#F37021]" />
+          </div>
+          <button onclick="openCustomItemModal()" class="px-4 py-2.5 bg-[#1B6B2E] hover:bg-[#145223] text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 shrink-0 transition shadow-sm">
+            <i class="ph-bold ph-plus-circle text-[#FCE5B8] text-lg"></i> Valor / Item Avulso
+          </button>
+        </div>
+
+        <!-- Filtros de Categoria -->
+        <div id="pdv-categories" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+        <!-- Grade de Produtos -->
+        <div id="pdv-products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- Coluna Direita: Carrinho e Fechamento (5 colunas) -->
+      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-[#E6DFC8] flex flex-col lg:sticky lg:top-24 overflow-hidden">
+        <!-- Seleção de Cliente -->
+        <div class="p-3.5 bg-[#FFF3EB] border-b border-[#F37021]/20 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-[#6B2410] flex items-center gap-1.5">
+              <i class="ph-fill ph-user-circle text-base text-[#F37021]"></i> Cliente / Aluno da Venda
+            </label>
+            <button onclick="openNewClientModal(true)" class="text-xs font-extrabold text-[#1B6B2E] hover:underline flex items-center gap-1">
+              <i class="ph-bold ph-plus"></i> Novo Cliente
+            </button>
+          </div>
+
+          <div class="relative">
+            <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input type="text" id="pdv-client-filter-input" oninput="filterPdvClientDropdown()" placeholder="Filtrar nome do cliente..." class="w-full pl-8 pr-3 py-1.5 bg-white/90 border border-[#F37021]/30 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-[#F37021]" />
+          </div>
+
+          <select id="pdv-client-select" onchange="onSelectPdvClient()" class="w-full p-2.5 bg-white border border-[#F37021]/40 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#F37021]">
+            <option value="">👤 Selecione um cliente ou venda avulsa...</option>
+          </select>
+
+          <!-- Card de Status do Saldo do Cliente Selecionado -->
+          <div id="pdv-client-balance-box" class="hidden p-2.5 rounded-xl border flex items-center justify-between">
+            <div>
+              <span class="text-xs font-semibold block opacity-80">Saldo atual na conta:</span>
+              <span id="pdv-client-balance-text" class="font-extrabold text-base">R$ 0,00</span>
+            </div>
+            <button onclick="quickAddCreditFromPdv()" class="px-2.5 py-1.5 bg-white/95 hover:bg-white rounded-lg text-xs font-extrabold shadow-sm border border-black/10 transition">
+              + Crédito / Quitar
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista de Itens no Carrinho -->
+        <div class="p-3.5 flex-1 max-h-[320px] overflow-y-auto divide-y divide-slate-100" id="pdv-cart-items"></div>
+
+        <!-- Rodapé do Carrinho -->
+        <div class="p-4 bg-[#FBF9F2] border-t border-[#E6DFC8] space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-600">Total do Consumo:</span>
+            <span id="pdv-cart-total" class="text-2xl font-extrabold text-[#1B6B2E]">R$ 0,00</span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2">
+            <button id="btn-finish-account" onclick="finishSale('account')" class="w-full py-3.5 px-4 bg-[#F37021] hover:bg-[#D95B12] disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm sm:text-base">
+              <i class="ph-bold ph-wallet text-xl"></i>
+              <span id="btn-finish-account-label">Lançar na Conta (Crédito / Fiado)</span>
+            </button>
+
+            <button id="btn-finish-cash" onclick="openInstantPayModal()" class="w-full py-3 px-4 bg-[#1B6B2E] hover:bg-[#145223] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold rounded-xl transition flex items-center justify-center gap-2 text-sm">
+              <i class="ph-bold ph-money text-lg text-[#FCE5B8]"></i>
+              <span>Pagamento na Hora (Pix / Dinheiro / Cartão)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 2: CLIENTES & CONTA CORRENTE ==================== -->
+    <section id="view-clientes" class="hidden space-y-4">
+      <!-- Resumo Rápido -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-white p-4 rounded-2xl border border-[#E6DFC8] shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-500 uppercase">Total a Receber (Fiado)</p>
+            <p id="clients-total-debt" class="text-xl font-extrabold text-[#DC2626] mt-0.5">R$ 0,00</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-red-50 text-[#DC2626] flex items-center justify-center text-xl">
+            <i class="ph-bold ph-trend-down"></i>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-[#E6DFC8] shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-500 uppercase">Créditos Pré-pagos</p>
+            <p id="clients-total-credit" class="text-xl font-extrabold text-[#1B6B2E] mt-0.5">R$ 0,00</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-[#EAF6ED] text-[#1B6B2E] flex items-center justify-center text-xl">
+            <i class="ph-bold ph-trend-up"></i>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-[#E6DFC8] shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-500 uppercase">Clientes Cadastrados</p>
+            <p id="clients-total-count" class="text-xl font-extrabold text-slate-800 mt-0.5">0</p>
+          </div>
+          <button onclick="openNewClientModal(false)" class="px-3.5 py-2.5 bg-[#F37021] hover:bg-[#D95B12] text-white font-bold rounded-xl text-sm flex items-center gap-1.5 shadow-sm transition">
+            <i class="ph-bold ph-user-plus text-lg"></i> Novo Cliente
+          </button>
+        </div>
+      </div>
+
+      <!-- Busca e Filtros -->
+      <div class="bg-white p-3.5 rounded-2xl border border-[#E6DFC8] shadow-sm flex flex-col md:flex-row gap-3 justify-between">
+        <div class="relative flex-1">
+          <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#F37021] text-lg"></i>
+          <input type="text" id="client-search" oninput="renderClientsList()" placeholder="Buscar cliente por nome, WhatsApp ou turma..." class="w-full pl-10 pr-4 py-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#F37021]" />
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto">
+          <button onclick="setClientFilter('all')" id="filter-client-all" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1B6B2E] text-white whitespace-nowrap">Todos</button>
+          <button onclick="setClientFilter('credit')" id="filter-client-credit" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#FBF9F2] text-slate-700 hover:bg-[#EAF6ED] border border-[#E6DFC8] whitespace-nowrap">🟢 Com Crédito (+)</button>
+          <button onclick="setClientFilter('debt')" id="filter-client-debt" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#FBF9F2] text-slate-700 hover:bg-[#FFF3EB] border border-[#E6DFC8] whitespace-nowrap">🔴 No Fiado (-)</button>
+          <button onclick="setClientFilter('zero')" id="filter-client-zero" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#FBF9F2] text-slate-700 hover:bg-slate-200 border border-[#E6DFC8] whitespace-nowrap">⚪ Zerados</button>
+        </div>
+      </div>
+
+      <!-- Lista de Clientes -->
+      <div id="clients-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- ==================== ABA 3: PRODUTOS & ESTOQUE ==================== -->
+    <section id="view-produtos" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-[#E6DFC8] shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-extrabold text-lg text-[#1B6B2E]">Cardápio &amp; Controle de Estoque</h2>
+          <p class="text-xs text-slate-500">Gerencie produtos, preços e quantidades em estoque. Vendas baixam automaticamente o estoque.</p>
+        </div>
+        <button onclick="openProductModal()" class="px-4 py-2.5 bg-[#F37021] hover:bg-[#D95B12] text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 shadow-sm transition">
+          <i class="ph-bold ph-plus-circle text-lg"></i> Cadastrar Produto
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-[#E6DFC8] shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#FFF3EB] border-b border-[#E6DFC8] text-xs font-extrabold text-[#6B2410] uppercase">
+                <th class="py-3 px-4">Produto</th>
+                <th class="py-3 px-4">Categoria</th>
+                <th class="py-3 px-4">Estoque</th>
+                <th class="py-3 px-4">Preço</th>
+                <th class="py-3 px-4 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="products-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 4: NUVEM & CONFIG ==================== -->
+    <section id="view-nuvem" class="hidden space-y-4 max-w-4xl mx-auto">
+
+      <!-- Card Status da Nuvem Firebase -->
+      <div class="bg-white p-5 rounded-3xl border border-[#E6DFC8] shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6DFC8] pb-4">
+          <div class="flex items-center gap-3">
+            <div id="cloud-card-icon" class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-2xl shrink-0">
+              <i class="ph-bold ph-cloud-arrow-up"></i>
+            </div>
+            <div>
+              <h2 class="font-extrabold text-lg text-slate-900">Sincronização na Nuvem (Firebase Firestore)</h2>
+              <p id="cloud-card-desc" class="text-xs text-slate-500">As credenciais do projeto <strong>franquefood-b6cff</strong> já vêm embutidas para conectar automaticamente sem precisar redigitar ao abrir.</p>
+            </div>
+          </div>
+          <span id="cloud-card-pill" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 self-start sm:self-center">
+            Conectando...
+          </span>
+        </div>
+
+        <!-- Botão de Sincronizar / Empurrar Dados Locais para Firestore -->
+        <div id="cloud-migration-box" class="p-4 rounded-2xl bg-[#EAF6ED] border-2 border-[#1B6B2E] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-sm text-[#1B6B2E] flex items-center gap-1.5">
+              <i class="ph-bold ph-arrows-clockwise text-lg"></i> Enviar / Sincronizar Dados Locais com a Nuvem
+            </h3>
+            <p class="text-xs text-slate-700 mt-0.5">Envia os clientes, produtos, estoque, histórico e configurações salvos neste dispositivo para o Firestore em 1 clique.</p>
+          </div>
+          <button onclick="migrateLocalToCloud()" id="btn-migrate-cloud" class="px-4 py-2.5 bg-[#1B6B2E] hover:bg-[#145223] text-white font-extrabold rounded-xl text-xs sm:text-sm shrink-0 shadow-sm transition flex items-center gap-2">
+            <i class="ph-bold ph-cloud-arrow-up text-lg"></i> Enviar dados locais para a Nuvem
+          </button>
+        </div>
+
+        <!-- Formulário de Configuração Firebase (Pré-preenchido com o projeto padrão) -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-[#6B2410]">Configuração do Projeto Firebase (Embutida &amp; Editável)</label>
+            <button type="button" onclick="resetToEmbeddedConfig()" class="text-xs font-bold text-[#1B6B2E] hover:underline flex items-center gap-1">
+              <i class="ph-bold ph-arrow-counter-clockwise"></i> Restaurar configuração padrão Franque Food
+            </button>
+          </div>
+
+          <div>
+            <textarea id="firebase-json-input" rows="3" oninput="parseFirebaseJsonPaste()" placeholder="Cole aqui outro bloco firebaseConfig caso deseje substituir..." class="w-full p-3 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#F37021]"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-0.5">apiKey *</label>
+              <input type="text" id="fb-apiKey" class="w-full p-2 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-0.5">authDomain</label>
+              <input type="text" id="fb-authDomain" class="w-full p-2 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-0.5">projectId *</label>
+              <input type="text" id="fb-projectId" class="w-full p-2 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-0.5">storageBucket</label>
+              <input type="text" id="fb-storageBucket" class="w-full p-2 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-0.5">messagingSenderId</label>
+              <input type="text" id="fb-messagingSenderId" class="w-full p-2 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-0.5">appId</label>
+              <input type="text" id="fb-appId" class="w-full p-2 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-xs font-mono" />
+            </div>
+            <div class="sm:col-span-2 md:col-span-3">
+              <label class="block text-[11px] font-bold text-slate-600 mb-0.5">measurementId (opcional)</label>
+              <input type="text" id="fb-measurementId" class="w-full p-2 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-xs font-mono" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button onclick="saveAndConnectFirebase()" class="px-5 py-3 bg-[#1B6B2E] hover:bg-[#145223] text-white font-extrabold rounded-xl text-sm shadow-sm flex items-center gap-2 transition">
+              <i class="ph-bold ph-plugs-connected text-lg"></i> Salvar / Aplicar Configuração
+            </button>
+            <button id="btn-disconnect-cloud" onclick="disconnectFirebase()" class="px-4 py-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-xs sm:text-sm transition">
+              Usar Apenas Modo Local
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Identidade da Loja & Recibos -->
+      <div class="bg-white p-5 rounded-3xl border border-[#E6DFC8] shadow-sm space-y-3">
+        <h3 class="font-extrabold text-base text-[#F37021] flex items-center gap-2">
+          <i class="ph-bold ph-storefront text-xl"></i> Identidade da Loja &amp; Recibos WhatsApp
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nome da Loja (Cabeçalho e Recibos)</label>
+            <input type="text" id="settings-store-name" class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm font-bold text-[#1B6B2E]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Subtítulo</label>
+            <input type="text" id="settings-store-subtitle" class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm font-semibold text-[#F37021]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Mensagem de Rodapé no Recibo WhatsApp (ex: Chave Pix)</label>
+          <input type="text" id="settings-receipt-footer" placeholder="Ex: Chave Pix: 11999998888 - Obrigado!" class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm" />
+        </div>
+        <button onclick="saveStoreSettings()" class="px-4 py-2.5 bg-[#F37021] hover:bg-[#D95B12] text-white font-bold rounded-xl text-xs sm:text-sm shadow-sm">
+          Salvar Identidade
+        </button>
+      </div>
+
+      <!-- Backup Manual & Planilha Excel -->
+      <div class="bg-white p-5 rounded-3xl border border-[#E6DFC8] shadow-sm space-y-3">
+        <h3 class="font-extrabold text-base text-[#1B6B2E] flex items-center gap-2">
+          <i class="ph-bold ph-shield-check text-xl"></i> Backup Manual &amp; Exportação Excel
+        </h3>
+        <p class="text-xs text-slate-500">Baixe cópias de segurança a qualquer momento ou gere uma planilha com o saldo atualizado de todos os clientes.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button onclick="exportBackupJSON()" class="p-3 bg-[#EAF6ED] hover:bg-[#d7eedd] border border-[#1B6B2E]/30 text-[#1B6B2E] font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition">
+            <i class="ph-bold ph-download-simple text-lg"></i> Exportar Backup (.json)
+          </button>
+          <label class="p-3 bg-[#FFF3EB] hover:bg-[#ffe4d1] border border-[#F37021]/30 text-[#6B2410] font-bold rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition">
+            <i class="ph-bold ph-upload-simple text-lg"></i> Restaurar Backup (.json)
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+          <button onclick="exportClientsCSV()" class="p-3 bg-[#FBF9F2] hover:bg-slate-100 border border-[#E6DFC8] text-slate-800 font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition">
+            <i class="ph-bold ph-file-xls text-lg text-[#1B6B2E]"></i> Exportar Clientes Excel (.csv)
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- NAVEGAÇÃO INFERIOR MOBILE -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t-2 border-[#F37021]/30 z-30 flex justify-around items-center h-16 px-1 shadow-lg">
+    <button onclick="switchTab('pdv')" id="mob-tab-pdv" class="flex flex-col items-center justify-center flex-1 py-1 text-slate-500 mobile-nav-active">
+      <i class="ph-fill ph-shopping-cart text-xl"></i>
+      <span class="text-[11px] font-bold mt-0.5">Vender</span>
+    </button>
+    <button onclick="switchTab('clientes')" id="mob-tab-clientes" class="flex flex-col items-center justify-center flex-1 py-1 text-slate-500">
+      <i class="ph-fill ph-users text-xl"></i>
+      <span class="text-[11px] font-bold mt-0.5">Clientes</span>
+    </button>
+    <button onclick="switchTab('produtos')" id="mob-tab-produtos" class="flex flex-col items-center justify-center flex-1 py-1 text-slate-500">
+      <i class="ph-fill ph-package text-xl"></i>
+      <span class="text-[11px] font-bold mt-0.5">Produtos</span>
+    </button>
+    <button onclick="switchTab('nuvem')" id="mob-tab-nuvem" class="flex flex-col items-center justify-center flex-1 py-1 text-slate-500">
+      <i class="ph-fill ph-cloud-arrow-up text-xl"></i>
+      <span class="text-[11px] font-bold mt-0.5">Nuvem</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODAIS DO SISTEMA                                                     -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. MODAL RECIBO WHATSAPP -->
+  <div id="modal-receipt" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border-2 border-[#1B6B2E]">
+      <div class="bg-[#1B6B2E] text-white p-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-xl">
+            <i class="ph-bold ph-check"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-base leading-tight">Lançamento Confirmado!</h3>
+            <p class="text-xs text-emerald-100">Comprovante pronto para WhatsApp</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-receipt')" class="p-1.5 rounded-lg hover:bg-white/10 transition">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-4 space-y-4 bg-[#FBF9F2]">
+        <div class="bg-[#efeae2] p-3.5 rounded-2xl border border-slate-200 max-h-72 overflow-y-auto">
+          <div class="bg-[#d9fdd3] text-slate-900 p-3 rounded-xl rounded-tr-none shadow-sm text-xs sm:text-sm whitespace-pre-wrap font-sans leading-relaxed" id="receipt-preview-text"></div>
+        </div>
+
+        <div id="receipt-no-phone-warn" class="hidden p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 flex items-center gap-2">
+          <i class="ph-bold ph-warning text-base shrink-0"></i>
+          <span>Cliente sem WhatsApp cadastrado. Ao tocar abaixo, você escolherá o contato no WhatsApp.</span>
+        </div>
+
+        <div class="space-y-2">
+          <a id="btn-send-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-4 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-extrabold rounded-xl shadow-md transition flex items-center justify-center gap-2.5 text-base">
+            <i class="ph-fill ph-whatsapp-logo text-2xl"></i>
+            <span>Enviar no WhatsApp</span>
+          </a>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyReceiptText()" class="py-2.5 px-3 bg-white hover:bg-slate-100 border border-[#E6DFC8] text-slate-800 font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+              <i class="ph-bold ph-copy text-base"></i> Copiar Texto
+            </button>
+            <button onclick="closeModal('modal-receipt')" class="py-2.5 px-3 bg-[#F37021] hover:bg-[#D95B12] text-white font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+              Concluir
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. MODAL DETALHES & EXTRATO DO CLIENTE -->
+  <div id="modal-client-detail" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-40 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-[#E6DFC8]">
+      <div class="p-4 sm:p-5 bg-[#F37021] text-white flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 id="detail-client-name" class="font-extrabold text-xl">Nome do Cliente</h3>
+            <button onclick="editCurrentClient()" class="p-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-xs text-white" title="Editar Cadastro">
+              <i class="ph-bold ph-pencil-simple"></i>
+            </button>
+          </div>
+          <p id="detail-client-info" class="text-xs text-orange-100 mt-0.5">WhatsApp • Observação</p>
+        </div>
+        <button onclick="closeModal('modal-client-detail')" class="p-2 rounded-xl bg-black/15 hover:bg-black/25 text-white">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-4 bg-[#FBF9F2] border-b border-[#E6DFC8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase text-slate-500 block">Saldo Atual na Conta</span>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span id="detail-client-balance" class="text-2xl font-extrabold">R$ 0,00</span>
+            <span id="detail-client-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full">Zerado</span>
+          </div>
+        </div>
+        <button onclick="openAddCreditModal()" class="px-4 py-3 bg-[#1B6B2E] hover:bg-[#145223] text-white font-extrabold rounded-xl text-sm shadow-sm flex items-center justify-center gap-2 transition">
+          <i class="ph-bold ph-plus-circle text-lg"></i>
+          <span>+ Adicionar Crédito / Quitar</span>
+        </button>
+      </div>
+
+      <div class="p-4 flex-1 overflow-y-auto space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Extrato / Histórico</h4>
+          <button onclick="deleteCurrentClient()" class="text-xs text-[#DC2626] hover:underline font-semibold">Excluir Cliente</button>
+        </div>
+        <div id="detail-client-history" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. MODAL ADICIONAR CRÉDITO / QUITAÇÃO DE FIADO -->
+  <div id="modal-add-credit" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="p-4 bg-[#1B6B2E] text-white flex items-center justify-between">
+        <h3 class="font-extrabold text-base flex items-center gap-2">
+          <i class="ph-bold ph-hand-coins text-xl"></i> Adicionar Crédito / Quitar Fiado
+        </h3>
+        <button onclick="closeModal('modal-add-credit')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitAddCredit(event)" class="p-4 space-y-4">
+        <div class="p-3 bg-[#FBF9F2] rounded-xl border border-[#E6DFC8] flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-600">Cliente: <strong id="credit-modal-client-name" class="text-slate-900"></strong></span>
+          <span id="credit-modal-current-bal" class="text-xs font-extrabold"></span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Valor Recebido (R$) *</label>
+          <input type="number" step="0.01" min="0.01" required id="credit-amount-input" oninput="updateCashbackPreview()" placeholder="0,00" class="w-full p-3 bg-white border border-slate-300 rounded-xl text-xl font-extrabold text-[#1B6B2E] focus:outline-none focus:ring-2 focus:ring-[#1B6B2E]" />
+          <div id="credit-quick-fill" class="mt-2 flex flex-wrap gap-1.5"></div>
+          <!-- Incentivo de Cashback Imediato de 10% em dinheiro/moedas físicas -->
+          <div class="mt-2.5 p-2.5 rounded-xl bg-[#FFF3EB] border border-[#F37021]/30 space-y-1.5">
+            <label class="flex items-center gap-2 text-xs font-bold text-[#6B2410] cursor-pointer">
+              <input type="checkbox" id="cash-10-bonus-checkbox" onchange="updateCashbackPreview()" class="rounded border-[#F37021] text-[#1B6B2E] focus:ring-[#F37021]" />
+              <span>Bônus / Cashback imediato de 10% em dinheiro físico ou moedas</span>
+            </label>
+            <p id="cash-10-bonus-preview" class="text-[11px] font-semibold text-[#1B6B2E] hidden"></p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Forma de Pagamento</label>
+          <select id="credit-method-input" onchange="updateCashbackPreview()" class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm font-semibold">
+            <option value="Pix">Pix</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Dinheiro / Moedas (Cashback 10%)">Dinheiro / Moedas (Cashback 10%)</option>
+            <option value="Cartão de Débito">Cartão de Débito</option>
+            <option value="Cartão de Crédito">Cartão de Crédito</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Observação (opcional)</label>
+          <input type="text" id="credit-note-input" placeholder="Ex: Quitação fiado do mês / Recarga de crédito" class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm" />
+        </div>
+
+        <button type="submit" class="w-full py-3.5 bg-[#1B6B2E] hover:bg-[#145223] text-white font-extrabold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+          <i class="ph-bold ph-check-circle text-xl"></i> Confirmar e Gerar Recibo
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. MODAL CADASTRO / EDIÇÃO DE CLIENTE -->
+  <div id="modal-client-form" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="p-4 bg-[#F37021] text-white flex items-center justify-between">
+        <h3 id="client-form-title" class="font-extrabold text-base">Novo Cliente</h3>
+        <button onclick="closeModal('modal-client-form')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+      <form onsubmit="saveClientForm(event)" class="p-4 space-y-3.5">
+        <input type="hidden" id="client-form-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nome Completo *</label>
+          <input type="text" required id="client-form-name" placeholder="Ex: Lucas Oliveira (5º Ano B)" class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#F37021]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp com DDD</label>
+          <input type="tel" id="client-form-phone" placeholder="Ex: 11999998888" class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#F37021]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Turma / Observação (opcional)</label>
+          <input type="text" id="client-form-note" placeholder="Ex: Manhã - Turma 301, Professor..." class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm" />
+        </div>
+        <div id="client-form-initial-bal-wrap">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Saldo Inicial (opcional)</label>
+          <input type="number" step="0.01" id="client-form-balance" placeholder="0,00" class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm" />
+          <p class="text-[11px] text-slate-500 mt-1">Positivo (ex: <b>50</b>) para crédito pré-pago, ou negativo (ex: <b>-30</b>) para fiado anterior.</p>
+        </div>
+        <button type="submit" class="w-full py-3 bg-[#1B6B2E] hover:bg-[#145223] text-white font-extrabold rounded-xl shadow-sm transition">
+          Salvar Cliente
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. MODAL ITEM / VALOR AVULSO -->
+  <div id="modal-custom-item" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden">
+      <div class="p-4 bg-[#1B6B2E] text-white flex items-center justify-between">
+        <h3 class="font-extrabold text-base">Lançar Valor / Item Avulso</h3>
+        <button onclick="closeModal('modal-custom-item')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+      <form onsubmit="addCustomItemToCart(event)" class="p-4 space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Descrição</label>
+          <input type="text" id="custom-item-name" placeholder="Ex: Lanche, Almoço, Consumo avulso..." class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm font-medium" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Valor Unitário (R$) *</label>
+            <input type="number" step="0.01" min="0.01" required id="custom-item-price" placeholder="0,00" class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-base font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Quantidade</label>
+            <input type="number" min="1" value="1" required id="custom-item-qty" class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-base font-bold" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 bg-[#F37021] hover:bg-[#D95B12] text-white font-extrabold rounded-xl shadow-sm">
+          Adicionar ao Carrinho
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. MODAL PAGAMENTO NA HORA -->
+  <div id="modal-instant-pay" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="p-4 bg-[#1B6B2E] text-white flex items-center justify-between">
+        <h3 class="font-extrabold text-base">Pagamento na Hora</h3>
+        <button onclick="closeModal('modal-instant-pay')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div class="p-3.5 bg-[#FBF9F2] rounded-2xl border border-[#E6DFC8] flex items-center justify-between">
+          <span class="text-sm font-semibold text-slate-600">Total a Pagar:</span>
+          <span id="instant-pay-total" class="text-2xl font-extrabold text-[#1B6B2E]">R$ 0,00</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Forma de Pagamento</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectInstantMethod('Pix')" id="pay-method-Pix" class="pay-method-btn py-2.5 px-2 rounded-xl border-2 border-[#F37021] bg-[#FFF3EB] text-[#6B2410] font-bold text-xs">Pix</button>
+            <button type="button" onclick="selectInstantMethod('Dinheiro')" id="pay-method-Dinheiro" class="pay-method-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs">Dinheiro</button>
+            <button type="button" onclick="selectInstantMethod('Cartão')" id="pay-method-Cartão" class="pay-method-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs">Cartão</button>
+          </div>
+        </div>
+
+        <div id="cash-change-box" class="hidden p-3 bg-[#EAF6ED] border border-[#1B6B2E]/30 rounded-xl space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-bold text-[#1B6B2E]">Valor Recebido (R$):</label>
+            <input type="number" step="0.01" id="cash-received-input" oninput="calcChange()" placeholder="0,00" class="w-32 p-2 bg-white border border-[#1B6B2E]/40 rounded-lg text-right font-extrabold text-sm" />
+          </div>
+          <div class="flex items-center justify-between border-t border-[#1B6B2E]/20 pt-2">
+            <span class="text-xs font-bold text-[#1B6B2E]">Troco a devolver:</span>
+            <span id="cash-change-result" class="text-base font-extrabold text-[#1B6B2E]">R$ 0,00</span>
+          </div>
+        </div>
+
+        <button onclick="finishSale('instant')" class="w-full py-3.5 bg-[#1B6B2E] hover:bg-[#145223] text-white font-extrabold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+          <i class="ph-bold ph-check-circle text-xl"></i> Confirmar Recebimento
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. MODAL CADASTRO / EDIÇÃO DE PRODUTO & ESTOQUE -->
+  <div id="modal-product-form" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="p-4 bg-[#F37021] text-white flex items-center justify-between">
+        <h3 id="product-form-title" class="font-extrabold text-base">Cadastrar Produto</h3>
+        <button onclick="closeModal('modal-product-form')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+      <form onsubmit="saveProductForm(event)" class="p-4 space-y-3.5">
+        <input type="hidden" id="product-form-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nome do Produto *</label>
+          <input type="text" required id="product-form-name" placeholder="Ex: Salgado Assado de Frango" class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm font-medium" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Preço de Venda (R$) *</label>
+            <input type="number" step="0.01" min="0.01" required id="product-form-price" placeholder="0,00" class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Estoque Inicial / Atual</label>
+            <input type="number" min="0" value="20" id="product-form-stock" class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm font-bold text-[#1B6B2E]" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Categoria (opcional)</label>
+            <input type="text" id="product-form-category" placeholder="Ex: Salgados, Bebidas..." class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Emoji</label>
+            <input type="text" id="product-form-emoji" value="🍎" maxlength="4" class="w-full p-2.5 bg-[#FBF9F2] border border-[#E6DFC8] rounded-xl text-center text-lg" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 bg-[#1B6B2E] hover:bg-[#145223] text-white font-extrabold rounded-xl shadow-sm">
+          Salvar Produto
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT MODULAR (FIREBASE SDK + CONFIG EMBUTIDA + FALLBACK LOCAL)  -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp, deleteApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Sequências Unicode puras para proteger emojis e caracteres especiais em qualquer arquivo/editor
+    const UNICODE_EMOJI = {
+      bear: '\uD83D\uDC3B',
+      apple: '\uD83C\uDF4E',
+      calendar: '\uD83D\uDCC5',
+      user: '\uD83D\uDC64',
+      checkMark: '\u2705',
+      moneyBag: '\uD83D\uDCB0',
+      banknote: '\uD83D\uDCB5',
+      memo: '\uD83D\uDCDD',
+      chart: '\uD83D\uDCCA',
+      card: '\uD83D\uDCB3',
+      gift: '\uD83C\uDF81',
+      bullet: '\u2022',
+      nbsp: '\u00A0'
+    };
+
+    // Configuração padrão do projeto Franque Food embutida no código
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCoqy2H_FbnsdYUCPVEqgYOUyfTUidT844",
+      authDomain: "franquefood-b6cff.firebaseapp.com",
+      projectId: "franquefood-b6cff",
+      storageBucket: "franquefood-b6cff.firebasestorage.app",
+      messagingSenderId: "161209821495",
+      appId: "1:161209821495:web:d32cd115f85c81045a12b2",
+      measurementId: "G-ED11T4SVK8"
+    };
+
+    const LOCAL_DATA_KEY = 'franque_food_pdv_v1';
+    const FB_CONFIG_KEY = 'franque_food_firebase_cfg_v1';
+    const FB_MANUAL_DISCONNECT_KEY = 'franque_food_fb_disconnected_v1';
+
+    let state = {
+      settings: {
+        storeName: 'Franque Food',
+        storeSubtitle: 'alimentação escolar',
+        receiptFooter: `Franque Food - Alimenta\u00E7\u00E3o Escolar ${UNICODE_EMOJI.bear}${UNICODE_EMOJI.apple}`
+      },
+      products: [],
+      clients: [],
+      transactions: []
+    };
+
+    let cloudMode = false;
+    let fbApp = null;
+    let db = null;
+    let unsubscribers = [];
+
+    let cart = [];
+    let selectedCategory = 'Todos';
+    let clientFilter = 'all';
+    let activeClientDetailId = null;
+    let instantPayMethod = 'Pix';
+    let lastGeneratedReceipt = '';
+    let selectClientAfterCreate = false;
+
+    function getActiveFirebaseConfig() {
+      const saved = localStorage.getItem(FB_CONFIG_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.apiKey && parsed.projectId) {
+            return { ...DEFAULT_FIREBASE_CONFIG, ...parsed };
+          }
+        } catch (e) {}
+      }
+      return { ...DEFAULT_FIREBASE_CONFIG };
+    }
+
+    function fillFirebaseFormInputs(cfg) {
+      const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId'];
+      keys.forEach(k => {
+        const el = document.getElementById(`fb-${k}`);
+        if (el) el.value = cfg[k] || '';
+      });
+    }
+
+    function getInitialDemoData() {
+      const isoNow = new Date().toISOString();
+      return {
+        settings: {
+          storeName: 'Franque Food',
+          storeSubtitle: 'alimentação escolar',
+          receiptFooter: `Franque Food - Alimenta\u00E7\u00E3o Escolar ${UNICODE_EMOJI.bear}${UNICODE_EMOJI.apple}`
+        },
+        products: [
+          { id: 'p1', name: 'Salgado Assado Frango', price: 7.50, stock: 25, category: 'Salgados', emoji: '🥐' },
+          { id: 'p2', name: 'Pão de Queijo Grande', price: 5.00, stock: 40, category: 'Salgados', emoji: '🧀' },
+          { id: 'p3', name: 'Sanduíche Natural', price: 9.00, stock: 15, category: 'Lanches', emoji: '🥪' },
+          { id: 'p4', name: 'Suco Natural 300ml', price: 6.50, stock: 30, category: 'Bebidas', emoji: '🍊' },
+          { id: 'p5', name: 'Achocolatado Caixinha', price: 5.50, stock: 24, category: 'Bebidas', emoji: '🧃' },
+          { id: 'p6', name: 'Salada de Frutas', price: 7.00, stock: 12, category: 'Saudáveis', emoji: '🍎' },
+          { id: 'p7', name: 'Prato Executivo Escolar', price: 18.00, stock: 20, category: 'Refeições', emoji: '🍱' },
+          { id: 'p8', name: 'Bolo Caseiro Fatia', price: 6.00, stock: 18, category: 'Doces', emoji: '🍰' }
+        ],
+        clients: [
+          { id: 'c1', name: 'Mariana Costa (Crédito)', phone: '11999991111', note: '6º Ano A - Manhã', balance: 35.00 },
+          { id: 'c2', name: 'Carlos Eduardo (Fiado)', phone: '11999992222', note: 'Prof. Matemática', balance: -24.50 }
+        ],
+        transactions: [
+          {
+            id: 't1',
+            date: isoNow,
+            type: 'credit',
+            clientId: 'c1',
+            clientName: 'Mariana Costa (Crédito)',
+            items: [],
+            amount: 50.00,
+            method: 'Pix',
+            note: 'Crédito inicial adiantado',
+            resultingBalance: 50.00
+          },
+          {
+            id: 't2',
+            date: isoNow,
+            type: 'consumption',
+            clientId: 'c1',
+            clientName: 'Mariana Costa (Crédito)',
+            items: [{ name: 'Salgado Assado Frango', qty: 2, price: 7.50 }],
+            amount: 15.00,
+            method: 'Conta Cliente',
+            resultingBalance: 35.00
+          },
+          {
+            id: 't3',
+            date: isoNow,
+            type: 'consumption',
+            clientId: 'c2',
+            clientName: 'Carlos Eduardo (Fiado)',
+            items: [
+              { name: 'Prato Executivo Escolar', qty: 1, price: 18.00 },
+              { name: 'Suco Natural 300ml', qty: 1, price: 6.50 }
+            ],
+            amount: 24.50,
+            method: 'Conta Cliente',
+            resultingBalance: -24.50
+          }
+        ]
+      };
+    }
+
+    function loadLocalState() {
+      const saved = localStorage.getItem(LOCAL_DATA_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          state.settings = parsed.settings || state.settings;
+          state.products = Array.isArray(parsed.products) ? parsed.products.map(p => ({ ...p, stock: typeof p.stock === 'number' ? p.stock : 20 })) : [];
+          state.clients = Array.isArray(parsed.clients) ? parsed.clients : [];
+          state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
+          return;
+        } catch (e) {
+          console.error('Erro ao ler dados locais:', e);
+        }
+      }
+      state = getInitialDemoData();
+      saveLocalState();
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(state));
+    }
+
+    async function connectToFirebase(cfg, notifyUser = false) {
+      if (!cfg || !cfg.apiKey || !cfg.projectId) {
+        updateCloudUI(false);
+        return false;
+      }
+
+      try {
+        unsubscribers.forEach(unsub => unsub());
+        unsubscribers = [];
+
+        if (getApps().length > 0) {
+          for (const existingApp of getApps()) {
+            await deleteApp(existingApp);
+          }
+        }
+
+        fbApp = initializeApp(cfg);
+        db = getFirestore(fbApp);
+
+        const unsubSettings = onSnapshot(doc(db, 'franquefood_config', 'store'), (snap) => {
+          if (snap.exists()) {
+            state.settings = { ...state.settings, ...snap.data() };
+            saveLocalState();
+            applyStoreBranding();
+            fillSettingsInputs();
+          }
+        }, (err) => handleCloudError(err));
+
+        const unsubProducts = onSnapshot(collection(db, 'franquefood_products'), (snap) => {
+          const list = [];
+          snap.forEach(d => {
+            const data = d.data();
+            list.push({ id: d.id, ...data, stock: typeof data.stock === 'number' ? data.stock : 20 });
+          });
+          if (list.length > 0 || !localStorage.getItem(LOCAL_DATA_KEY)) {
+            state.products = list;
+            saveLocalState();
+          }
+          renderPdvCategories();
+          renderPdvProducts();
+          renderProductsTable();
+        }, (err) => handleCloudError(err));
+
+        const unsubClients = onSnapshot(collection(db, 'franquefood_clients'), (snap) => {
+          const list = [];
+          snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+          if (list.length > 0 || !localStorage.getItem(LOCAL_DATA_KEY)) {
+            state.clients = list;
+            saveLocalState();
+          }
+          renderPdvClientSelect();
+          renderClientsList();
+          if (activeClientDetailId && document.getElementById('modal-client-detail').classList.contains('flex')) {
+            openClientDetail(activeClientDetailId);
+          }
+        }, (err) => handleCloudError(err));
+
+        const unsubTx = onSnapshot(collection(db, 'franquefood_transactions'), (snap) => {
+          const list = [];
+          snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+          list.sort((a, b) => new Date(b.date) - new Date(a.date));
+          if (list.length > 0 || !localStorage.getItem(LOCAL_DATA_KEY)) {
+            state.transactions = list;
+            saveLocalState();
+          }
+          if (activeClientDetailId && document.getElementById('modal-client-detail').classList.contains('flex')) {
+            openClientDetail(activeClientDetailId);
+          }
+        }, (err) => handleCloudError(err));
+
+        unsubscribers.push(unsubSettings, unsubProducts, unsubClients, unsubTx);
+
+        cloudMode = true;
+        localStorage.removeItem(FB_MANUAL_DISCONNECT_KEY);
+        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
+        updateCloudUI(true);
+
+        if (notifyUser) {
+          showToast('Nuvem Conectada automaticamente!');
+        }
+        return true;
+      } catch (err) {
+        console.error('Falha ao inicializar Firebase:', err);
+        cloudMode = false;
+        updateCloudUI(false);
+        if (notifyUser) {
+          showToast('Não foi possível conectar à nuvem. Usando modo local.', 'error');
+        }
+        return false;
+      }
+    }
+
+    function handleCloudError(err) {
+      if (err && err.code === 'permission-denied') {
+        showToast('Permissão negada no Firestore. Verifique as regras do Firebase.', 'error');
+      }
+    }
+
+    function updateCloudUI(connected) {
+      const badge = document.getElementById('cloud-status-badge');
+      const dot = document.getElementById('cloud-status-dot');
+      const text = document.getElementById('cloud-status-text');
+
+      const cardIcon = document.getElementById('cloud-card-icon');
+      const cardPill = document.getElementById('cloud-card-pill');
+      const btnDisconnect = document.getElementById('btn-disconnect-cloud');
+
+      if (connected) {
+        badge.className = 'px-3 py-2 rounded-xl bg-[#EAF6ED] text-[#1B6B2E] border border-[#1B6B2E]/40 text-xs font-extrabold flex items-center gap-1.5 shrink-0 shadow-sm hover:opacity-95 transition';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-[#1B6B2E]';
+        text.textContent = 'Nuvem Conectada';
+
+        cardIcon.className = 'w-12 h-12 rounded-2xl bg-[#EAF6ED] text-[#1B6B2E] flex items-center justify-center text-2xl shrink-0';
+        cardIcon.innerHTML = '<i class="ph-bold ph-cloud-check"></i>';
+        cardPill.className = 'px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#EAF6ED] text-[#1B6B2E] self-start sm:self-center';
+        cardPill.textContent = '\u25CF Nuvem Conectada';
+        btnDisconnect.classList.remove('hidden');
+      } else {
+        badge.className = 'px-3 py-2 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold flex items-center gap-1.5 shrink-0 shadow-sm hover:opacity-95 transition';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse';
+        text.textContent = 'Modo Local';
+
+        cardIcon.className = 'w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-2xl shrink-0';
+        cardIcon.innerHTML = '<i class="ph-bold ph-cloud-slash"></i>';
+        cardPill.className = 'px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 self-start sm:self-center';
+        cardPill.textContent = 'Modo Local Ativo';
+      }
+    }
+
+    window.migrateLocalToCloud = async function() {
+      if (!cloudMode || !db) {
+        const cfg = getActiveFirebaseConfig();
+        await connectToFirebase(cfg, false);
+      }
+      if (!cloudMode || !db) {
+        showToast('Sem conexão com a nuvem no momento.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-migrate-cloud');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin text-lg"></i> Sincronizando com Nuvem...';
+
+      try {
+        const batch = writeBatch(db);
+        if (state.settings) {
+          batch.set(doc(db, 'franquefood_config', 'store'), state.settings);
+        }
+        (state.products || []).forEach(p => {
+          batch.set(doc(db, 'franquefood_products', p.id), p);
+        });
+        (state.clients || []).forEach(c => {
+          batch.set(doc(db, 'franquefood_clients', c.id), c);
+        });
+        (state.transactions || []).forEach(t => {
+          batch.set(doc(db, 'franquefood_transactions', t.id), t);
+        });
+
+        await batch.commit();
+        showToast('Dados sincronizados com a nuvem no Firestore!');
+      } catch (err) {
+        console.error('Erro ao sincronizar com nuvem:', err);
+        showToast('Erro ao enviar para a nuvem. Verifique as regras do Firestore.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="ph-bold ph-cloud-arrow-up text-lg"></i> Enviar dados locais para a Nuvem';
+      }
+    };
+
+    async function persistClient(client) {
+      const idx = state.clients.findIndex(c => c.id === client.id);
+      if (idx >= 0) state.clients[idx] = client;
+      else state.clients.push(client);
+      saveLocalState();
+
+      if (cloudMode && db) {
+        try {
+          await setDoc(doc(db, 'franquefood_clients', client.id), client);
+        } catch (err) {
+          handleCloudError(err);
+        }
+      } else {
+        renderAll();
+      }
+    }
+
+    async function removeClientById(clientId) {
+      state.clients = state.clients.filter(c => c.id !== clientId);
+      saveLocalState();
+
+      if (cloudMode && db) {
+        try {
+          await deleteDoc(doc(db, 'franquefood_clients', clientId));
+        } catch (err) {
+          handleCloudError(err);
+        }
+      } else {
+        renderAll();
+      }
+    }
+
+    async function persistProduct(prod) {
+      const normalized = { ...prod, stock: typeof prod.stock === 'number' ? prod.stock : 0 };
+      const idx = state.products.findIndex(p => p.id === normalized.id);
+      if (idx >= 0) state.products[idx] = normalized;
+      else state.products.push(normalized);
+      saveLocalState();
+
+      if (cloudMode && db) {
+        try {
+          await setDoc(doc(db, 'franquefood_products', normalized.id), normalized);
+        } catch (err) {
+          handleCloudError(err);
+        }
+      } else {
+        renderAll();
+      }
+    }
+
+    async function removeProductById(prodId) {
+      state.products = state.products.filter(p => p.id !== prodId);
+      saveLocalState();
+
+      if (cloudMode && db) {
+        try {
+          await deleteDoc(doc(db, 'franquefood_products', prodId));
+        } catch (err) {
+          handleCloudError(err);
+        }
+      } else {
+        renderAll();
+      }
+    }
+
+    async function persistTransaction(tx) {
+      state.transactions.unshift(tx);
+      saveLocalState();
+
+      if (cloudMode && db) {
+        try {
+          await setDoc(doc(db, 'franquefood_transactions', tx.id), tx);
+        } catch (err) {
+          handleCloudError(err);
+        }
+      } else {
+        renderAll();
+      }
+    }
+
+    function formatMoney(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatSignedBalance(val) {
+      const num = Number(val) || 0;
+      if (Math.abs(num) < 0.005) return 'R$ 0,00 (Quitado)';
+      if (num > 0) return `+${formatMoney(num)} (Cr\u00E9dito dispon\u00EDvel)`;
+      return `-${formatMoney(Math.abs(num))} (Saldo devedor / Fiado)`;
+    }
+
+    function formatDateTime(isoStr) {
+      const d = new Date(isoStr);
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      const hours = String(d.getHours()).padStart(2, '0');
+      const mins = String(d.getMinutes()).padStart(2, '0');
+      return `${day}/${month}/${year} \u00E0s ${hours}:${mins}`;
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-[#DC2626]' : type === 'info' ? 'bg-[#F37021]' : 'bg-[#1B6B2E]';
+      el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-bold flex items-center gap-2 transition-all border border-white/20`;
+      el.innerHTML = `<i class="ph-bold ${type === 'error' ? 'ph-warning-circle' : 'ph-check-circle'} text-lg"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function applyStoreBranding() {
+      const name = state.settings.storeName || 'Franque Food';
+      const subtitle = state.settings.storeSubtitle || 'alimentação escolar';
+      document.getElementById('header-store-name').textContent = name;
+      document.getElementById('header-store-subtitle').textContent = subtitle;
+      document.title = `${name} - ${subtitle} | PDV`;
+    }
+
+    function fillSettingsInputs() {
+      document.getElementById('settings-store-name').value = state.settings.storeName || 'Franque Food';
+      document.getElementById('settings-store-subtitle').value = state.settings.storeSubtitle || 'alimentação escolar';
+      document.getElementById('settings-receipt-footer').value = state.settings.receiptFooter || '';
+    }
+
+    function renderAll() {
+      applyStoreBranding();
+      renderPdvCategories();
+      renderPdvProducts();
+      renderPdvClientSelect();
+      renderCart();
+      renderClientsList();
+      renderProductsTable();
+    }
+
+    window.switchTab = function(tabName) {
+      ['pdv', 'clientes', 'produtos', 'nuvem'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        const deskBtn = document.getElementById(`desk-tab-${v}`);
+        const mobBtn = document.getElementById(`mob-tab-${v}`);
+        if (deskBtn) deskBtn.classList.remove('tab-active');
+        if (mobBtn) mobBtn.classList.remove('mobile-nav-active');
+      });
+
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      const activeDesk = document.getElementById(`desk-tab-${tabName}`);
+      const activeMob = document.getElementById(`mob-tab-${tabName}`);
+      if (activeDesk) activeDesk.classList.add('tab-active');
+      if (activeMob) activeMob.classList.add('mobile-nav-active');
+
+      if (tabName === 'clientes') renderClientsList();
+      if (tabName === 'produtos') renderProductsTable();
+      if (tabName === 'nuvem') {
+        fillSettingsInputs();
+        fillFirebaseFormInputs(getActiveFirebaseConfig());
+      }
+    };
+
+    window.openModal = function(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closeModal = function(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    // =====================================================================
+    // 1. PDV / FRENTE DE CAIXA
+    // =====================================================================
+    function renderPdvCategories() {
+      const cats = ['Todos', ...new Set(state.products.map(p => p.category).filter(Boolean))];
+      const container = document.getElementById('pdv-categories');
+      container.innerHTML = cats.map(c => {
+        const active = c === selectedCategory;
+        return `<button onclick="selectCategory('${c}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-[#1B6B2E] text-white shadow-sm' : 'bg-white text-slate-700 border border-[#E6DFC8] hover:bg-[#FFF3EB]'}">${c}</button>`;
+      }).join('');
+    }
+
+    window.selectCategory = function(cat) {
+      selectedCategory = cat;
+      renderPdvCategories();
+      renderPdvProducts();
+    };
+
+    window.renderPdvProducts = function() {
+      const query = document.getElementById('pdv-search').value.toLowerCase().trim();
+      const grid = document.getElementById('pdv-products-grid');
+
+      const filtered = state.products.filter(p => {
+        const matchCat = selectedCategory === 'Todos' || p.category === selectedCategory;
+        const matchText = p.name.toLowerCase().includes(query) || (p.category && p.category.toLowerCase().includes(query));
+        return matchCat && matchText;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white p-8 rounded-2xl border border-[#E6DFC8] text-center text-slate-500">
+            <i class="ph ph-package text-3xl mb-2 block mx-auto text-[#F37021]"></i>
+            <p class="text-sm font-semibold">Nenhum produto encontrado.</p>
+            <button onclick="openCustomItemModal()" class="mt-2 text-xs font-extrabold text-[#1B6B2E] hover:underline">+ Lançar valor/item avulso</button>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const stockNum = typeof p.stock === 'number' ? p.stock : 0;
+        const stockBadge = stockNum <= 0
+          ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-100 text-[#DC2626]">Sem estoque</span>`
+          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF6ED] text-[#1B6B2E]">Est: ${stockNum}</span>`;
+
+        return `
+          <button onclick="addToCart('${p.id}')" class="bg-white p-3 rounded-2xl border border-[#E6DFC8] hover:border-[#F37021] hover:shadow-md active:scale-[0.98] transition text-left flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-1.5">
+              <span class="text-2xl bg-[#FFF3EB] w-10 h-10 rounded-xl flex items-center justify-center border border-[#F37021]/20">${p.emoji || '🍎'}</span>
+              ${stockBadge}
+            </div>
+            <div class="mt-2.5">
+              <p class="font-bold text-slate-800 text-xs sm:text-sm line-clamp-2 leading-snug">${p.name}</p>
+              <p class="font-extrabold text-[#F37021] text-sm sm:text-base mt-1">${formatMoney(p.price)}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    };
+
+    window.addToCart = function(productId) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod) return;
+      const existing = cart.find(item => item.productId === productId);
+      if (existing) existing.qty += 1;
+      else {
+        cart.push({
+          id: 'ci_' + Date.now() + Math.random(),
+          productId: prod.id,
+          name: prod.name,
+          price: Number(prod.price),
+          qty: 1
+        });
+      }
+      renderCart();
+    };
+
+    window.openCustomItemModal = function() {
+      openModal('modal-custom-item');
+      setTimeout(() => document.getElementById('custom-item-price').focus(), 100);
+    };
+
+    window.addCustomItemToCart = function(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('custom-item-name').value.trim();
+      const price = parseFloat(document.getElementById('custom-item-price').value);
+      const qty = parseInt(document.getElementById('custom-item-qty').value) || 1;
+      if (!price || price <= 0) return;
+
+      cart.push({
+        id: 'ci_' + Date.now(),
+        productId: null,
+        name: nameInput || 'Consumo Avulso',
+        price: price,
+        qty: qty
+      });
+
+      document.getElementById('custom-item-name').value = '';
+      document.getElementById('custom-item-price').value = '';
+      document.getElementById('custom-item-qty').value = '1';
+      closeModal('modal-custom-item');
+      renderCart();
+      showToast('Item avulso adicionado!');
+    };
+
+    window.updateCartQty = function(index, delta) {
+      if (!cart[index]) return;
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      renderCart();
+    };
+
+    function renderCart() {
+      const container = document.getElementById('pdv-cart-items');
+      const totalEl = document.getElementById('pdv-cart-total');
+      const btnAccount = document.getElementById('btn-finish-account');
+      const btnCash = document.getElementById('btn-finish-cash');
+
+      const total = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+      totalEl.textContent = formatMoney(total);
+
+      const clientId = document.getElementById('pdv-client-select').value;
+      btnAccount.disabled = cart.length === 0 || !clientId;
+      btnCash.disabled = cart.length === 0;
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="py-10 text-center text-slate-400">
+            <i class="ph ph-shopping-bag text-3xl mb-1 block mx-auto"></i>
+            <p class="text-xs font-medium">Carrinho vazio. Toque nos produtos para lançar.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = cart.map((item, idx) => `
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">${item.name}</p>
+            <p class="text-xs text-slate-500">${formatMoney(item.price)} un • Sub: <strong class="text-slate-700">${formatMoney(item.price * item.qty)}</strong></p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="updateCartQty(${idx}, -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">-</button>
+            <span class="w-6 text-center text-xs font-extrabold">${item.qty}</span>
+            <button onclick="updateCartQty(${idx}, 1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.filterPdvClientDropdown = function() {
+      renderPdvClientSelect();
+    };
+
+    function renderPdvClientSelect() {
+      const select = document.getElementById('pdv-client-select');
+      const searchFilter = (document.getElementById('pdv-client-filter-input')?.value || '').toLowerCase().trim();
+      const currentVal = select.value;
+
+      const sorted = [...state.clients]
+        .filter(c => !searchFilter || c.name.toLowerCase().includes(searchFilter))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      select.innerHTML = `<option value="">👤 ${searchFilter ? `Resultados (${sorted.length})` : 'Selecione um cliente ou venda avulsa...'}</option>` +
+        sorted.map(c => {
+          const balTag = c.balance > 0.005 ? `[+${formatMoney(c.balance)}]` : c.balance < -0.005 ? `[-${formatMoney(Math.abs(c.balance))}]` : '[R$ 0,00]';
+          return `<option value="${c.id}">${c.name} ${balTag}</option>`;
+        }).join('');
+
+      if (sorted.some(c => c.id === currentVal)) {
+        select.value = currentVal;
+      } else if (searchFilter && sorted.length === 1) {
+        select.value = sorted[0].id;
+      }
+      onSelectPdvClient();
+    }
+
+    window.onSelectPdvClient = function() {
+      const clientId = document.getElementById('pdv-client-select').value;
+      const box = document.getElementById('pdv-client-balance-box');
+      const balText = document.getElementById('pdv-client-balance-text');
+      const btnAccount = document.getElementById('btn-finish-account');
+      const btnAccountLabel = document.getElementById('btn-finish-account-label');
+
+      if (!clientId) {
+        box.classList.add('hidden');
+        btnAccount.disabled = true;
+        btnAccountLabel.textContent = 'Selecione um Cliente p/ Conta';
+        return;
+      }
+
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return;
+
+      box.classList.remove('hidden', 'bg-[#EAF6ED]', 'border-[#1B6B2E]/30', 'text-[#1B6B2E]', 'bg-red-50', 'border-red-200', 'text-[#DC2626]', 'bg-white', 'border-slate-300', 'text-slate-800');
+
+      if (client.balance > 0.005) {
+        box.classList.add('bg-[#EAF6ED]', 'border-[#1B6B2E]/30', 'text-[#1B6B2E]');
+        balText.textContent = `+${formatMoney(client.balance)} (Crédito)`;
+        btnAccountLabel.textContent = 'Descontar do Crédito / Conta';
+      } else if (client.balance < -0.005) {
+        box.classList.add('bg-red-50', 'border-red-200', 'text-[#DC2626]');
+        balText.textContent = `-${formatMoney(Math.abs(client.balance))} (Fiado)`;
+        btnAccountLabel.textContent = 'Anotar no Fiado (Conta)';
+      } else {
+        box.classList.add('bg-white', 'border-slate-300', 'text-slate-800');
+        balText.textContent = 'R$ 0,00 (Zerado)';
+        btnAccountLabel.textContent = 'Anotar no Fiado (Conta)';
+      }
+
+      btnAccount.disabled = cart.length === 0;
+    };
+
+    window.quickAddCreditFromPdv = function() {
+      const clientId = document.getElementById('pdv-client-select').value;
+      if (!clientId) return;
+      activeClientDetailId = clientId;
+      openAddCreditModal();
+    };
+
+    window.openInstantPayModal = function() {
+      if (cart.length === 0) return;
+      const total = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+      document.getElementById('instant-pay-total').textContent = formatMoney(total);
+      document.getElementById('cash-received-input').value = '';
+      document.getElementById('cash-change-result').textContent = 'R$ 0,00';
+      selectInstantMethod('Pix');
+      openModal('modal-instant-pay');
+    };
+
+    window.selectInstantMethod = function(method) {
+      instantPayMethod = method;
+      ['Pix', 'Dinheiro', 'Cartão'].forEach(m => {
+        const btn = document.getElementById(`pay-method-${m}`);
+        btn.className = m === method
+          ? 'pay-method-btn py-2.5 px-2 rounded-xl border-2 border-[#F37021] bg-[#FFF3EB] text-[#6B2410] font-bold text-xs'
+          : 'pay-method-btn py-2.5 px-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs';
+      });
+      const cashBox = document.getElementById('cash-change-box');
+      if (method === 'Dinheiro') {
+        cashBox.classList.remove('hidden');
+        setTimeout(() => document.getElementById('cash-received-input').focus(), 100);
+      } else {
+        cashBox.classList.add('hidden');
+      }
+    };
+
+    window.calcChange = function() {
+      const total = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+      const received = parseFloat(document.getElementById('cash-received-input').value) || 0;
+      document.getElementById('cash-change-result').textContent = formatMoney(Math.max(0, received - total));
+    };
+
+    window.finishSale = async function(mode) {
+      if (cart.length === 0) return;
+
+      const total = Number(cart.reduce((acc, item) => acc + (item.price * item.qty), 0).toFixed(2));
+      const clientId = document.getElementById('pdv-client-select').value;
+      const client = clientId ? state.clients.find(c => c.id === clientId) : null;
+
+      if (mode === 'account' && !client) {
+        showToast('Selecione um cliente para lançar na conta!', 'error');
+        return;
+      }
+
+      for (const item of cart) {
+        if (item.productId) {
+          const prod = state.products.find(p => p.id === item.productId);
+          if (prod) {
+            const currentStock = typeof prod.stock === 'number' ? prod.stock : 0;
+            await persistProduct({ ...prod, stock: Math.max(0, currentStock - item.qty) });
+          }
+        }
+      }
+
+      let resultingBalance = client ? Number(client.balance) : 0;
+
+      if (mode === 'account' && client) {
+        resultingBalance = Number((client.balance - total).toFixed(2));
+        const updatedClient = { ...client, balance: resultingBalance };
+        await persistClient(updatedClient);
+      }
+
+      const tx = {
+        id: 'tx_' + Date.now(),
+        date: new Date().toISOString(),
+        type: mode === 'account' ? 'consumption' : 'instant',
+        clientId: client ? client.id : null,
+        clientName: client ? client.name : 'Cliente Balcão',
+        items: cart.map(i => ({ name: i.name, qty: i.qty, price: i.price })),
+        amount: total,
+        method: mode === 'account' ? 'Conta Cliente' : instantPayMethod,
+        resultingBalance: client ? resultingBalance : null
+      };
+
+      await persistTransaction(tx);
+
+      cart = [];
+      closeModal('modal-instant-pay');
+      renderCart();
+
+      const updatedClientObj = client ? { ...client, balance: resultingBalance } : null;
+      openReceiptModal(tx, updatedClientObj);
+    };
+
+    // =====================================================================
+    // 2. RECIBO WHATSAPP (EMOJIS PROTEGIDOS VIA UNICODE + ENCODEURICOMPONENT)
+    // =====================================================================
+    function buildWhatsAppReceiptText(tx, client) {
+      const storeName = (state.settings.storeName || 'Franque Food').toUpperCase();
+      const subtitle = state.settings.storeSubtitle ? ` - ${state.settings.storeSubtitle}` : '';
+      const dateStr = formatDateTime(tx.date);
+      const clientName = client ? client.name : (tx.clientName || 'Cliente Balc\u00E3o');
+      const footer = state.settings.receiptFooter ? `\n\n_${state.settings.receiptFooter}_` : '';
+
+      if (tx.type === 'credit') {
+        const bonusLine = (typeof tx.bonusAmount === 'number' && tx.bonusAmount > 0)
+          ? `${UNICODE_EMOJI.gift} *B\u00F4nus Cashback 10% (dinheiro/moedas):* +${formatMoney(tx.bonusAmount)}\n`
+          : '';
+        return `${UNICODE_EMOJI.bear} *${storeName}*${subtitle}\n` +
+          `${UNICODE_EMOJI.calendar} Data: ${dateStr}\n` +
+          `${UNICODE_EMOJI.user} *Cliente:* ${clientName}\n\n` +
+          `${UNICODE_EMOJI.checkMark} *COMPROVANTE DE CR\u00C9DITO / QUITA\u00C7\u00C3O*\n` +
+          `${UNICODE_EMOJI.banknote} *Valor recebido:* ${formatMoney(tx.amount)} (${tx.method})\n` +
+          bonusLine +
+          (tx.note ? `${UNICODE_EMOJI.memo} Obs: ${tx.note}\n` : '') +
+          `${UNICODE_EMOJI.chart} *Saldo atual:* ${formatSignedBalance(tx.resultingBalance)}${footer}`;
+      }
+
+      const itemsLines = tx.items.map(item => {
+        const sub = item.qty * item.price;
+        return `${UNICODE_EMOJI.bullet} ${item.qty}x ${item.name} (${formatMoney(item.price)} un) = *${formatMoney(sub)}*`;
+      }).join('\n');
+
+      const balanceLine = (tx.resultingBalance !== null && tx.resultingBalance !== undefined)
+        ? `${UNICODE_EMOJI.chart} *Saldo atual:* ${formatSignedBalance(tx.resultingBalance)}`
+        : `${UNICODE_EMOJI.card} *Pagamento:* ${tx.method} (Pago na hora)`;
+
+      return `${UNICODE_EMOJI.bear} *${storeName}*${subtitle}\n` +
+        `${UNICODE_EMOJI.calendar} Data: ${dateStr}\n` +
+        `${UNICODE_EMOJI.user} *Cliente:* ${clientName}\n\n` +
+        `*Produtos consumidos:*\n` +
+        `${itemsLines}\n\n` +
+        `${UNICODE_EMOJI.moneyBag} *Valor total do consumo:* ${formatMoney(tx.amount)}\n` +
+        `${balanceLine}${footer}`;
+    }
+
+    function buildWhatsAppShareUrl(phoneDigits, receiptText) {
+      const encodedText = encodeURIComponent(receiptText);
+      if (phoneDigits && phoneDigits.length >= 10) {
+        const fullPhone = phoneDigits.startsWith('55') ? phoneDigits : `55${phoneDigits}`;
+        return `https://api.whatsapp.com/send?phone=${fullPhone}&text=${encodedText}`;
+      }
+      return `https://api.whatsapp.com/send?text=${encodedText}`;
+    }
+
+    function openReceiptModal(tx, clientObj = null) {
+      const client = clientObj || (tx.clientId ? state.clients.find(c => c.id === tx.clientId) : null);
+      const text = buildWhatsAppReceiptText(tx, client);
+      lastGeneratedReceipt = text;
+
+      document.getElementById('receipt-preview-text').textContent = text;
+
+      const phoneDigits = client && client.phone ? client.phone.replace(/\D/g, '') : '';
+      const warnEl = document.getElementById('receipt-no-phone-warn');
+      const waBtn = document.getElementById('btn-send-whatsapp');
+
+      if (phoneDigits.length >= 10) {
+        warnEl.classList.add('hidden');
+      } else {
+        warnEl.classList.remove('hidden');
+      }
+      waBtn.href = buildWhatsAppShareUrl(phoneDigits, text);
+
+      openModal('modal-receipt');
+    }
+
+    window.copyReceiptText = function() {
+      const temp = document.createElement('textarea');
+      temp.value = lastGeneratedReceipt;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Recibo copiado! Cole no WhatsApp.');
+    };
+
+    // =====================================================================
+    // 3. CLIENTES, CRÉDITOS & FIADO
+    // =====================================================================
+    window.setClientFilter = function(filter) {
+      clientFilter = filter;
+      ['all', 'credit', 'debt', 'zero'].forEach(f => {
+        const btn = document.getElementById(`filter-client-${f}`);
+        btn.className = f === filter
+          ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1B6B2E] text-white whitespace-nowrap'
+          : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[#FBF9F2] text-slate-700 hover:bg-[#FFF3EB] border border-[#E6DFC8] whitespace-nowrap';
+      });
+      renderClientsList();
+    };
+
+    window.renderClientsList = function() {
+      const query = document.getElementById('client-search').value.toLowerCase().trim();
+      const grid = document.getElementById('clients-grid');
+
+      let totalDebt = 0;
+      let totalCredit = 0;
+      state.clients.forEach(c => {
+        if (c.balance < -0.005) totalDebt += Math.abs(c.balance);
+        if (c.balance > 0.005) totalCredit += c.balance;
+      });
+      document.getElementById('clients-total-debt').textContent = formatMoney(totalDebt);
+      document.getElementById('clients-total-credit').textContent = formatMoney(totalCredit);
+      document.getElementById('clients-total-count').textContent = state.clients.length;
+
+      const filtered = state.clients
+        .filter(c => {
+          const matchText = c.name.toLowerCase().includes(query) ||
+            (c.phone && c.phone.includes(query)) ||
+            (c.note && c.note.toLowerCase().includes(query));
+          if (!matchText) return false;
+          if (clientFilter === 'debt') return c.balance < -0.005;
+          if (clientFilter === 'credit') return c.balance > 0.005;
+          if (clientFilter === 'zero') return Math.abs(c.balance) <= 0.005;
+          return true;
+        })
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white p-8 rounded-2xl border border-[#E6DFC8] text-center text-slate-500">
+            <p class="text-sm font-semibold">Nenhum cliente encontrado neste filtro.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        let badgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
+        let statusLabel = 'Zerado';
+        let amountText = 'R$ 0,00';
+
+        if (c.balance > 0.005) {
+          badgeClass = 'bg-[#EAF6ED] text-[#1B6B2E] border-[#1B6B2E]/30';
+          statusLabel = 'Crédito';
+          amountText = `+${formatMoney(c.balance)}`;
+        } else if (c.balance < -0.005) {
+          badgeClass = 'bg-red-50 text-[#DC2626] border-red-200';
+          statusLabel = 'Fiado';
+          amountText = `-${formatMoney(Math.abs(c.balance))}`;
+        }
+
+        return `
+          <div onclick="openClientDetail('${c.id}')" class="bg-white p-4 rounded-2xl border border-[#E6DFC8] hover:border-[#F37021] hover:shadow-md transition cursor-pointer flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${c.name}</h3>
+              <p class="text-xs text-slate-500 truncate mt-0.5">
+                ${c.phone ? `📱 ${c.phone}` : 'Sem WhatsApp'} ${c.note ? `• ${c.note}` : ''}
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${badgeClass}">${statusLabel}</span>
+              <p class="font-extrabold text-sm sm:text-base mt-0.5 ${c.balance > 0.005 ? 'text-[#1B6B2E]' : c.balance < -0.005 ? 'text-[#DC2626]' : 'text-slate-600'}">${amountText}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.openClientDetail = function(clientId) {
+      activeClientDetailId = clientId;
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return;
+
+      document.getElementById('detail-client-name').textContent = client.name;
+      document.getElementById('detail-client-info').textContent = `${client.phone || 'Sem WhatsApp'} ${client.note ? '• ' + client.note : ''}`;
+
+      const balEl = document.getElementById('detail-client-balance');
+      const badgeEl = document.getElementById('detail-client-badge');
+
+      if (client.balance > 0.005) {
+        balEl.textContent = `+${formatMoney(client.balance)}`;
+        balEl.className = 'text-2xl font-extrabold text-[#1B6B2E]';
+        badgeEl.textContent = 'Crédito Disponível';
+        badgeEl.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAF6ED] text-[#1B6B2E]';
+      } else if (client.balance < -0.005) {
+        balEl.textContent = `-${formatMoney(Math.abs(client.balance))}`;
+        balEl.className = 'text-2xl font-extrabold text-[#DC2626]';
+        badgeEl.textContent = 'Saldo Devedor / Fiado';
+        badgeEl.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-[#DC2626]';
+      } else {
+        balEl.textContent = 'R$ 0,00';
+        balEl.className = 'text-2xl font-extrabold text-slate-700';
+        badgeEl.textContent = 'Conta Zerada';
+        badgeEl.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
+      }
+
+      const historyEl = document.getElementById('detail-client-history');
+      const clientTxs = state.transactions.filter(t => t.clientId === clientId);
+
+      if (clientTxs.length === 0) {
+        historyEl.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">Nenhuma movimentação registrada.</p>`;
+      } else {
+        historyEl.innerHTML = clientTxs.map(tx => {
+          const isCredit = tx.type === 'credit';
+          const bonusSuffix = (typeof tx.bonusAmount === 'number' && tx.bonusAmount > 0) ? ` (+${formatMoney(tx.bonusAmount)} cashback 10%)` : '';
+          const itemsSummary = tx.items && tx.items.length > 0
+            ? tx.items.map(i => `${i.qty}x ${i.name}`).join(', ')
+            : ((tx.note || (isCredit ? 'Recarga de Crédito / Quitação' : 'Consumo')) + bonusSuffix);
+
+          return `
+            <div class="p-3 rounded-xl border border-[#E6DFC8] bg-white flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md ${isCredit ? 'bg-[#EAF6ED] text-[#1B6B2E]' : 'bg-[#FFF3EB] text-[#6B2410]'}">
+                    ${isCredit ? '+ Crédito / Quitação' : tx.type === 'instant' ? 'Pago na Hora' : '- Consumo'}
+                  </span>
+                  <span class="text-[11px] text-slate-400">${formatDateTime(tx.date)}</span>
+                </div>
+                <p class="text-xs font-semibold text-slate-800 mt-1 truncate">${itemsSummary}</p>
+                ${tx.resultingBalance !== null && tx.resultingBalance !== undefined ? `<p class="text-[11px] text-slate-500 mt-0.5">Saldo após: <strong>${formatSignedBalance(tx.resultingBalance)}</strong></p>` : ''}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-extrabold text-sm ${isCredit ? 'text-[#1B6B2E]' : 'text-slate-800'}">
+                  ${isCredit ? '+' : '-'}${formatMoney(tx.amount)}
+                </span>
+                <button onclick="resendTxReceipt('${tx.id}')" class="p-2 rounded-xl bg-[#EAF6ED] hover:bg-[#d7eedd] text-[#1B6B2E] transition" title="Reenviar recibo no WhatsApp">
+                  <i class="ph-fill ph-whatsapp-logo text-lg"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      openModal('modal-client-detail');
+    };
+
+    window.resendTxReceipt = function(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (tx) openReceiptModal(tx);
+    };
+
+    window.updateCashbackPreview = function() {
+      const amount = parseFloat(document.getElementById('credit-amount-input').value) || 0;
+      const checked = document.getElementById('cash-10-bonus-checkbox').checked;
+      const previewEl = document.getElementById('cash-10-bonus-preview');
+
+      if (checked && amount > 0) {
+        const bonus = Number((amount * 0.10).toFixed(2));
+        const totalCredit = Number((amount + bonus).toFixed(2));
+        previewEl.textContent = `Crédito total aplicado na conta: ${formatMoney(totalCredit)} (${formatMoney(amount)} pago + ${formatMoney(bonus)} bônus 10%)`;
+        previewEl.classList.remove('hidden');
+      } else {
+        previewEl.classList.add('hidden');
+      }
+    };
+
+    window.openAddCreditModal = function() {
+      const client = state.clients.find(c => c.id === activeClientDetailId);
+      if (!client) return;
+
+      document.getElementById('credit-modal-client-name').textContent = client.name;
+      document.getElementById('credit-modal-current-bal').textContent = formatSignedBalance(client.balance);
+      document.getElementById('credit-amount-input').value = '';
+      document.getElementById('credit-note-input').value = '';
+      document.getElementById('cash-10-bonus-checkbox').checked = false;
+      updateCashbackPreview();
+
+      const quickContainer = document.getElementById('credit-quick-fill');
+      let buttonsHtml = '';
+      if (client.balance < -0.005) {
+        const debtVal = Math.abs(client.balance).toFixed(2);
+        buttonsHtml += `<button type="button" onclick="setCreditAmount(${debtVal}, 'Quitação total do fiado')" class="px-2.5 py-1 bg-red-100 hover:bg-red-200 text-[#DC2626] rounded-lg text-xs font-bold">Quitar saldo total (${formatMoney(debtVal)})</button>`;
+      }
+      [20, 50, 100].forEach(v => {
+        buttonsHtml += `<button type="button" onclick="setCreditAmount(${v}, 'Recarga de crédito pré-pago')" class="px-2.5 py-1 bg-[#EAF6ED] hover:bg-[#d7eedd] text-[#1B6B2E] rounded-lg text-xs font-bold">+ R$ ${v}</button>`;
+      });
+      quickContainer.innerHTML = buttonsHtml;
+
+      openModal('modal-add-credit');
+      setTimeout(() => document.getElementById('credit-amount-input').focus(), 100);
+    };
+
+    window.setCreditAmount = function(val, note) {
+      document.getElementById('credit-amount-input').value = val;
+      if (note) document.getElementById('credit-note-input').value = note;
+      updateCashbackPreview();
+    };
+
+    window.submitAddCredit = async function(e) {
+      e.preventDefault();
+      const client = state.clients.find(c => c.id === activeClientDetailId);
+      if (!client) return;
+
+      const amount = parseFloat(document.getElementById('credit-amount-input').value);
+      const method = document.getElementById('credit-method-input').value;
+      const note = document.getElementById('credit-note-input').value.trim();
+      const applyCashBonus = document.getElementById('cash-10-bonus-checkbox').checked;
+      if (!amount || amount <= 0) return;
+
+      const bonusAmount = applyCashBonus ? Number((amount * 0.10).toFixed(2)) : 0;
+      const creditAdded = Number((amount + bonusAmount).toFixed(2));
+      const newBalance = Number((client.balance + creditAdded).toFixed(2));
+      const updatedClient = { ...client, balance: newBalance };
+      await persistClient(updatedClient);
+
+      const tx = {
+        id: 'tx_' + Date.now(),
+        date: new Date().toISOString(),
+        type: 'credit',
+        clientId: client.id,
+        clientName: client.name,
+        items: [],
+        amount: amount,
+        bonusAmount: bonusAmount,
+        method: method,
+        note: note,
+        resultingBalance: newBalance
+      };
+      await persistTransaction(tx);
+
+      closeModal('modal-add-credit');
+      if (document.getElementById('modal-client-detail').classList.contains('flex')) {
+        openClientDetail(client.id);
+      }
+      openReceiptModal(tx, updatedClient);
+    };
+
+    window.openNewClientModal = function(fromPdv = false) {
+      selectClientAfterCreate = fromPdv;
+      document.getElementById('client-form-title').textContent = 'Novo Cliente';
+      document.getElementById('client-form-id').value = '';
+      document.getElementById('client-form-name').value = '';
+      document.getElementById('client-form-phone').value = '';
+      document.getElementById('client-form-note').value = '';
+      document.getElementById('client-form-balance').value = '';
+      document.getElementById('client-form-initial-bal-wrap').classList.remove('hidden');
+      openModal('modal-client-form');
+      setTimeout(() => document.getElementById('client-form-name').focus(), 100);
+    };
+
+    window.editCurrentClient = function() {
+      const client = state.clients.find(c => c.id === activeClientDetailId);
+      if (!client) return;
+      selectClientAfterCreate = false;
+      document.getElementById('client-form-title').textContent = 'Editar Cliente';
+      document.getElementById('client-form-id').value = client.id;
+      document.getElementById('client-form-name').value = client.name;
+      document.getElementById('client-form-phone').value = client.phone || '';
+      document.getElementById('client-form-note').value = client.note || '';
+      document.getElementById('client-form-initial-bal-wrap').classList.add('hidden');
+      openModal('modal-client-form');
+    };
+
+    window.saveClientForm = async function(e) {
+      e.preventDefault();
+      const id = document.getElementById('client-form-id').value;
+      const name = document.getElementById('client-form-name').value.trim();
+      const phone = document.getElementById('client-form-phone').value.trim();
+      const note = document.getElementById('client-form-note').value.trim();
+      const initialBal = parseFloat(document.getElementById('client-form-balance').value) || 0;
+      if (!name) return;
+
+      if (id) {
+        const existing = state.clients.find(c => c.id === id);
+        if (existing) {
+          await persistClient({ ...existing, name, phone, note });
+        }
+        closeModal('modal-client-form');
+        openClientDetail(id);
+        showToast('Cliente atualizado!');
+      } else {
+        const newId = 'c_' + Date.now();
+        await persistClient({
+          id: newId,
+          name,
+          phone,
+          note,
+          balance: Number(initialBal.toFixed(2))
+        });
+        closeModal('modal-client-form');
+        if (selectClientAfterCreate) {
+          setTimeout(() => {
+            document.getElementById('pdv-client-select').value = newId;
+            onSelectPdvClient();
+          }, 150);
+        }
+        showToast('Cliente cadastrado!');
+      }
+    };
+
+    window.deleteCurrentClient = async function() {
+      if (!activeClientDetailId) return;
+      await removeClientById(activeClientDetailId);
+      closeModal('modal-client-detail');
+      showToast('Cliente excluído.');
+    };
+
+    // =====================================================================
+    // 4. PRODUTOS & ESTOQUE
+    // =====================================================================
+    function renderProductsTable() {
+      const tbody = document.getElementById('products-table-body');
+      if (state.products.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Nenhum produto cadastrado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.products.map(p => {
+        const stockNum = typeof p.stock === 'number' ? p.stock : 0;
+        const stockColor = stockNum <= 3 ? 'text-[#DC2626] bg-red-50 border-red-200' : 'text-[#1B6B2E] bg-[#EAF6ED] border-[#1B6B2E]/30';
+
+        return `
+          <tr class="hover:bg-[#FBF9F2]">
+            <td class="py-3 px-4 font-bold text-slate-800 flex items-center gap-2">
+              <span class="text-lg">${p.emoji || '🍎'}</span>
+              <span>${p.name}</span>
+            </td>
+            <td class="py-3 px-4 text-slate-600 text-xs">${p.category || '-'}</td>
+            <td class="py-3 px-4">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="adjustStock('${p.id}', -1)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 font-bold text-xs">-</button>
+                <span class="px-2 py-0.5 rounded-full border text-xs font-extrabold ${stockColor}">${stockNum}</span>
+                <button onclick="adjustStock('${p.id}', 1)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 font-bold text-xs">+</button>
+              </div>
+            </td>
+            <td class="py-3 px-4 font-extrabold text-[#F37021]">${formatMoney(p.price)}</td>
+            <td class="py-3 px-4 text-right space-x-1">
+              <button onclick="openProductModal('${p.id}')" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="Editar">
+                <i class="ph-bold ph-pencil-simple"></i>
+              </button>
+              <button onclick="deleteProduct('${p.id}')" class="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-[#DC2626]" title="Excluir">
+                <i class="ph-bold ph-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.adjustStock = async function(productId, delta) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod) return;
+      const current = typeof prod.stock === 'number' ? prod.stock : 0;
+      await persistProduct({ ...prod, stock: Math.max(0, current + delta) });
+    };
+
+    window.openProductModal = function(productId = null) {
+      if (productId) {
+        const p = state.products.find(x => x.id === productId);
+        if (!p) return;
+        document.getElementById('product-form-title').textContent = 'Editar Produto';
+        document.getElementById('product-form-id').value = p.id;
+        document.getElementById('product-form-name').value = p.name;
+        document.getElementById('product-form-price').value = p.price;
+        document.getElementById('product-form-stock').value = typeof p.stock === 'number' ? p.stock : 20;
+        document.getElementById('product-form-category').value = p.category || '';
+        document.getElementById('product-form-emoji').value = p.emoji || '🍎';
+      } else {
+        document.getElementById('product-form-title').textContent = 'Cadastrar Produto';
+        document.getElementById('product-form-id').value = '';
+        document.getElementById('product-form-name').value = '';
+        document.getElementById('product-form-price').value = '';
+        document.getElementById('product-form-stock').value = '20';
+        document.getElementById('product-form-category').value = 'Salgados';
+        document.getElementById('product-form-emoji').value = '🍎';
+      }
+      openModal('modal-product-form');
+    };
+
+    window.saveProductForm = async function(e) {
+      e.preventDefault();
+      const id = document.getElementById('product-form-id').value;
+      const name = document.getElementById('product-form-name').value.trim();
+      const price = parseFloat(document.getElementById('product-form-price').value);
+      const stock = parseInt(document.getElementById('product-form-stock').value);
+      const category = document.getElementById('product-form-category').value.trim() || 'Geral';
+      const emoji = document.getElementById('product-form-emoji').value.trim() || '🍎';
+      if (!name || !price) return;
+
+      await persistProduct({
+        id: id || ('p_' + Date.now()),
+        name,
+        price,
+        stock: Number.isNaN(stock) ? 0 : Math.max(0, stock),
+        category,
+        emoji
+      });
+
+      closeModal('modal-product-form');
+      showToast(id ? 'Produto atualizado!' : 'Produto cadastrado!');
+    };
+
+    window.deleteProduct = async function(id) {
+      await removeProductById(id);
+      showToast('Produto excluído.');
+    };
+
+    // =====================================================================
+    // 5. NUVEM FIREBASE, CONFIGURAÇÕES & BACKUPS
+    // =====================================================================
+    window.resetToEmbeddedConfig = async function() {
+      localStorage.removeItem(FB_CONFIG_KEY);
+      localStorage.removeItem(FB_MANUAL_DISCONNECT_KEY);
+      document.getElementById('firebase-json-input').value = '';
+      fillFirebaseFormInputs(DEFAULT_FIREBASE_CONFIG);
+      await connectToFirebase(DEFAULT_FIREBASE_CONFIG, true);
+    };
+
+    window.parseFirebaseJsonPaste = function() {
+      const raw = document.getElementById('firebase-json-input').value;
+      if (!raw) return;
+      const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId'];
+      keys.forEach(k => {
+        const regex = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`);
+        const match = raw.match(regex);
+        if (match && match[1]) {
+          document.getElementById(`fb-${k}`).value = match[1].trim();
+        }
+      });
+    };
+
+    window.saveAndConnectFirebase = async function() {
+      const cfg = {
+        apiKey: document.getElementById('fb-apiKey').value.trim(),
+        authDomain: document.getElementById('fb-authDomain').value.trim(),
+        projectId: document.getElementById('fb-projectId').value.trim(),
+        storageBucket: document.getElementById('fb-storageBucket').value.trim(),
+        messagingSenderId: document.getElementById('fb-messagingSenderId').value.trim(),
+        appId: document.getElementById('fb-appId').value.trim(),
+        measurementId: document.getElementById('fb-measurementId').value.trim()
+      };
+      localStorage.removeItem(FB_MANUAL_DISCONNECT_KEY);
+      await connectToFirebase(cfg, true);
+    };
+
+    window.disconnectFirebase = async function() {
+      unsubscribers.forEach(u => u());
+      unsubscribers = [];
+      cloudMode = false;
+      localStorage.setItem(FB_MANUAL_DISCONNECT_KEY, '1');
+      loadLocalState();
+      updateCloudUI(false);
+      renderAll();
+      showToast('Modo local ativado.', 'info');
+    };
+
+    window.saveStoreSettings = async function() {
+      const storeName = document.getElementById('settings-store-name').value.trim() || 'Franque Food';
+      const storeSubtitle = document.getElementById('settings-store-subtitle').value.trim();
+      const receiptFooter = document.getElementById('settings-receipt-footer').value.trim();
+      state.settings = { storeName, storeSubtitle, receiptFooter };
+      saveLocalState();
+
+      if (cloudMode && db) {
+        try {
+          await setDoc(doc(db, 'franquefood_config', 'store'), state.settings);
+        } catch (err) {
+          handleCloudError(err);
+        }
+      }
+      applyStoreBranding();
+      showToast('Identidade da loja salva!');
+    };
+
+    window.exportBackupJSON = function() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateTag = new Date().toISOString().split('T')[0];
+      a.href = url;
+      a.download = `backup-franque-food-${dateTag}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON baixado!');
+    };
+
+    window.importBackupJSON = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.clients) && Array.isArray(parsed.products)) {
+            state = parsed;
+            saveLocalState();
+            renderAll();
+
+            if (cloudMode && db) {
+              const batch = writeBatch(db);
+              if (parsed.settings) batch.set(doc(db, 'franquefood_config', 'store'), parsed.settings);
+              parsed.products.forEach(p => batch.set(doc(db, 'franquefood_products', p.id), p));
+              parsed.clients.forEach(c => batch.set(doc(db, 'franquefood_clients', c.id), c));
+              (parsed.transactions || []).forEach(t => batch.set(doc(db, 'franquefood_transactions', t.id), t));
+              await batch.commit();
+            }
+            showToast('Backup restaurado com sucesso!');
+          } else {
+            showToast('Arquivo de backup inválido.', 'error');
+          }
+        } catch (err) {
+          showToast('Erro ao ler o arquivo JSON.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    window.exportClientsCSV = function() {
+      let csv = 'Nome;WhatsApp;Observacao;Saldo_Atual;Situacao\n';
+      state.clients.forEach(c => {
+        const sit = c.balance > 0.005 ? 'Credito' : c.balance < -0.005 ? 'Fiado' : 'Zerado';
+        const bal = c.balance.toFixed(2).replace('.', ',');
+        csv += `"${c.name}";"${c.phone || ''}";"${c.note || ''}";"${bal}";"${sit}"\n`;
+      });
+
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateTag = new Date().toISOString().split('T')[0];
+      a.href = url;
+      a.download = `clientes-saldos-${dateTag}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Planilha CSV exportada!');
+    };
+
+    // --- INICIALIZAÇÃO AUTOMÁTICA COM CONFIGURAÇÃO EMBUTIDA ---
+    async function initApp() {
+      loadLocalState();
+      fillSettingsInputs();
+      const activeCfg = getActiveFirebaseConfig();
+      fillFirebaseFormInputs(activeCfg);
+      renderAll();
+
+      const manuallyDisconnected = localStorage.getItem(FB_MANUAL_DISCONNECT_KEY) === '1';
+      if (!manuallyDisconnected) {
+        await connectToFirebase(activeCfg, false);
+      } else {
+        updateCloudUI(false);
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
