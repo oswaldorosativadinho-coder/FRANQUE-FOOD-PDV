@@ -765,20 +765,19 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 };
     // Sequências Unicode puras para proteger emojis e caracteres especiais em qualquer arquivo/editor
-
     const EMOJI_UNICODE = {
-  urso: "\uD83D\uDC3B",
-  marcador: "\u2022",
-  grafico: "\uD83D\uDCCA",
-  cartao: "\uD83D\uDCB3",
-  calendario: "\uD83D\uDCC5",
-  usuario: "\uD83D\uDC64",
-  moneyBag: "\uD83D\uDCB0",
-  MoneyBag: "\uD83D\uDCB0",
-  verificar: "\u2705",
-  coracao: "\u2764\uFE0F"
-};
-  
+      urso: "\uD83D\uDC3B",
+      maca: "\uD83C\uDF4E",
+      marcador: "\u2022",
+      grafico: "\uD83D\uDCCA",
+      cartao: "\uD83D\uDCB3",
+      calendario: "\uD83D\uDCC5",
+      usuario: "\uD83D\uDC64",
+      moneyBag: "\uD83D\uDCB0",
+      verificar: "\u2705",
+      coracao: "\u2764\uFE0F"
+    };
+
     // Configuração padrão do projeto Franque Food embutida no código
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyCoqy2H_FbnsdYUCPVEqgYOUyfTUidT844",
@@ -798,7 +797,7 @@
       settings: {
         storeName: 'Franque Food',
         storeSubtitle: 'alimentação escolar',
-        receiptFooter: `Franque Food - Alimenta\u00E7\u00E3o Escolar ${EMOJI_UNICODE.bear}${EMOJI_UNICODE.apple}`
+        receiptFooter: `Franque Food - Alimenta\u00E7\u00E3o Escolar ${EMOJI_UNICODE.urso}${EMOJI_UNICODE.maca}`
      },
       products: [],
       clients: [],
