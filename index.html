@@ -765,20 +765,18 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // Sequências Unicode puras para proteger emojis e caracteres especiais em qualquer arquivo/editor
-    const UNICODE_EMOJI = {
-      bear: '\uD83D\uDC3B',
-      apple: '\uD83C\uDF4E',
-      calendar: '\uD83D\uDCC5',
-      user: '\uD83D\uDC64',
-      checkMark: '\u2705',
-      moneyBag: '\uD83D\uDCB0',
-      banknote: '\uD83D\uDCB5',
-      memo: '\uD83D\uDCDD',
-      chart: '\uD83D\uDCCA',
-      card: '\uD83D\uDCB3',
-      gift: '\uD83C\uDF81',
-      bullet: '\u2022',
-      nbsp: '\u00A0'
+    
+      const UNICODE_EMOJI = {
+  bear: "\uD83D\uDC3B",      // 🐻
+  bullet: "\u2022",         // •
+  chart: "\uD83D\uDCCA",     // 📊
+  card: "\uD83D\uDCB3",      // 💳
+  calendar: "\uD83D\uDCC5",  // 📅
+  user: "\uD83D\uDC64",      // 👤
+  moneyBag: "\uD83D\uDCB0",  // 💰
+  check: "\u2705",          // ✅
+  heart: "\u2764\uFE0F"      // ❤️
+};
     };
 
     // Configuração padrão do projeto Franque Food embutida no código
