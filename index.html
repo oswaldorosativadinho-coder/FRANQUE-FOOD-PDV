@@ -207,7 +207,7 @@
               </button>
             </div>
 
-            <!-- Confirmação imediata logo abaixo do botão Confirmar Pedido (sem precisar rolar até o topo) -->
+            <!-- Confirmação imediata logo abaixo do botão Confirmar Pedido -->
             <div id="totemInlineSentNotice" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-500 p-3.5 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
@@ -457,7 +457,7 @@
         </div>
       </section>
 
-      <!-- ABA 3: CLIENTES (COM EDIÇÃO DE DADOS, CÓDIGO/PIN, SALDO, FIADO & CONSUMO) -->
+      <!-- ABA 3: CLIENTES (COM EDIÇÃO, EXCLUSÃO COM CONFIRMAÇÃO, CÓDIGO/PIN, SALDO, FIADO & CONSUMO) -->
       <section id="view-customers" class="hidden space-y-5">
         <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-5">
           <div>
@@ -614,7 +614,7 @@
       measurementId: "G-ED11T4SVK8"
     };
 
-    const LOCAL_DATA_KEY = "franque_food_pdv_v6";
+    const LOCAL_DATA_KEY = "franque_food_pdv_v7";
     const DOC_REF_PATH = ["pdv_data", "franque_food_main"];
 
     function hashPin(pinStr) {
@@ -1244,7 +1244,7 @@
     };
 
     // =====================================================================
-    // FILA DO TOTEM NO CAIXA / PDV (BOTÃO RECIBO ABRE DIRETO O WHATSAPP)
+    // FILA DO TOTEM NO CAIXA / PDV
     // =====================================================================
     function renderTotemQueueInCashier() {
       if (IS_TOTEM_MODE) return;
@@ -1577,7 +1577,7 @@
     };
 
     // =====================================================================
-    // CLIENTES (CADASTRO, EDIÇÃO, SALDO, FIADO, CONSUMO & CÓDIGO/PIN)
+    // CLIENTES (CADASTRO, EDIÇÃO, EXCLUSÃO COM CONFIRMAÇÃO, SALDO, FIADO)
     // =====================================================================
     window.addCustomer = async function addCustomer(event) {
       event.preventDefault();
@@ -1655,6 +1655,30 @@
       if (activeConsumptionCustomerId === customerId) {
         openCustomerConsumption(customerId);
       }
+    };
+
+    window.deleteCustomer = async function deleteCustomer(customerId) {
+      const cust = state.customers.find((c) => c.id === customerId);
+      if (!cust) return;
+
+      const confirmed = window.confirm(
+        `Excluir Cliente?\n\nNome: ${cust.name}\nCódigo: ${cust.accountCode}\n\nDeseja realmente excluir este cliente?`
+      );
+      if (!confirmed) return;
+
+      state.customers = state.customers.filter((c) => c.id !== customerId);
+
+      if (editingCustomerId === customerId) {
+        editingCustomerId = null;
+      }
+      if (activeConsumptionCustomerId === customerId) {
+        window.closeCustomerConsumption();
+      }
+      if (verifiedTotemCustomerId === customerId) {
+        window.logoutTotemStudent();
+      }
+
+      await persistState(true);
     };
 
     window.updateCustomerTotemPin = async function updateCustomerTotemPin(customerId) {
@@ -2102,6 +2126,9 @@
                 <div class="flex flex-wrap gap-2">
                   <button onclick="startEditCustomer('${c.id}')" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold cursor-pointer transition">
                     Editar
+                  </button>
+                  <button onclick="deleteCustomer('${c.id}')" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 text-xs font-extrabold cursor-pointer transition">
+                    Excluir
                   </button>
                   <button onclick="openCustomerConsumption('${c.id}')" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold cursor-pointer transition">
                     Relatório de Consumo
