@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Franque Food PDV • Laranja, Creme &amp; Verde</title>
+  <title>Franque Food PDV • Caixa &amp; Totem</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -21,6 +21,13 @@
       background: #fdba74;
       border-radius: 9999px;
     }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+    .totem-alert-pulse {
+      animation: pulseBorder 1.8s infinite;
+    }
   </style>
 </head>
 <body class="bg-gradient-to-br from-[#fff7ea] via-[#fef3dc] to-[#eef8f0] text-stone-900 min-h-screen">
@@ -36,13 +43,14 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 id="storeTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-xs">Franque Food PDV</h1>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#fffaf0] text-emerald-800 uppercase tracking-wider shadow-2xs">Cantina</span>
+            <span id="modeHeaderTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#fffaf0] text-emerald-800 uppercase tracking-wider shadow-2xs">Cantina</span>
           </div>
-          <p id="storeSubtitle" class="text-xs sm:text-sm text-[#fff7ea] font-medium">Alimentação escolar • Caixa, Saldo, Fiado, Estoque &amp; Relatórios</p>
+          <p id="storeSubtitle" class="text-xs sm:text-sm text-[#fff7ea] font-medium">Alimentação escolar • Caixa, Totem, Saldo, Fiado &amp; Estoque</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+      <!-- Controles do Cabeçalho (ocultos no modo Totem) -->
+      <div id="adminHeaderControls" class="flex items-center gap-2.5 sm:gap-3 flex-wrap">
         <div class="hidden sm:flex items-center gap-2 bg-[#fffaf0] text-stone-800 border border-orange-200 px-3.5 py-1.5 rounded-2xl text-xs shadow-2xs">
           <span class="text-stone-500 font-semibold">Vendas hoje:</span>
           <strong id="headerTodayTotal" class="text-emerald-700 font-extrabold">R$ 0,00</strong>
@@ -50,329 +58,522 @@
         <div id="cloudStatusBadge" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#fffaf0] text-orange-800 border border-orange-200 shadow-2xs">
           Conectando...
         </div>
+        <button onclick="openTotemWindow()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#fffaf0] text-orange-900 hover:bg-orange-100 transition cursor-pointer shadow-sm border border-orange-200">
+          Abrir Totem
+        </button>
         <button onclick="switchTab('config')" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-emerald-800 text-[#fffaf0] hover:bg-emerald-900 transition cursor-pointer shadow-sm border border-emerald-500/40">
           Nuvem &amp; Config
         </button>
       </div>
+
+      <!-- Status discreto para o modo Totem -->
+      <div id="totemHeaderBadge" class="hidden items-center gap-2.5">
+        <span id="totemCloudBadge" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#fffaf0] text-emerald-900 border border-emerald-200">
+          Totem Online
+        </span>
+      </div>
     </header>
 
-    <!-- Navegação Principal (sem duplicar Nuvem & Config) -->
-    <nav class="cream-surface flex flex-wrap gap-1.5 sm:gap-2 p-2 rounded-2xl border border-orange-200/90 shadow-sm">
-      <button id="tab-pdv" onclick="switchTab('pdv')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm cursor-pointer transition">
-        Caixa / PDV
-      </button>
-      <button id="tab-reports" onclick="switchTab('reports')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-orange-100/80 hover:text-orange-900 cursor-pointer transition">
-        Relatório de Vendas
-      </button>
-      <button id="tab-customers" onclick="switchTab('customers')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-emerald-100/80 hover:text-emerald-900 cursor-pointer transition">
-        Clientes (Saldo / Fiado)
-      </button>
-      <button id="tab-products" onclick="switchTab('products')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-orange-100/80 hover:text-orange-900 cursor-pointer transition">
-        Produtos &amp; Estoque
-      </button>
-    </nav>
-
-    <!-- ABA 1: CAIXA / PDV -->
-    <section id="view-pdv" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- Cardápio em 3 colunas para maior ganho horizontal -->
-      <div class="lg:col-span-8 cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-extrabold text-stone-900">Cardápio Rápido</h2>
-            <p class="text-xs text-stone-600">3 colunas por linha • Toque em um item para adicionar à comanda</p>
-          </div>
-          <input id="productSearch" oninput="renderProducts()" type="text" placeholder="Buscar lanche, suco..." class="rounded-xl border border-orange-300 px-3 py-1.5 text-xs sm:text-sm bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+    <!-- =================================================================== -->
+    <!-- MODO TOTEM (EXIBIDO APENAS QUANDO A URL CONTÉM ?modo=totem)         -->
+    <!-- =================================================================== -->
+    <main id="totemRootView" class="hidden space-y-5">
+      <!-- Banner de Confirmação após envio do pedido no Totem -->
+      <div id="totemOrderSuccessBanner" class="hidden cream-surface rounded-3xl border-2 border-emerald-500 p-6 shadow-md text-center space-y-3">
+        <div id="totemSuccessIcon" class="text-4xl"></div>
+        <h2 class="text-2xl font-extrabold text-emerald-800">Pedido Enviado ao Caixa!</h2>
+        <p id="totemOrderSuccessDetails" class="text-sm sm:text-base text-stone-700 font-semibold"></p>
+        <div class="pt-2">
+          <button onclick="resetTotemSession()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-extrabold text-sm sm:text-base hover:from-orange-600 hover:to-amber-600 cursor-pointer shadow-sm">
+            Novo Pedido (Próximo Cliente)
+          </button>
         </div>
-
-        <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- Comanda + Recibo -->
-      <div class="lg:col-span-4 space-y-5">
-        <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-extrabold text-stone-900">Comanda Atual</h2>
-            <span id="cartCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">0 itens</span>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Cardápio do Totem (sem mostrar detalhes internos de estoque) -->
+        <div class="lg:col-span-7 cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-extrabold text-stone-900">Escolha seu Lanche</h2>
+              <p class="text-xs sm:text-sm text-stone-600">Toque nos itens para montar seu pedido</p>
+            </div>
+            <input id="totemSearchInput" oninput="renderTotemProducts()" type="text" placeholder="Buscar produto..." class="rounded-xl border border-orange-300 px-3.5 py-2 text-sm bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
 
-          <div class="grid grid-cols-1 gap-3">
+          <div id="totemProductGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <!-- Carrinho & Autenticação Segura do Aluno no Totem -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-extrabold text-stone-900">Seu Pedido</h2>
+              <span id="totemCartCount" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">0 itens</span>
+            </div>
+
+            <div id="totemCartItems" class="border-t border-b border-orange-200/80 py-3 space-y-2.5 max-h-60 overflow-y-auto scroll-thin text-sm">
+              <p class="text-stone-400 text-center py-8">Toque em um produto ao lado para começar</p>
+            </div>
+
+            <!-- Escolha de Pagamento no Totem -->
+            <div class="space-y-3">
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-orange-900">Como deseja pagar?</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" id="totemPayBtn-conta" onclick="selectTotemPaymentMode('conta')" class="p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left cursor-pointer transition">
+                  <div class="font-extrabold text-xs sm:text-sm text-emerald-950">Conta do Aluno</div>
+                  <div class="text-[11px] text-emerald-800">Código + PIN de 4 dígitos</div>
+                </button>
+                <button type="button" id="totemPayBtn-balcao" onclick="selectTotemPaymentMode('balcao')" class="p-3 rounded-2xl border border-orange-200 bg-[#fffdf9] text-left cursor-pointer transition">
+                  <div class="font-extrabold text-xs sm:text-sm text-stone-900">Pix / Dinheiro / Cartão</div>
+                  <div class="text-[11px] text-stone-600">Pagar na retirada no balcão</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Identificação Protegida por Código + PIN (sem lista aberta de alunos) -->
+            <div id="totemStudentAuthBox" class="rounded-2xl bg-[#fff4e0] border border-orange-200 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-orange-950">Acesso Privado do Aluno</span>
+                <span id="totemAuthStatusTag" class="text-[11px] font-bold text-stone-500">Bloqueado</span>
+              </div>
+
+              <div id="totemAuthFormArea" class="space-y-2.5">
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-bold text-stone-700 mb-1">Código da Conta</label>
+                    <input id="totemAccountCode" type="text" autocomplete="off" placeholder="Ex: ALUNO01" class="w-full rounded-xl border border-orange-300 px-3 py-2 text-sm uppercase font-bold bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-stone-700 mb-1">PIN (4 dígitos)</label>
+                    <input id="totemAccountPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" class="w-full rounded-xl border border-orange-300 px-3 py-2 text-sm font-extrabold tracking-widest bg-white" />
+                  </div>
+                </div>
+
+                <div class="flex gap-2">
+                  <button type="button" onclick="verifyTotemStudentPin()" class="flex-1 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold cursor-pointer transition">
+                    Verificar Conta
+                  </button>
+                </div>
+                <p id="totemAuthErrorMsg" class="hidden text-xs font-bold text-rose-700"></p>
+              </div>
+
+              <!-- Resumo da conta SOMENTE após validar Código + PIN -->
+              <div id="totemVerifiedStudentCard" class="hidden space-y-2.5 bg-emerald-50 border border-emerald-300 rounded-xl p-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div id="totemVerifiedStudentName" class="font-extrabold text-sm text-emerald-950"></div>
+                    <div id="totemVerifiedStudentBalance" class="text-xs font-bold text-emerald-800"></div>
+                  </div>
+                  <button type="button" onclick="logoutTotemStudent()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-[11px] font-extrabold text-stone-700 hover:bg-stone-100 cursor-pointer">
+                    Sair da Conta
+                  </button>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-emerald-950 mb-1">Debitar em:</label>
+                  <select id="totemAccountChargeType" class="w-full rounded-xl border border-emerald-300 px-3 py-1.5 text-xs sm:text-sm font-bold bg-white text-stone-800">
+                    <option value="Saldo Pré-pago">Saldo Pré-pago</option>
+                    <option value="Fiado Mensal">Fiado Mensal (se autorizado)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Opções quando pagamento for no balcão (Pix / Dinheiro / Cartão) -->
+            <div id="totemCounterPayBox" class="hidden rounded-2xl bg-[#fff4e0] border border-orange-200 p-4 space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-orange-950 mb-1">Seu Nome (para chamar na retirada)</label>
+                <input id="totemGuestName" type="text" placeholder="Digite seu primeiro nome" class="w-full rounded-xl border border-orange-300 px-3 py-2 text-sm bg-white font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-orange-950 mb-1">Forma de pagamento na retirada</label>
+                <select id="totemGuestMethod" onchange="renderTotemCart()" class="w-full rounded-xl border border-orange-300 px-3 py-2 text-sm bg-white font-semibold">
+                  <option value="Dinheiro (10% cashback)">Dinheiro (10% cashback)</option>
+                  <option value="Pix / Cartão">Pix / Cartão</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Totais do Totem -->
+            <div class="space-y-1.5 text-sm pt-1">
+              <div class="flex justify-between text-stone-600">
+                <span>Subtotal</span>
+                <span id="totemSubtotal" class="font-bold text-stone-800">R$ 0,00</span>
+              </div>
+              <div id="totemCashbackRow" class="hidden flex justify-between text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg">
+                <span>Desconto Cashback (10%)</span>
+                <span id="totemCashback">- R$ 0,00</span>
+              </div>
+              <div class="flex justify-between text-xl font-extrabold text-stone-900 pt-2 border-t border-orange-200">
+                <span>Total</span>
+                <span id="totemTotal" class="text-emerald-700">R$ 0,00</span>
+              </div>
+            </div>
+
+            <div class="flex gap-2.5 pt-1">
+              <button type="button" onclick="clearTotemCart()" class="w-1/3 py-3 rounded-2xl border border-orange-300 bg-[#fffaf0] text-xs sm:text-sm font-bold text-orange-900 hover:bg-orange-100 cursor-pointer">
+                Limpar
+              </button>
+              <button type="button" onclick="submitTotemOrder()" class="w-2/3 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 text-white text-sm sm:text-base font-extrabold hover:from-emerald-700 hover:to-green-700 cursor-pointer shadow-md">
+                Confirmar Pedido
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- MODO CAIXA / ADMIN (OCULTO QUANDO ?modo=totem ESTÁ ATIVO)            -->
+    <!-- =================================================================== -->
+    <div id="adminRootView" class="space-y-5">
+
+      <!-- Navegação Principal (sem duplicar Nuvem & Config) -->
+      <nav class="cream-surface flex flex-wrap items-center justify-between gap-2 p-2 rounded-2xl border border-orange-200/90 shadow-sm">
+        <div class="flex flex-wrap gap-1.5 sm:gap-2">
+          <button id="tab-pdv" onclick="switchTab('pdv')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm cursor-pointer transition">
+            Caixa / PDV
+          </button>
+          <button id="tab-reports" onclick="switchTab('reports')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-orange-100/80 hover:text-orange-900 cursor-pointer transition">
+            Relatório de Vendas
+          </button>
+          <button id="tab-customers" onclick="switchTab('customers')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-emerald-100/80 hover:text-emerald-900 cursor-pointer transition">
+            Clientes (Saldo / Fiado / PIN)
+          </button>
+          <button id="tab-products" onclick="switchTab('products')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-orange-100/80 hover:text-orange-900 cursor-pointer transition">
+            Produtos &amp; Estoque
+          </button>
+        </div>
+
+        <button id="soundToggleBtn" onclick="toggleSoundAlert()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer transition">
+          Alerta Sonoro: Ativo
+        </button>
+      </nav>
+
+      <!-- FILA EM TEMPO REAL DE PEDIDOS DO TOTEM NO CAIXA -->
+      <section id="totemIncomingQueueSection" class="hidden cream-surface rounded-3xl border-2 border-emerald-500 p-4 sm:p-5 shadow-md totem-alert-pulse space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white uppercase tracking-wider">Novo Pedido Totem</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-stone-900">Fila de Preparo &amp; Retirada</h2>
+          </div>
+          <span id="totemQueueCount" class="text-xs font-extrabold text-emerald-800">0 aguardando</span>
+        </div>
+        <div id="totemIncomingOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- ABA 1: CAIXA / PDV -->
+      <section id="view-pdv" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Cardápio em 3 colunas -->
+        <div class="lg:col-span-8 cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-orange-800 mb-1">Cliente</label>
-              <select id="saleCustomerSelect" onchange="renderCustomerHelper()" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9] font-semibold text-stone-800">
-                <option value="">Cliente avulso</option>
+              <h2 class="text-lg font-extrabold text-stone-900">Cardápio Rápido</h2>
+              <p class="text-xs text-stone-600">3 colunas por linha • Toque em um item para adicionar à comanda</p>
+            </div>
+            <input id="productSearch" oninput="renderProducts()" type="text" placeholder="Buscar lanche, suco..." class="rounded-xl border border-orange-300 px-3 py-1.5 text-xs sm:text-sm bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Comanda + Recibo -->
+        <div class="lg:col-span-4 space-y-5">
+          <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-extrabold text-stone-900">Comanda Atual</h2>
+              <span id="cartCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">0 itens</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3">
+              <div>
+                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-orange-800 mb-1">Cliente</label>
+                <select id="saleCustomerSelect" onchange="renderCustomerHelper()" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9] font-semibold text-stone-800">
+                  <option value="">Cliente avulso</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-orange-800 mb-1">Pagamento</label>
+                <select id="salePaymentMethod" onchange="renderCart()" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9] font-semibold text-stone-800">
+                  <option value="Dinheiro (10% cashback)">Dinheiro (10% cashback)</option>
+                  <option value="Saldo Pré-pago">Saldo Pré-pago</option>
+                  <option value="Fiado Mensal">Fiado Mensal</option>
+                  <option value="Pix / Cartão">Pix / Cartão</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="selectedCustomerInfo" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 px-3.5 py-2 text-xs text-stone-800 flex items-center justify-between gap-2"></div>
+
+            <div id="cartItems" class="border-t border-b border-orange-200/80 py-3 space-y-2.5 max-h-60 overflow-y-auto scroll-thin text-sm">
+              <p class="text-stone-400 text-center py-8">Nenhum item na comanda</p>
+            </div>
+
+            <div class="space-y-1.5 text-sm">
+              <div class="flex justify-between text-stone-600">
+                <span>Subtotal</span>
+                <span id="cartSubtotal" class="font-bold text-stone-800">R$ 0,00</span>
+              </div>
+              <div id="cashbackRow" class="flex justify-between text-emerald-700 font-bold hidden bg-emerald-50/90 px-2.5 py-1 rounded-lg">
+                <span>Cashback Dinheiro (10%)</span>
+                <span id="cartCashback">- R$ 0,00</span>
+              </div>
+              <div class="flex justify-between text-lg font-extrabold text-stone-900 pt-2 border-t border-orange-200/70">
+                <span>Total</span>
+                <span id="cartTotal" class="text-emerald-700">R$ 0,00</span>
+              </div>
+            </div>
+
+            <div class="flex gap-2.5 pt-1">
+              <button onclick="clearCart()" class="w-1/3 py-2.5 rounded-xl border border-orange-300 bg-[#fffaf0] text-xs sm:text-sm font-bold text-orange-900 hover:bg-orange-100/70 cursor-pointer transition">
+                Limpar
+              </button>
+              <button onclick="finalizeSale()" class="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 text-white text-xs sm:text-sm font-extrabold hover:from-emerald-700 hover:to-green-700 cursor-pointer shadow-sm transition">
+                Finalizar Venda
+              </button>
+            </div>
+          </div>
+
+          <!-- Recibo -->
+          <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-orange-900">Recibo do Cliente</h3>
+              <div class="flex gap-2">
+                <button onclick="copyReceipt()" class="text-xs px-3 py-1.5 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 font-bold cursor-pointer transition">
+                  Copiar
+                </button>
+                <button onclick="sendReceiptWhatsApp()" class="text-xs px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer transition">
+                  WhatsApp
+                </button>
+              </div>
+            </div>
+            <pre id="receiptPreview" class="bg-[#16291e] text-[#fff8eb] border border-emerald-800/60 rounded-2xl p-3.5 text-xs whitespace-pre-wrap font-mono leading-relaxed min-h-[140px] max-h-72 overflow-y-auto scroll-thin">Nenhuma venda finalizada nesta sessão.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: RELATÓRIO DE VENDAS -->
+      <section id="view-reports" class="hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="cream-surface rounded-2xl border border-orange-200/90 p-4 shadow-sm">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-orange-800">Faturamento Filtrado</p>
+            <p id="reportGrossTotal" class="text-2xl font-extrabold text-stone-900 mt-1">R$ 0,00</p>
+            <p id="reportSalesCount" class="text-xs text-stone-600 mt-1">0 vendas registradas</p>
+          </div>
+
+          <div class="cream-surface rounded-2xl border border-orange-200/90 p-4 shadow-sm">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-orange-800">Ticket Médio</p>
+            <p id="reportAvgTicket" class="text-2xl font-extrabold text-orange-600 mt-1">R$ 0,00</p>
+            <p class="text-xs text-stone-600 mt-1">Por venda concluída</p>
+          </div>
+
+          <div class="cream-surface rounded-2xl border border-emerald-200/90 p-4 shadow-sm">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Cashback Concedido</p>
+            <p id="reportCashbackTotal" class="text-2xl font-extrabold text-emerald-700 mt-1">R$ 0,00</p>
+            <p class="text-xs text-stone-600 mt-1">Em pagamentos à vista</p>
+          </div>
+
+          <div class="cream-surface rounded-2xl border border-orange-200/90 p-4 shadow-sm">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-orange-900">Fiado em Aberto</p>
+            <p id="reportOpenDebtTotal" class="text-2xl font-extrabold text-amber-700 mt-1">R$ 0,00</p>
+            <p class="text-xs text-stone-600 mt-1">Saldo devedor dos clientes</p>
+          </div>
+        </div>
+
+        <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-stone-900">Relatório Detalhado de Vendas</h2>
+              <p class="text-xs text-stone-600">Inclui vendas do balcão e pedidos feitos pelo Totem</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportSalesCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition">
+                Exportar CSV
+              </button>
+              <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold cursor-pointer transition">
+                Imprimir / PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-[#fff4e0] p-3.5 rounded-2xl border border-orange-200">
+            <div>
+              <label class="block text-[11px] font-extrabold uppercase text-orange-900 mb-1">Período</label>
+              <select id="reportPeriod" onchange="renderReports()" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-xs sm:text-sm bg-[#fffdf9] font-semibold">
+                <option value="today">Hoje</option>
+                <option value="7d">Últimos 7 dias</option>
+                <option value="30d">Últimos 30 dias</option>
+                <option value="all" selected>Todo o histórico</option>
               </select>
             </div>
 
             <div>
-              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-orange-800 mb-1">Pagamento</label>
-              <select id="salePaymentMethod" onchange="renderCart()" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9] font-semibold text-stone-800">
+              <label class="block text-[11px] font-extrabold uppercase text-orange-900 mb-1">Pagamento</label>
+              <select id="reportMethod" onchange="renderReports()" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-xs sm:text-sm bg-[#fffdf9] font-semibold">
+                <option value="all">Todas as formas</option>
                 <option value="Dinheiro (10% cashback)">Dinheiro (10% cashback)</option>
                 <option value="Saldo Pré-pago">Saldo Pré-pago</option>
                 <option value="Fiado Mensal">Fiado Mensal</option>
                 <option value="Pix / Cartão">Pix / Cartão</option>
               </select>
             </div>
-          </div>
 
-          <div id="selectedCustomerInfo" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 px-3.5 py-2 text-xs text-stone-800 flex items-center justify-between gap-2"></div>
-
-          <div id="cartItems" class="border-t border-b border-orange-200/80 py-3 space-y-2.5 max-h-60 overflow-y-auto scroll-thin text-sm">
-            <p class="text-stone-400 text-center py-8">Nenhum item na comanda</p>
-          </div>
-
-          <div class="space-y-1.5 text-sm">
-            <div class="flex justify-between text-stone-600">
-              <span>Subtotal</span>
-              <span id="cartSubtotal" class="font-bold text-stone-800">R$ 0,00</span>
-            </div>
-            <div id="cashbackRow" class="flex justify-between text-emerald-700 font-bold hidden bg-emerald-50/90 px-2.5 py-1 rounded-lg">
-              <span>Cashback Dinheiro (10%)</span>
-              <span id="cartCashback">- R$ 0,00</span>
-            </div>
-            <div class="flex justify-between text-lg font-extrabold text-stone-900 pt-2 border-t border-orange-200/70">
-              <span>Total</span>
-              <span id="cartTotal" class="text-emerald-700">R$ 0,00</span>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-extrabold uppercase text-orange-900 mb-1">Buscar cliente ou produto</label>
+              <input id="reportSearch" oninput="renderReports()" type="text" placeholder="Ex: Cliente, Lanche, Suco..." class="w-full rounded-xl border border-orange-200 px-3 py-2 text-xs sm:text-sm bg-[#fffdf9]" />
             </div>
           </div>
 
-          <div class="flex gap-2.5 pt-1">
-            <button onclick="clearCart()" class="w-1/3 py-2.5 rounded-xl border border-orange-300 bg-[#fffaf0] text-xs sm:text-sm font-bold text-orange-900 hover:bg-orange-100/70 cursor-pointer transition">
-              Limpar
-            </button>
-            <button onclick="finalizeSale()" class="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 text-white text-xs sm:text-sm font-extrabold hover:from-emerald-700 hover:to-green-700 cursor-pointer shadow-sm transition">
-              Finalizar Venda
-            </button>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="rounded-2xl border border-orange-200/80 p-4 bg-[#fffdf9]">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-orange-900 mb-3">Resumo por Forma de Pagamento</h3>
+              <div id="reportByMethod" class="space-y-2 text-xs sm:text-sm"></div>
+            </div>
+            <div class="rounded-2xl border border-emerald-200/80 p-4 bg-[#fffdf9]">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 mb-3">Itens Mais Vendidos</h3>
+              <div id="reportTopProducts" class="space-y-2 text-xs sm:text-sm"></div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-orange-200/80 bg-[#fffdf9]">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="bg-orange-100/70 text-orange-950 border-b border-orange-200">
+                <tr>
+                  <th class="py-3 px-3.5 font-extrabold">Data / Hora</th>
+                  <th class="py-3 px-3.5 font-extrabold">Origem</th>
+                  <th class="py-3 px-3.5 font-extrabold">Cliente</th>
+                  <th class="py-3 px-3.5 font-extrabold">Itens</th>
+                  <th class="py-3 px-3.5 font-extrabold">Pagamento</th>
+                  <th class="py-3 px-3.5 font-extrabold text-right">Total</th>
+                  <th class="py-3 px-3.5 font-extrabold text-center">Recibo</th>
+                </tr>
+              </thead>
+              <tbody id="reportSalesTableBody" class="divide-y divide-orange-100"></tbody>
+            </table>
           </div>
         </div>
+      </section>
 
-        <!-- Recibo -->
-        <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-3">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-orange-900">Recibo do Cliente</h3>
+      <!-- ABA 3: CLIENTES (COM CÓDIGO DE CONTA + PIN PARA TOTEM) -->
+      <section id="view-customers" class="hidden space-y-5">
+        <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-5">
+          <div>
+            <h2 class="text-lg font-extrabold text-stone-900">Clientes — Saldo, Fiado, Consumo &amp; PIN do Totem</h2>
+            <p class="text-xs text-stone-600">Cada aluno usa seu <strong>Código da Conta</strong> e <strong>PIN de 4 dígitos</strong> para comprar no Totem com privacidade</p>
+          </div>
+
+          <form onsubmit="addCustomer(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
+            <input id="customerName" type="text" required placeholder="Nome do aluno / cliente" class="sm:col-span-2 rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
+            <input id="customerCode" type="text" placeholder="Código Totem (ex: ALUNO01)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm uppercase font-bold bg-[#fffdf9]" />
+            <input id="customerPin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="PIN 4 dígitos" class="rounded-xl border border-orange-200 px-3 py-2 text-sm font-bold bg-[#fffdf9]" />
+            <input id="customerBalance" type="number" step="0.01" value="0" placeholder="Saldo inicial (R$)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
             <div class="flex gap-2">
-              <button onclick="copyReceipt()" class="text-xs px-3 py-1.5 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 font-bold cursor-pointer transition">
-                Copiar
+              <input id="customerPhone" type="text" placeholder="WhatsApp" class="w-24 rounded-xl border border-orange-200 px-2.5 py-2 text-sm bg-[#fffdf9]" />
+              <button type="submit" class="flex-1 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold px-3 py-2 hover:bg-emerald-700 cursor-pointer transition">
+                + Salvar
               </button>
-              <button onclick="sendReceiptWhatsApp()" class="text-xs px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer transition">
-                WhatsApp
+            </div>
+          </form>
+
+          <div id="customersList" class="divide-y divide-orange-200/70 text-sm"></div>
+        </div>
+
+        <!-- Painel de Relatório de Consumo do Cliente Selecionado -->
+        <div id="customerConsumptionPanel" class="hidden cream-surface rounded-3xl border border-emerald-300 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 uppercase">Relatório de Consumo</span>
+              <h3 id="consumptionCustomerTitle" class="text-lg font-extrabold text-stone-900 mt-1">Cliente</h3>
+              <p id="consumptionCustomerStats" class="text-xs text-stone-600"></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copyCustomerConsumptionReport()" class="px-3 py-1.5 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-bold cursor-pointer transition">
+                Copiar Resumo
+              </button>
+              <button onclick="sendCustomerConsumptionWhatsApp()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition">
+                Enviar no WhatsApp
+              </button>
+              <button onclick="closeCustomerConsumption()" class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer transition">
+                Fechar
               </button>
             </div>
           </div>
-          <pre id="receiptPreview" class="bg-[#16291e] text-[#fff8eb] border border-emerald-800/60 rounded-2xl p-3.5 text-xs whitespace-pre-wrap font-mono leading-relaxed min-h-[140px] max-h-72 overflow-y-auto scroll-thin">Nenhuma venda finalizada nesta sessão.</pre>
+
+          <div id="consumptionHistoryList" class="divide-y divide-orange-100 bg-[#fffdf9] rounded-2xl border border-orange-200/80 p-3 text-xs sm:text-sm max-h-80 overflow-y-auto scroll-thin"></div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ABA 2: RELATÓRIO DE VENDAS -->
-    <section id="view-reports" class="hidden space-y-5">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="cream-surface rounded-2xl border border-orange-200/90 p-4 shadow-sm">
-          <p class="text-xs font-extrabold uppercase tracking-wider text-orange-800">Faturamento Filtrado</p>
-          <p id="reportGrossTotal" class="text-2xl font-extrabold text-stone-900 mt-1">R$ 0,00</p>
-          <p id="reportSalesCount" class="text-xs text-stone-600 mt-1">0 vendas registradas</p>
-        </div>
-
-        <div class="cream-surface rounded-2xl border border-orange-200/90 p-4 shadow-sm">
-          <p class="text-xs font-extrabold uppercase tracking-wider text-orange-800">Ticket Médio</p>
-          <p id="reportAvgTicket" class="text-2xl font-extrabold text-orange-600 mt-1">R$ 0,00</p>
-          <p class="text-xs text-stone-600 mt-1">Por venda concluída</p>
-        </div>
-
-        <div class="cream-surface rounded-2xl border border-emerald-200/90 p-4 shadow-sm">
-          <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Cashback Concedido</p>
-          <p id="reportCashbackTotal" class="text-2xl font-extrabold text-emerald-700 mt-1">R$ 0,00</p>
-          <p class="text-xs text-stone-600 mt-1">Em pagamentos à vista</p>
-        </div>
-
-        <div class="cream-surface rounded-2xl border border-orange-200/90 p-4 shadow-sm">
-          <p class="text-xs font-extrabold uppercase tracking-wider text-orange-900">Fiado em Aberto</p>
-          <p id="reportOpenDebtTotal" class="text-2xl font-extrabold text-amber-700 mt-1">R$ 0,00</p>
-          <p class="text-xs text-stone-600 mt-1">Saldo devedor dos clientes</p>
-        </div>
-      </div>
-
-      <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-extrabold text-stone-900">Relatório Detalhado de Vendas</h2>
-            <p class="text-xs text-stone-600">Filtre por período, forma de pagamento ou exporte a planilha CSV</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="exportSalesCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition">
-              Exportar CSV
-            </button>
-            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold cursor-pointer transition">
-              Imprimir / PDF
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-[#fff4e0] p-3.5 rounded-2xl border border-orange-200">
-          <div>
-            <label class="block text-[11px] font-extrabold uppercase text-orange-900 mb-1">Período</label>
-            <select id="reportPeriod" onchange="renderReports()" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-xs sm:text-sm bg-[#fffdf9] font-semibold">
-              <option value="today">Hoje</option>
-              <option value="7d">Últimos 7 dias</option>
-              <option value="30d">Últimos 30 dias</option>
-              <option value="all" selected>Todo o histórico</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-extrabold uppercase text-orange-900 mb-1">Pagamento</label>
-            <select id="reportMethod" onchange="renderReports()" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-xs sm:text-sm bg-[#fffdf9] font-semibold">
-              <option value="all">Todas as formas</option>
-              <option value="Dinheiro (10% cashback)">Dinheiro (10% cashback)</option>
-              <option value="Saldo Pré-pago">Saldo Pré-pago</option>
-              <option value="Fiado Mensal">Fiado Mensal</option>
-              <option value="Pix / Cartão">Pix / Cartão</option>
-            </select>
-          </div>
-
-          <div class="sm:col-span-2">
-            <label class="block text-[11px] font-extrabold uppercase text-orange-900 mb-1">Buscar cliente ou produto</label>
-            <input id="reportSearch" oninput="renderReports()" type="text" placeholder="Ex: Cliente, Lanche, Suco..." class="w-full rounded-xl border border-orange-200 px-3 py-2 text-xs sm:text-sm bg-[#fffdf9]" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="rounded-2xl border border-orange-200/80 p-4 bg-[#fffdf9]">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-orange-900 mb-3">Resumo por Forma de Pagamento</h3>
-            <div id="reportByMethod" class="space-y-2 text-xs sm:text-sm"></div>
-          </div>
-          <div class="rounded-2xl border border-emerald-200/80 p-4 bg-[#fffdf9]">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 mb-3">Itens Mais Vendidos</h3>
-            <div id="reportTopProducts" class="space-y-2 text-xs sm:text-sm"></div>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto rounded-2xl border border-orange-200/80 bg-[#fffdf9]">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead class="bg-orange-100/70 text-orange-950 border-b border-orange-200">
-              <tr>
-                <th class="py-3 px-3.5 font-extrabold">Data / Hora</th>
-                <th class="py-3 px-3.5 font-extrabold">Cliente</th>
-                <th class="py-3 px-3.5 font-extrabold">Itens</th>
-                <th class="py-3 px-3.5 font-extrabold">Pagamento</th>
-                <th class="py-3 px-3.5 font-extrabold text-right">Total</th>
-                <th class="py-3 px-3.5 font-extrabold text-center">Recibo</th>
-              </tr>
-            </thead>
-            <tbody id="reportSalesTableBody" class="divide-y divide-orange-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ABA 3: CLIENTES -->
-    <section id="view-customers" class="hidden space-y-5">
-      <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-5">
+      <!-- ABA 4: PRODUTOS & ESTOQUE -->
+      <section id="view-products" class="hidden cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-5">
         <div>
-          <h2 class="text-lg font-extrabold text-stone-900">Clientes — Saldo Pré-pago, Fiado &amp; Consumo</h2>
-          <p class="text-xs text-stone-600">Cadastre clientes, adicione ou remova saldo com liberdade e consulte o relatório de consumo individual</p>
+          <h2 class="text-lg font-extrabold text-stone-900">Gerenciar Produtos &amp; Estoque</h2>
+          <p class="text-xs text-stone-600">As vendas do Caixa e do Totem dão baixa automática no estoque</p>
         </div>
 
-        <form onsubmit="addCustomer(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
-          <input id="customerName" type="text" required placeholder="Nome do cliente" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-          <input id="customerPhone" type="text" placeholder="WhatsApp (ex: 5548999999999)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-          <input id="customerBalance" type="number" step="0.01" value="0" placeholder="Saldo inicial (R$)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-          <button type="submit" class="rounded-xl bg-emerald-600 text-white text-sm font-extrabold px-4 py-2 hover:bg-emerald-700 cursor-pointer transition">
-            + Adicionar Cliente
-          </button>
+        <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
+          <input id="productName" type="text" required placeholder="Nome do produto" class="sm:col-span-2 rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
+          <input id="productPrice" type="number" step="0.01" min="0.01" required placeholder="Preço (R$)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
+          <input id="productStock" type="number" step="1" min="0" value="20" required placeholder="Estoque (un.)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
+          <div class="flex gap-2">
+            <input id="productEmoji" type="text" placeholder="Emoji" class="w-20 rounded-xl border border-orange-200 px-2.5 py-2 text-sm bg-[#fffdf9]" />
+            <button type="submit" class="flex-1 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-sm font-extrabold px-3 py-2 hover:from-orange-600 hover:to-amber-600 cursor-pointer transition">
+              Salvar
+            </button>
+          </div>
         </form>
 
-        <div id="customersList" class="divide-y divide-orange-200/70 text-sm"></div>
-      </div>
+        <div id="productsManageList" class="divide-y divide-orange-200/70 text-sm"></div>
+      </section>
 
-      <!-- Painel de Relatório de Consumo do Cliente Selecionado -->
-      <div id="customerConsumptionPanel" class="hidden cream-surface rounded-3xl border border-emerald-300 p-5 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+      <!-- ABA NUVEM & CONFIG -->
+      <section id="view-config" class="hidden cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 uppercase">Relatório de Consumo</span>
-            <h3 id="consumptionCustomerTitle" class="text-lg font-extrabold text-stone-900 mt-1">Cliente</h3>
-            <p id="consumptionCustomerStats" class="text-xs text-stone-600"></p>
+            <h2 class="text-lg font-extrabold text-stone-900">Nuvem Firestore, Totem &amp; Configurações</h2>
+            <p class="text-xs sm:text-sm text-stone-600 mt-1">
+              Projeto Firebase: <strong id="cfgProjectId" class="font-mono text-emerald-800">franquefood-b6cff</strong> •
+              Link direto do Totem: <strong id="cfgTotemUrl" class="font-mono text-orange-800 select-all"></strong>
+            </p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="copyCustomerConsumptionReport()" class="px-3 py-1.5 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-bold cursor-pointer transition">
-              Copiar Resumo
-            </button>
-            <button onclick="sendCustomerConsumptionWhatsApp()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition">
-              Enviar no WhatsApp
-            </button>
-            <button onclick="closeCustomerConsumption()" class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer transition">
-              Fechar
-            </button>
-          </div>
-        </div>
-
-        <div id="consumptionHistoryList" class="divide-y divide-orange-100 bg-[#fffdf9] rounded-2xl border border-orange-200/80 p-3 text-xs sm:text-sm max-h-80 overflow-y-auto scroll-thin"></div>
-      </div>
-    </section>
-
-    <!-- ABA 4: PRODUTOS & ESTOQUE -->
-    <section id="view-products" class="hidden cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-5">
-      <div>
-        <h2 class="text-lg font-extrabold text-stone-900">Gerenciar Produtos &amp; Estoque</h2>
-        <p class="text-xs text-stone-600">Cadastre produtos com quantidade inicial em estoque e acompanhe as baixas automáticas</p>
-      </div>
-
-      <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
-        <input id="productName" type="text" required placeholder="Nome do produto" class="sm:col-span-2 rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-        <input id="productPrice" type="number" step="0.01" min="0.01" required placeholder="Preço (R$)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-        <input id="productStock" type="number" step="1" min="0" value="20" required placeholder="Estoque (un.)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-        <div class="flex gap-2">
-          <input id="productEmoji" type="text" placeholder="Emoji" class="w-20 rounded-xl border border-orange-200 px-2.5 py-2 text-sm bg-[#fffdf9]" />
-          <button type="submit" class="flex-1 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-sm font-extrabold px-3 py-2 hover:from-orange-600 hover:to-amber-600 cursor-pointer transition">
-            Salvar
+          <button onclick="switchTab('pdv')" class="px-3.5 py-2 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-extrabold cursor-pointer transition">
+            Voltar ao Caixa
           </button>
         </div>
-      </form>
 
-      <div id="productsManageList" class="divide-y divide-orange-200/70 text-sm"></div>
-    </section>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
+          <div>
+            <label class="block text-xs font-extrabold text-orange-900 mb-1">Nome da Cantina</label>
+            <input id="cfgStoreName" type="text" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-orange-900 mb-1">Subtítulo</label>
+            <input id="cfgStoreSubtitle" type="text" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
+          </div>
+          <div class="sm:col-span-2 flex justify-end gap-2">
+            <button onclick="copyTotemLink()" class="px-4 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs sm:text-sm font-extrabold cursor-pointer transition">
+              Copiar Link do Totem
+            </button>
+            <button onclick="saveStoreSettings()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-extrabold cursor-pointer transition">
+              Salvar Identidade
+            </button>
+          </div>
+        </div>
 
-    <!-- ABA NUVEM & CONFIG (acessada pelo botão do topo) -->
-    <section id="view-config" class="hidden cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-extrabold text-stone-900">Nuvem Firestore &amp; Configurações da Cantina</h2>
-          <p class="text-xs sm:text-sm text-stone-600 mt-1">
-            Projeto Firebase vinculado: <strong id="cfgProjectId" class="font-mono text-emerald-800">franquefood-b6cff</strong>.
-            Personalize o nome e subtítulo da cantina ou force a sincronização com a nuvem.
-          </p>
-        </div>
-        <button onclick="switchTab('pdv')" class="px-3.5 py-2 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-extrabold cursor-pointer transition">
-          Voltar ao Caixa
-        </button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
-        <div>
-          <label class="block text-xs font-extrabold text-orange-900 mb-1">Nome da Cantina</label>
-          <input id="cfgStoreName" type="text" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-        </div>
-        <div>
-          <label class="block text-xs font-extrabold text-orange-900 mb-1">Subtítulo</label>
-          <input id="cfgStoreSubtitle" type="text" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-        </div>
-        <div class="sm:col-span-2 flex justify-end">
-          <button onclick="saveStoreSettings()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-extrabold cursor-pointer transition">
-            Salvar Identidade
+        <div class="flex flex-wrap gap-3">
+          <button onclick="connectCloud(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold hover:bg-emerald-700 cursor-pointer transition">
+            Reconectar Nuvem
+          </button>
+          <button onclick="syncLocalToCloud()" class="px-4 py-2.5 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-extrabold hover:bg-orange-700 cursor-pointer transition">
+            Enviar Dados Locais para a Nuvem
           </button>
         </div>
-      </div>
 
-      <div class="flex flex-wrap gap-3">
-        <button onclick="connectCloud(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold hover:bg-emerald-700 cursor-pointer transition">
-          Reconectar Nuvem
-        </button>
-        <button onclick="syncLocalToCloud()" class="px-4 py-2.5 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-extrabold hover:bg-orange-700 cursor-pointer transition">
-          Enviar Dados Locais para a Nuvem
-        </button>
-      </div>
+        <pre id="cloudLog" class="bg-[#16291e] text-emerald-300 border border-emerald-800/60 rounded-2xl p-4 text-xs font-mono overflow-x-auto max-h-56 scroll-thin">Aguardando log de conexão...</pre>
+      </section>
 
-      <pre id="cloudLog" class="bg-[#16291e] text-emerald-300 border border-emerald-800/60 rounded-2xl p-4 text-xs font-mono overflow-x-auto max-h-56 scroll-thin">Aguardando log de conexão...</pre>
-    </section>
+    </div>
 
   </div>
 
@@ -385,6 +586,8 @@
       setDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const IS_TOTEM_MODE = new URLSearchParams(window.location.search).get("modo") === "totem";
 
     // Sequências Unicode puras para proteger emojis e caracteres especiais
     const EMOJI_UNICODE = {
@@ -410,17 +613,30 @@
       measurementId: "G-ED11T4SVK8"
     };
 
-    const LOCAL_DATA_KEY = "franque_food_pdv_v4";
+    const LOCAL_DATA_KEY = "franque_food_pdv_v5";
     const DOC_REF_PATH = ["pdv_data", "franque_food_main"];
 
-    function buildFooter() {
-      return `${state.settings.storeName} - Alimenta\u00E7\u00E3o Escolar ${EMOJI_UNICODE.urso}${EMOJI_UNICODE.maca}`;
+    // Hash simples para não armazenar o PIN em texto puro no banco
+    function hashPin(pinStr) {
+      const clean = String(pinStr || "").trim();
+      if (!clean) return "";
+      let h = 2166136261;
+      const salted = `ff_pin_${clean}_cantina`;
+      for (let i = 0; i < salted.length; i++) {
+        h ^= salted.charCodeAt(i);
+        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+      }
+      return "h_" + (h >>> 0).toString(16);
+    }
+
+    function buildFooterFromName(storeName) {
+      return `${storeName || "Franque Food"} - Alimenta\u00E7\u00E3o Escolar ${EMOJI_UNICODE.urso}${EMOJI_UNICODE.maca}`;
     }
 
     let state = {
       settings: {
         storeName: "Franque Food",
-        storeSubtitle: "Alimentação escolar • Caixa, Saldo, Fiado, Estoque & Relatórios",
+        storeSubtitle: "Alimentação escolar • Caixa, Totem, Saldo, Fiado & Estoque",
         receiptFooter: `Franque Food - Alimenta\u00E7\u00E3o Escolar ${EMOJI_UNICODE.urso}${EMOJI_UNICODE.maca}`
       },
       products: [
@@ -432,10 +648,21 @@
         { id: "p6", name: "Água Mineral", price: 3.0, stock: 40, emoji: "\uD83D\uDCA7" }
       ],
       customers: [],
-      sales: []
+      sales: [],
+      totemOrders: []
     };
 
     let cart = [];
+    let totemCart = [];
+    let totemPayMode = "conta"; // 'conta' | 'balcao'
+    let verifiedTotemCustomerId = null;
+    let totemFailedAttempts = 0;
+    let totemLockUntil = 0;
+
+    let soundAlertEnabled = true;
+    let knownPendingTotemIds = new Set();
+    let initialSnapshotLoaded = false;
+
     let lastReceiptText = "";
     let lastCustomerPhone = "";
     let activeConsumptionCustomerId = null;
@@ -451,7 +678,28 @@
       });
     }
 
+    function generateAccountCode(index) {
+      return `ALUNO${String(index + 1).padStart(2, "0")}`;
+    }
+
     function normalizeState(rawData) {
+      const baseProducts = Array.isArray(rawData && rawData.products)
+        ? rawData.products.map((p) => ({
+            ...p,
+            price: Number(p.price || 0),
+            stock: Number.isFinite(Number(p.stock)) ? Math.max(0, Math.floor(Number(p.stock))) : 20
+          }))
+        : state.products;
+
+      const baseCustomers = Array.isArray(rawData && rawData.customers)
+        ? rawData.customers.map((c, idx) => ({
+            ...c,
+            accountCode: (c.accountCode || generateAccountCode(idx)).toUpperCase(),
+            pinHash: c.pinHash || "",
+            allowFiadoTotem: c.allowFiadoTotem !== false
+          }))
+        : state.customers;
+
       const merged = {
         ...state,
         ...(rawData || {}),
@@ -459,22 +707,66 @@
           ...state.settings,
           ...((rawData && rawData.settings) || {})
         },
-        products: Array.isArray(rawData && rawData.products)
-          ? rawData.products.map((p) => ({
-              ...p,
-              price: Number(p.price || 0),
-              stock: Number.isFinite(Number(p.stock)) ? Math.max(0, Math.floor(Number(p.stock))) : 20
-            }))
-          : state.products,
-        customers: Array.isArray(rawData && rawData.customers) ? rawData.customers : state.customers,
-        sales: Array.isArray(rawData && rawData.sales) ? rawData.sales : state.sales
+        products: baseProducts,
+        customers: baseCustomers,
+        sales: Array.isArray(rawData && rawData.sales) ? rawData.sales : state.sales,
+        totemOrders: Array.isArray(rawData && rawData.totemOrders) ? rawData.totemOrders : state.totemOrders
       };
       merged.settings.receiptFooter = buildFooterFromName(merged.settings.storeName);
       return merged;
     }
 
-    function buildFooterFromName(storeName) {
-      return `${storeName || "Franque Food"} - Alimenta\u00E7\u00E3o Escolar ${EMOJI_UNICODE.urso}${EMOJI_UNICODE.maca}`;
+    function playNewOrderChime() {
+      if (!soundAlertEnabled || IS_TOTEM_MODE) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          gain.gain.setValueAtTime(0.18, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.36);
+        });
+      } catch (e) {
+        console.warn("Áudio bloqueado pelo navegador até interação:", e);
+      }
+    }
+
+    window.toggleSoundAlert = function toggleSoundAlert() {
+      soundAlertEnabled = !soundAlertEnabled;
+      const btn = document.getElementById("soundToggleBtn");
+      if (btn) {
+        btn.textContent = soundAlertEnabled ? "Alerta Sonoro: Ativo" : "Alerta Sonoro: Mudo";
+        btn.className = "px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition " + (
+          soundAlertEnabled
+            ? "bg-emerald-100 text-emerald-900 hover:bg-emerald-200"
+            : "bg-orange-100 text-orange-950 hover:bg-orange-200"
+        );
+      }
+      if (soundAlertEnabled) playNewOrderChime();
+    };
+
+    function checkNewTotemOrdersAlert() {
+      if (IS_TOTEM_MODE) return;
+      const pending = (state.totemOrders || []).filter((o) => o.status === "pending");
+      let hasBrandNew = false;
+      pending.forEach((o) => {
+        if (!knownPendingTotemIds.has(o.id)) {
+          if (initialSnapshotLoaded) hasBrandNew = true;
+          knownPendingTotemIds.add(o.id);
+        }
+      });
+      if (hasBrandNew) {
+        playNewOrderChime();
+      }
     }
 
     function logCloud(msg) {
@@ -486,6 +778,8 @@
 
     function setCloudBadge(status, type = "warn") {
       const el = document.getElementById("cloudStatusBadge");
+      const totemEl = document.getElementById("totemCloudBadge");
+      if (totemEl) totemEl.textContent = type === "ok" ? "Totem Conectado" : status;
       if (!el) return;
       el.textContent = status;
       el.className = "px-3 py-1.5 rounded-full text-xs font-extrabold border shadow-2xs ";
@@ -513,7 +807,7 @@
     }
 
     async function persistState(pushToCloud = true) {
-      state.settings.receiptFooter = buildFooter();
+      state.settings.receiptFooter = buildFooterFromName(state.settings.storeName);
       saveLocal();
       renderAll();
       if (!pushToCloud || !db) return;
@@ -545,6 +839,8 @@
         if (snap.exists()) {
           state = normalizeState(snap.data());
           saveLocal();
+          checkNewTotemOrdersAlert();
+          initialSnapshotLoaded = true;
           renderAll();
           logCloud("Documento carregado do Firestore.");
         } else {
@@ -552,6 +848,7 @@
             ...state,
             updatedAt: new Date().toISOString()
           });
+          initialSnapshotLoaded = true;
           logCloud("Documento inicial criado no Firestore.");
         }
 
@@ -561,6 +858,8 @@
           if (!docSnap.exists()) return;
           state = normalizeState(docSnap.data());
           saveLocal();
+          checkNewTotemOrdersAlert();
+          initialSnapshotLoaded = true;
           renderAll();
           setCloudBadge("Nuvem Conectada", "ok");
         }, (err) => {
@@ -582,12 +881,31 @@
       await persistState(true);
     };
 
+    function getTotemUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("modo", "totem");
+      return url.toString();
+    }
+
+    window.openTotemWindow = function openTotemWindow() {
+      window.open(getTotemUrl(), "_blank", "noopener,noreferrer");
+    };
+
+    window.copyTotemLink = async function copyTotemLink() {
+      try {
+        await navigator.clipboard.writeText(getTotemUrl());
+        alert("Link do Totem copiado! Abra esse endereço no tablet.");
+      } catch {
+        alert("Link do Totem: " + getTotemUrl());
+      }
+    };
+
     window.saveStoreSettings = async function saveStoreSettings() {
       const nameInput = document.getElementById("cfgStoreName").value.trim();
       const subInput = document.getElementById("cfgStoreSubtitle").value.trim();
       if (nameInput) state.settings.storeName = nameInput;
       if (subInput) state.settings.storeSubtitle = subInput;
-      state.settings.receiptFooter = buildFooter();
+      state.settings.receiptFooter = buildFooterFromName(state.settings.storeName);
       await persistState(true);
     };
 
@@ -610,6 +928,380 @@
       }
     };
 
+    // =====================================================================
+    // FUNÇÕES DO MODO TOTEM (?modo=totem)
+    // =====================================================================
+    window.selectTotemPaymentMode = function selectTotemPaymentMode(mode) {
+      totemPayMode = mode;
+      const btnConta = document.getElementById("totemPayBtn-conta");
+      const btnBalcao = document.getElementById("totemPayBtn-balcao");
+      const studentBox = document.getElementById("totemStudentAuthBox");
+      const counterBox = document.getElementById("totemCounterPayBox");
+
+      if (mode === "conta") {
+        btnConta.className = "p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left cursor-pointer transition";
+        btnBalcao.className = "p-3 rounded-2xl border border-orange-200 bg-[#fffdf9] text-left cursor-pointer transition";
+        studentBox.classList.remove("hidden");
+        counterBox.classList.add("hidden");
+      } else {
+        btnBalcao.className = "p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left cursor-pointer transition";
+        btnConta.className = "p-3 rounded-2xl border border-orange-200 bg-[#fffdf9] text-left cursor-pointer transition";
+        counterBox.classList.remove("hidden");
+        studentBox.classList.add("hidden");
+      }
+      renderTotemCart();
+    };
+
+    window.verifyTotemStudentPin = function verifyTotemStudentPin() {
+      const errEl = document.getElementById("totemAuthErrorMsg");
+      const now = Date.now();
+      if (now < totemLockUntil) {
+        const secs = Math.ceil((totemLockUntil - now) / 1000);
+        errEl.textContent = `Muitas tentativas. Aguarde ${secs}s para tentar novamente.`;
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const codeInput = (document.getElementById("totemAccountCode").value || "").trim().toUpperCase();
+      const pinInput = (document.getElementById("totemAccountPin").value || "").trim();
+
+      if (!codeInput || pinInput.length !== 4) {
+        errEl.textContent = "Informe o Código da Conta e o PIN de 4 dígitos.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const candidate = state.customers.find(
+        (c) => (c.accountCode || "").toUpperCase() === codeInput
+      );
+
+      if (!candidate || !candidate.pinHash || candidate.pinHash !== hashPin(pinInput)) {
+        totemFailedAttempts += 1;
+        document.getElementById("totemAccountPin").value = "";
+        if (totemFailedAttempts >= 3) {
+          totemLockUntil = Date.now() + 30000;
+          totemFailedAttempts = 0;
+          errEl.textContent = "3 tentativas incorretas. Acesso bloqueado por 30 segundos.";
+        } else {
+          errEl.textContent = "Código ou PIN incorreto. Tente novamente.";
+        }
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      // Validado com sucesso: exibe apenas os dados desta conta
+      totemFailedAttempts = 0;
+      errEl.classList.add("hidden");
+      verifiedTotemCustomerId = candidate.id;
+      document.getElementById("totemAccountPin").value = "";
+
+      document.getElementById("totemAuthFormArea").classList.add("hidden");
+      document.getElementById("totemVerifiedStudentCard").classList.remove("hidden");
+      document.getElementById("totemAuthStatusTag").textContent = "Conta Verificada";
+      document.getElementById("totemAuthStatusTag").className = "text-[11px] font-extrabold text-emerald-700";
+
+      document.getElementById("totemVerifiedStudentName").textContent = `${EMOJI_UNICODE.usuario} ${candidate.name} (${candidate.accountCode})`;
+      document.getElementById("totemVerifiedStudentBalance").textContent = `Saldo disponível: ${formatBRL(candidate.balance)}`;
+    };
+
+    window.logoutTotemStudent = function logoutTotemStudent() {
+      verifiedTotemCustomerId = null;
+      document.getElementById("totemAccountCode").value = "";
+      document.getElementById("totemAccountPin").value = "";
+      document.getElementById("totemAuthErrorMsg").classList.add("hidden");
+      document.getElementById("totemAuthFormArea").classList.remove("hidden");
+      document.getElementById("totemVerifiedStudentCard").classList.add("hidden");
+      document.getElementById("totemAuthStatusTag").textContent = "Bloqueado";
+      document.getElementById("totemAuthStatusTag").className = "text-[11px] font-bold text-stone-500";
+    };
+
+    window.addToTotemCart = function addToTotemCart(productId) {
+      const prod = state.products.find((p) => p.id === productId);
+      if (!prod || Number(prod.stock || 0) <= 0) return;
+
+      const existing = totemCart.find((i) => i.id === productId);
+      const nextQty = (existing ? existing.qty : 0) + 1;
+      if (nextQty > Number(prod.stock || 0)) {
+        alert("Quantidade máxima disponível atingida para este item.");
+        return;
+      }
+
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        totemCart.push({ id: prod.id, name: prod.name, price: Number(prod.price), emoji: prod.emoji || "", qty: 1 });
+      }
+      renderTotemCart();
+    };
+
+    window.changeTotemCartQty = function changeTotemCartQty(productId, delta) {
+      const item = totemCart.find((i) => i.id === productId);
+      const prod = state.products.find((p) => p.id === productId);
+      if (!item) return;
+
+      if (delta > 0 && prod && item.qty + delta > Number(prod.stock || 0)) {
+        return;
+      }
+      item.qty += delta;
+      if (item.qty <= 0) {
+        totemCart = totemCart.filter((i) => i.id !== productId);
+      }
+      renderTotemCart();
+    };
+
+    window.clearTotemCart = function clearTotemCart() {
+      totemCart = [];
+      renderTotemCart();
+    };
+
+    function getTotemSummary() {
+      const subtotal = totemCart.reduce((acc, i) => acc + i.price * i.qty, 0);
+      const guestMethod = document.getElementById("totemGuestMethod")?.value || "";
+      const isCash = totemPayMode === "balcao" && guestMethod.includes("Dinheiro");
+      const cashback = isCash ? Number((subtotal * 0.1).toFixed(2)) : 0;
+      const total = Number((subtotal - cashback).toFixed(2));
+      return { subtotal, cashback, total };
+    }
+
+    function renderTotemCart() {
+      const container = document.getElementById("totemCartItems");
+      const badge = document.getElementById("totemCartCount");
+      if (!container) return;
+
+      const totalQty = totemCart.reduce((acc, i) => acc + i.qty, 0);
+      badge.textContent = `${totalQty} ${totalQty === 1 ? "item" : "itens"}`;
+
+      if (totemCart.length === 0) {
+        container.innerHTML = `<p class="text-stone-400 text-center py-8">Toque em um produto ao lado para começar</p>`;
+      } else {
+        container.innerHTML = totemCart.map((item) => `
+          <div class="flex items-center justify-between gap-2 bg-[#fffaf0] px-3 py-2.5 rounded-xl border border-orange-200/80">
+            <div>
+              <span class="font-bold text-stone-900">${item.emoji ? item.emoji + " " : ""}${item.name}</span>
+              <div class="text-xs text-stone-600">${item.qty}x ${formatBRL(item.price)}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changeTotemCartQty('${item.id}', -1)" class="w-8 h-8 rounded-xl bg-orange-100 border border-orange-200 font-extrabold text-orange-950 hover:bg-orange-200 cursor-pointer">-</button>
+              <span class="w-5 text-center font-extrabold text-stone-900">${item.qty}</span>
+              <button type="button" onclick="changeTotemCartQty('${item.id}', 1)" class="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 font-extrabold text-emerald-900 hover:bg-emerald-200 cursor-pointer">+</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const { subtotal, cashback, total } = getTotemSummary();
+      document.getElementById("totemSubtotal").textContent = formatBRL(subtotal);
+      const cbRow = document.getElementById("totemCashbackRow");
+      if (cashback > 0) {
+        cbRow.classList.remove("hidden");
+        document.getElementById("totemCashback").textContent = `- ${formatBRL(cashback)}`;
+      } else {
+        cbRow.classList.add("hidden");
+      }
+      document.getElementById("totemTotal").textContent = formatBRL(total);
+    }
+
+    function renderTotemProducts() {
+      const grid = document.getElementById("totemProductGrid");
+      if (!grid) return;
+      const query = (document.getElementById("totemSearchInput")?.value || "").trim().toLowerCase();
+      const available = state.products.filter((p) => Number(p.stock || 0) > 0 && (!query || p.name.toLowerCase().includes(query)));
+
+      if (available.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-stone-400 py-10">Nenhum item disponível no momento.</p>`;
+        return;
+      }
+
+      grid.innerHTML = available.map((p) => `
+        <button type="button" onclick="addToTotemCart('${p.id}')" class="group text-left p-4 rounded-2xl border border-orange-200/90 bg-[#fffdf9] hover:border-emerald-500 hover:bg-emerald-50/40 hover:shadow-md active:scale-98 transition cursor-pointer">
+          <div class="w-12 h-12 rounded-2xl bg-orange-100/90 group-hover:bg-emerald-100 flex items-center justify-center text-3xl mb-2.5 transition">
+            ${p.emoji || EMOJI_UNICODE.maca}
+          </div>
+          <div class="font-extrabold text-stone-900 text-sm sm:text-base leading-snug">${p.name}</div>
+          <div class="text-base font-extrabold text-emerald-700 mt-1">${formatBRL(p.price)}</div>
+        </button>
+      `).join("");
+    }
+
+    window.submitTotemOrder = async function submitTotemOrder() {
+      if (totemCart.length === 0) {
+        alert("Escolha pelo menos um item antes de confirmar o pedido.");
+        return;
+      }
+
+      for (const item of totemCart) {
+        const prod = state.products.find((p) => p.id === item.id);
+        if (!prod || item.qty > Number(prod.stock || 0)) {
+          alert(`O item "${item.name}" acabou de esgotar no estoque.`);
+          return;
+        }
+      }
+
+      const { subtotal, cashback, total } = getTotemSummary();
+      let customer = null;
+      let customerName = "";
+      let method = "";
+      let paidOnline = false;
+
+      if (totemPayMode === "conta") {
+        if (!verifiedTotemCustomerId) {
+          alert("Digite seu Código da Conta e PIN de 4 dígitos e clique em Verificar Conta.");
+          return;
+        }
+        customer = state.customers.find((c) => c.id === verifiedTotemCustomerId) || null;
+        if (!customer) {
+          alert("Conta não encontrada.");
+          return;
+        }
+        const chargeType = document.getElementById("totemAccountChargeType").value;
+        method = chargeType;
+        customerName = customer.name;
+
+        if (chargeType === "Saldo Pré-pago") {
+          if (Number(customer.balance || 0) < total) {
+            alert("Saldo pré-pago insuficiente. Procure o balcão para recarregar.");
+            return;
+          }
+          customer.balance = Number((Number(customer.balance) - total).toFixed(2));
+          paidOnline = true;
+        } else {
+          customer.debt = Number(((Number(customer.debt) || 0) + total).toFixed(2));
+          paidOnline = true;
+        }
+      } else {
+        const guest = (document.getElementById("totemGuestName").value || "").trim();
+        if (!guest) {
+          alert("Informe seu primeiro nome para chamarmos na retirada.");
+          return;
+        }
+        customerName = guest;
+        method = document.getElementById("totemGuestMethod").value;
+        paidOnline = false;
+      }
+
+      // Baixa estoque imediatamente
+      totemCart.forEach((item) => {
+        const prod = state.products.find((p) => p.id === item.id);
+        if (prod) {
+          prod.stock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 0));
+        }
+      });
+
+      const nowIso = new Date().toISOString();
+      const orderNumber = String((state.sales.length + state.totemOrders.length + 1)).padStart(3, "0");
+
+      const saleRecord = {
+        id: "s_" + Date.now(),
+        orderNumber,
+        origin: "Totem",
+        createdAt: nowIso,
+        dateStr: new Date(nowIso).toLocaleString("pt-BR"),
+        customerId: customer ? customer.id : "",
+        customerName,
+        method,
+        items: totemCart.map((i) => ({ ...i })),
+        subtotal,
+        cashback,
+        total
+      };
+
+      const totemTicket = {
+        id: "t_" + Date.now(),
+        saleId: saleRecord.id,
+        orderNumber,
+        status: "pending",
+        createdAt: nowIso,
+        timeStr: new Date(nowIso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+        customerId: customer ? customer.id : "",
+        customerName,
+        method,
+        paidOnline,
+        items: totemCart.map((i) => ({ ...i })),
+        total
+      };
+
+      state.sales.unshift(saleRecord);
+      state.totemOrders.unshift(totemTicket);
+
+      // Limpa sessão do aluno imediatamente por segurança
+      totemCart = [];
+      window.logoutTotemStudent();
+      document.getElementById("totemGuestName").value = "";
+      renderTotemCart();
+
+      document.getElementById("totemSuccessIcon").textContent = EMOJI_UNICODE.verificar;
+      document.getElementById("totemOrderSuccessDetails").textContent =
+        `Senha #${orderNumber} • ${customerName} • ${paidOnline ? "Pago via " + method : "Pagar na retirada (" + method + ")"} • Total: ${formatBRL(total)}`;
+      document.getElementById("totemOrderSuccessBanner").classList.remove("hidden");
+
+      await persistState(true);
+    };
+
+    window.resetTotemSession = function resetTotemSession() {
+      document.getElementById("totemOrderSuccessBanner").classList.add("hidden");
+      window.logoutTotemStudent();
+    };
+
+    // =====================================================================
+    // FILA DO TOTEM NO CAIXA / PDV
+    // =====================================================================
+    function renderTotemQueueInCashier() {
+      if (IS_TOTEM_MODE) return;
+      const section = document.getElementById("totemIncomingQueueSection");
+      const grid = document.getElementById("totemIncomingOrdersGrid");
+      const countEl = document.getElementById("totemQueueCount");
+      if (!section || !grid) return;
+
+      const pending = (state.totemOrders || []).filter((o) => o.status === "pending");
+      if (pending.length === 0) {
+        section.classList.add("hidden");
+        return;
+      }
+
+      section.classList.remove("hidden");
+      countEl.textContent = `${pending.length} ${pending.length === 1 ? "pedido aguardando" : "pedidos aguardando"}`;
+
+      grid.innerHTML = pending.map((order) => {
+        const itemsText = (order.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ");
+        const payBadge = order.paidOnline
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900">PAGO (${order.method})</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-200 text-orange-950">COBRAR NO BALCÃO (${order.method})</span>`;
+
+        return `
+          <div class="rounded-2xl bg-[#fffdf9] border border-emerald-300 p-3.5 shadow-xs space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-sm text-stone-900">Senha #${order.orderNumber || "---"} • ${order.customerName}</span>
+              <span class="text-xs font-bold text-stone-500">${order.timeStr || ""}</span>
+            </div>
+            <div>${payBadge}</div>
+            <p class="text-xs text-stone-700 font-medium">${itemsText}</p>
+            <div class="flex items-center justify-between pt-1 border-t border-orange-100">
+              <strong class="text-sm font-extrabold text-emerald-700">${formatBRL(order.total)}</strong>
+              <div class="flex gap-1.5">
+                <button onclick="reopenSaleReceipt('${order.saleId}')" class="px-2.5 py-1 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-bold cursor-pointer">
+                  Recibo
+                </button>
+                <button onclick="completeTotemOrder('${order.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
+                  Entregue
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.completeTotemOrder = async function completeTotemOrder(orderId) {
+      const target = (state.totemOrders || []).find((o) => o.id === orderId);
+      if (!target) return;
+      target.status = "delivered";
+      target.deliveredAt = new Date().toISOString();
+      await persistState(true);
+    };
+
+    // =====================================================================
+    // FUNÇÕES DO CAIXA / PDV
+    // =====================================================================
     function addToCart(productId) {
       const prod = state.products.find((p) => p.id === productId);
       if (!prod) return;
@@ -686,7 +1378,7 @@
       }
       box.classList.remove("hidden");
       box.innerHTML = `
-        <span><strong>${cust.name}</strong></span>
+        <span><strong>${cust.name}</strong> (${cust.accountCode})</span>
         <span>Saldo: <strong class="text-emerald-700">${formatBRL(cust.balance)}</strong> • Fiado: <strong class="text-orange-800">${formatBRL(cust.debt || 0)}</strong></span>
       `;
     };
@@ -733,8 +1425,8 @@
       const customer = state.customers.find((c) => c.id === sale.customerId);
       const lines = [
         `${EMOJI_UNICODE.urso} *${state.settings.storeName}* ${EMOJI_UNICODE.maca}`,
-        `${EMOJI_UNICODE.calendario} ${sale.dateStr}`,
-        `${EMOJI_UNICODE.usuario} Cliente: ${customer ? customer.name : "Avulso"}`,
+        `${EMOJI_UNICODE.calendario} ${sale.dateStr}${sale.origin === "Totem" ? " (Totem #" + (sale.orderNumber || "") + ")" : ""}`,
+        `${EMOJI_UNICODE.usuario} Cliente: ${customer ? customer.name : (sale.customerName || "Avulso")}`,
         `${EMOJI_UNICODE.cartao} Pagamento: ${sale.method}`,
         "--------------------------------",
         ...sale.items.map(
@@ -755,7 +1447,7 @@
         lines.push(`Fiado em aberto: ${formatBRL(customer.debt || 0)}`);
       }
 
-      lines.push("", buildFooter());
+      lines.push("", buildFooterFromName(state.settings.storeName));
       return lines.join("\n");
     }
 
@@ -765,7 +1457,6 @@
         return;
       }
 
-      // Valida estoque antes de concluir
       for (const item of cart) {
         const prod = state.products.find((p) => p.id === item.id);
         const available = prod ? Number(prod.stock || 0) : 0;
@@ -797,7 +1488,6 @@
         customer.debt = Number(((Number(customer.debt) || 0) + total).toFixed(2));
       }
 
-      // Baixa estoque dos produtos vendidos
       cart.forEach((item) => {
         const prod = state.products.find((p) => p.id === item.id);
         if (prod) {
@@ -808,6 +1498,7 @@
       const nowIso = new Date().toISOString();
       const sale = {
         id: "s_" + Date.now(),
+        origin: "Caixa",
         createdAt: nowIso,
         dateStr: new Date(nowIso).toLocaleString("pt-BR"),
         customerId: customer ? customer.id : "",
@@ -862,16 +1553,34 @@
       window.open(url, "_blank", "noopener,noreferrer");
     };
 
+    // =====================================================================
+    // CLIENTES (SALDO, FIADO, CONSUMO & CÓDIGO/PIN DO TOTEM)
+    // =====================================================================
     window.addCustomer = async function addCustomer(event) {
       event.preventDefault();
       const name = document.getElementById("customerName").value.trim();
+      const rawCode = document.getElementById("customerCode").value.trim().toUpperCase();
+      const pin = document.getElementById("customerPin").value.trim();
       const phone = document.getElementById("customerPhone").value.trim();
       const balance = parseFloat(document.getElementById("customerBalance").value || "0") || 0;
+
       if (!name) return;
+      if (!/^\d{4}$/.test(pin)) {
+        alert("Defina um PIN numérico de exatamente 4 dígitos para o aluno usar no Totem.");
+        return;
+      }
+
+      const accountCode = rawCode || generateAccountCode(state.customers.length);
+      if (state.customers.some((c) => (c.accountCode || "").toUpperCase() === accountCode)) {
+        alert(`O código "${accountCode}" já está em uso por outro cliente. Escolha outro.`);
+        return;
+      }
 
       state.customers.push({
         id: "c_" + Date.now(),
         name,
+        accountCode,
+        pinHash: hashPin(pin),
         phone,
         balance: Number(balance.toFixed(2)),
         debt: 0
@@ -879,6 +1588,21 @@
 
       event.target.reset();
       await persistState(true);
+    };
+
+    window.updateCustomerTotemPin = async function updateCustomerTotemPin(customerId) {
+      const cust = state.customers.find((c) => c.id === customerId);
+      const input = document.getElementById(`newPinInput-${customerId}`);
+      if (!cust || !input) return;
+      const newPin = input.value.trim();
+      if (!/^\d{4}$/.test(newPin)) {
+        alert("Digite um novo PIN de 4 dígitos numéricos.");
+        return;
+      }
+      cust.pinHash = hashPin(newPin);
+      input.value = "";
+      await persistState(true);
+      alert(`PIN do Totem atualizado para ${cust.name} (${cust.accountCode}).`);
     };
 
     window.adjustCustomerBalance = async function adjustCustomerBalance(customerId, amount) {
@@ -932,7 +1656,7 @@
       const listEl = document.getElementById("consumptionHistoryList");
 
       panel.classList.remove("hidden");
-      titleEl.textContent = `${EMOJI_UNICODE.usuario} ${cust.name}`;
+      titleEl.textContent = `${EMOJI_UNICODE.usuario} ${cust.name} (${cust.accountCode})`;
       statsEl.textContent = `Total consumido: ${formatBRL(totalSpent)} (${customerSales.length} compras) • Saldo atual: ${formatBRL(cust.balance)} • Fiado: ${formatBRL(cust.debt || 0)}`;
 
       if (customerSales.length === 0) {
@@ -943,7 +1667,7 @@
           return `
             <div class="py-2.5 px-2 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div class="font-bold text-stone-900">${s.dateStr || "-"} • <span class="text-emerald-800">${s.method}</span></div>
+                <div class="font-bold text-stone-900">${s.dateStr || "-"} • <span class="text-emerald-800">${s.method}</span> ${s.origin === "Totem" ? "• Totem" : ""}</div>
                 <div class="text-xs text-stone-600">${itemsLine}</div>
               </div>
               <div class="font-extrabold text-stone-900">${formatBRL(s.total)}</div>
@@ -961,7 +1685,7 @@
           (s) => `${EMOJI_UNICODE.marcador} ${s.dateStr}: ${(s.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ")} — *${formatBRL(s.total)}*`
         ),
         "",
-        buildFooter()
+        buildFooterFromName(state.settings.storeName)
       ];
       activeConsumptionText = lines.join("\n");
       activeConsumptionPhone = cust.phone ? cust.phone.replace(/\D/g, "") : "";
@@ -992,6 +1716,9 @@
       window.open(url, "_blank", "noopener,noreferrer");
     };
 
+    // =====================================================================
+    // PRODUTOS & ESTOQUE
+    // =====================================================================
     window.addProduct = async function addProduct(event) {
       event.preventDefault();
       const name = document.getElementById("productName").value.trim();
@@ -1039,6 +1766,9 @@
       await persistState(true);
     };
 
+    // =====================================================================
+    // RELATÓRIOS & RENDERIZAÇÃO
+    // =====================================================================
     function getFilteredSales() {
       const period = document.getElementById("reportPeriod")?.value || "all";
       const method = document.getElementById("reportMethod")?.value || "all";
@@ -1132,7 +1862,7 @@
 
       const tbody = document.getElementById("reportSalesTableBody");
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-stone-400">Nenhuma venda encontrada para o filtro selecionado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-stone-400">Nenhuma venda encontrada para o filtro selecionado.</td></tr>`;
         return;
       }
 
@@ -1140,9 +1870,13 @@
         const customer = state.customers.find((c) => c.id === s.customerId);
         const cname = s.customerName || customer?.name || "Avulso";
         const itemsSummary = (s.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ");
+        const originBadge = s.origin === "Totem"
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-100 text-orange-950">Totem</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-700">Caixa</span>`;
         return `
           <tr class="hover:bg-orange-50/70">
             <td class="py-3 px-3.5 whitespace-nowrap text-stone-600 text-xs">${s.dateStr || "-"}</td>
+            <td class="py-3 px-3.5 whitespace-nowrap">${originBadge}</td>
             <td class="py-3 px-3.5 font-bold text-stone-900">${cname}</td>
             <td class="py-3 px-3.5 text-stone-700 max-w-xs truncate" title="${itemsSummary}">${itemsSummary}</td>
             <td class="py-3 px-3.5 whitespace-nowrap">
@@ -1162,7 +1896,7 @@
     window.exportSalesCSV = function exportSalesCSV() {
       const filtered = getFilteredSales();
       const rows = [
-        ["ID", "Data/Hora", "Cliente", "Pagamento", "Itens", "Subtotal", "Cashback", "Total"]
+        ["ID", "Origem", "Data/Hora", "Cliente", "Pagamento", "Itens", "Subtotal", "Cashback", "Total"]
       ];
       filtered.forEach((s) => {
         const customer = state.customers.find((c) => c.id === s.customerId);
@@ -1170,6 +1904,7 @@
         const itemsText = (s.items || []).map((i) => `${i.qty}x ${i.name}`).join(" | ");
         rows.push([
           s.id,
+          s.origin || "Caixa",
           s.dateStr || "",
           cname,
           s.method || "",
@@ -1267,7 +2002,7 @@
       if (select) {
         const currentVal = select.value;
         select.innerHTML = `<option value="">Cliente avulso</option>` + state.customers.map((c) => `
-          <option value="${c.id}">${c.name} (Saldo: ${formatBRL(c.balance)} • Fiado: ${formatBRL(c.debt || 0)})</option>
+          <option value="${c.id}">${c.name} (${c.accountCode}) • Saldo: ${formatBRL(c.balance)}</option>
         `).join("");
         select.value = currentVal;
         renderCustomerHelper();
@@ -1282,8 +2017,14 @@
           <div class="py-4 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div class="font-extrabold text-stone-900">${EMOJI_UNICODE.usuario} ${c.name}</div>
-                <div class="text-xs text-stone-600 mt-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-extrabold text-stone-900">${EMOJI_UNICODE.usuario} ${c.name}</span>
+                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-extrabold bg-orange-100 text-orange-950">Código: ${c.accountCode}</span>
+                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${c.pinHash ? "bg-emerald-100 text-emerald-900" : "bg-rose-100 text-rose-800"}">
+                    ${c.pinHash ? "PIN Ativo" : "Sem PIN"}
+                  </span>
+                </div>
+                <div class="text-xs text-stone-600 mt-1">
                   ${c.phone ? "WhatsApp: " + c.phone + " • " : ""}
                   Saldo: <strong class="text-emerald-700">${formatBRL(c.balance)}</strong> •
                   Fiado: <strong class="text-orange-800">${formatBRL(c.debt || 0)}</strong>
@@ -1305,16 +2046,26 @@
               </div>
             </div>
 
-            <!-- Controle de Adicionar ou Remover Saldo com valor livre -->
-            <div class="flex flex-wrap items-center gap-2 bg-[#fffaf0] px-3 py-2 rounded-2xl border border-orange-200/80">
-              <span class="text-[11px] font-extrabold uppercase text-orange-900">Ajustar saldo (R$):</span>
-              <input id="customBalanceInput-${c.id}" type="number" step="0.01" min="0.01" placeholder="Ex: 25.00" class="w-28 rounded-xl border border-orange-200 px-2.5 py-1 text-xs bg-white font-semibold" />
-              <button onclick="applyCustomBalanceAdjustment('${c.id}', 'add')" class="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition">
-                + Adicionar Saldo
-              </button>
-              <button onclick="applyCustomBalanceAdjustment('${c.id}', 'remove')" class="px-3 py-1 rounded-xl bg-orange-200 hover:bg-orange-300 text-orange-950 text-xs font-extrabold cursor-pointer transition">
-                - Remover Saldo
-              </button>
+            <!-- Linha de Ajuste de Saldo e Redefinição de PIN do Totem -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <div class="flex flex-wrap items-center gap-2 bg-[#fffaf0] px-3 py-2 rounded-2xl border border-orange-200/80">
+                <span class="text-[11px] font-extrabold uppercase text-orange-900">Saldo (R$):</span>
+                <input id="customBalanceInput-${c.id}" type="number" step="0.01" min="0.01" placeholder="Ex: 25.00" class="w-24 rounded-xl border border-orange-200 px-2.5 py-1 text-xs bg-white font-semibold" />
+                <button onclick="applyCustomBalanceAdjustment('${c.id}', 'add')" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition">
+                  + Adicionar
+                </button>
+                <button onclick="applyCustomBalanceAdjustment('${c.id}', 'remove')" class="px-2.5 py-1 rounded-xl bg-orange-200 hover:bg-orange-300 text-orange-950 text-xs font-extrabold cursor-pointer transition">
+                  - Remover
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 bg-[#fffaf0] px-3 py-2 rounded-2xl border border-orange-200/80">
+                <span class="text-[11px] font-extrabold uppercase text-orange-900">Novo PIN Totem:</span>
+                <input id="newPinInput-${c.id}" type="text" inputmode="numeric" maxlength="4" placeholder="4 dígitos" class="w-24 rounded-xl border border-orange-200 px-2.5 py-1 text-xs bg-white font-bold" />
+                <button onclick="updateCustomerTotemPin('${c.id}')" class="px-3 py-1 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-extrabold cursor-pointer transition">
+                  Atualizar PIN
+                </button>
+              </div>
             </div>
           </div>
         `).join("");
@@ -1331,18 +2082,56 @@
       if (el) el.textContent = formatBRL(todayTotal);
     }
 
+    function applyModeLayout() {
+      const adminRoot = document.getElementById("adminRootView");
+      const totemRoot = document.getElementById("totemRootView");
+      const adminHeader = document.getElementById("adminHeaderControls");
+      const totemHeaderBadge = document.getElementById("totemHeaderBadge");
+      const modeTag = document.getElementById("modeHeaderTag");
+
+      if (IS_TOTEM_MODE) {
+        adminRoot.classList.add("hidden");
+        adminHeader.classList.add("hidden");
+        totemRoot.classList.remove("hidden");
+        totemHeaderBadge.classList.remove("hidden");
+        totemHeaderBadge.classList.add("flex");
+        modeTag.textContent = "Totem Autoatendimento";
+      } else {
+        totemRoot.classList.add("hidden");
+        totemHeaderBadge.classList.add("hidden");
+        adminRoot.classList.remove("hidden");
+        adminHeader.classList.remove("hidden");
+        modeTag.textContent = "Cantina • Caixa";
+      }
+    }
+
     function renderAll() {
       document.getElementById("headerIcon").textContent = EMOJI_UNICODE.urso;
       document.getElementById("headerBadgeEmoji").textContent = EMOJI_UNICODE.maca;
-      document.getElementById("storeTitle").textContent = `${state.settings.storeName} PDV`;
-      document.getElementById("storeSubtitle").textContent = state.settings.storeSubtitle;
+      document.getElementById("storeTitle").textContent = IS_TOTEM_MODE
+        ? `${state.settings.storeName} • Autoatendimento`
+        : `${state.settings.storeName} PDV`;
+      document.getElementById("storeSubtitle").textContent = IS_TOTEM_MODE
+        ? "Faça seu pedido aqui e retire no balcão"
+        : state.settings.storeSubtitle;
+
+      if (IS_TOTEM_MODE) {
+        renderTotemProducts();
+        renderTotemCart();
+        return;
+      }
+
       document.getElementById("cfgProjectId").textContent = DEFAULT_FIREBASE_CONFIG.projectId;
+      const totemUrlEl = document.getElementById("cfgTotemUrl");
+      if (totemUrlEl) totemUrlEl.textContent = getTotemUrl();
+
       const nameCfg = document.getElementById("cfgStoreName");
       const subCfg = document.getElementById("cfgStoreSubtitle");
       if (nameCfg && document.activeElement !== nameCfg) nameCfg.value = state.settings.storeName;
       if (subCfg && document.activeElement !== subCfg) subCfg.value = state.settings.storeSubtitle;
 
       updateHeaderTodaySummary();
+      renderTotemQueueInCashier();
       renderProducts();
       renderCustomers();
       renderCart();
@@ -1352,6 +2141,7 @@
     }
 
     // Inicialização
+    applyModeLayout();
     loadLocal();
     renderAll();
     window.connectCloud(false);
