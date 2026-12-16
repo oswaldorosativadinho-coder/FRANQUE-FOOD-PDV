@@ -89,8 +89,13 @@
               <h2 class="text-xl font-extrabold text-stone-900">Escolha seu Lanche</h2>
               <p class="text-xs sm:text-sm text-stone-600">Toque nos itens para montar seu pedido</p>
             </div>
-            <input id="totemSearchInput" oninput="renderTotemProducts()" type="text" placeholder="Buscar produto..." class="rounded-xl border border-orange-300 px-3.5 py-2 text-sm bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="relative w-full sm:w-64">
+              <input id="totemSearchInput" oninput="onTotemSearchInput()" onkeydown="handleTotemSearchKeydown(event)" type="text" placeholder="Buscar produto... (Enter/Esc)" class="w-full rounded-xl border border-orange-300 pl-3.5 pr-9 py-2 text-sm bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button id="totemSearchClearBtn" type="button" onclick="clearTotemSearch()" title="Limpar busca (Esc)" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-900 text-xs font-extrabold flex items-center justify-center cursor-pointer">×</button>
+            </div>
           </div>
+
+          <div id="totemCategoryBar" class="flex flex-wrap gap-1.5"></div>
 
           <div id="totemProductGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
         </div>
@@ -301,13 +306,18 @@
         <section id="view-pdv" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <!-- Cardápio em 3 colunas -->
           <div class="lg:col-span-8 cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 class="text-lg font-extrabold text-stone-900">Cardápio Rápido</h2>
-                <p class="text-xs text-stone-600">3 colunas por linha • Toque em um item para adicionar à comanda</p>
+                <p class="text-xs text-stone-600">Busca sem acentos • <kbd class="px-1 py-0.5 rounded bg-orange-100 text-[10px] font-bold">Enter</kbd> lança o 1º item • <kbd class="px-1 py-0.5 rounded bg-orange-100 text-[10px] font-bold">Esc</kbd> limpa</p>
               </div>
-              <input id="productSearch" oninput="renderProducts()" type="text" placeholder="Buscar lanche, suco..." class="rounded-xl border border-orange-300 px-3 py-1.5 text-xs sm:text-sm bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <div class="relative w-full sm:w-72">
+                <input id="productSearch" oninput="onProductSearchInput()" onkeydown="handleProductSearchKeydown(event)" type="text" placeholder="Buscar lanche, suco, pao..." class="w-full rounded-xl border border-orange-300 pl-3.5 pr-9 py-2 text-xs sm:text-sm bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button id="productSearchClearBtn" type="button" onclick="clearProductSearch()" title="Limpar busca (Esc)" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-900 text-xs font-extrabold flex items-center justify-center cursor-pointer">×</button>
+              </div>
             </div>
+
+            <div id="productCategoryBar" class="flex flex-wrap gap-1.5"></div>
 
             <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
           </div>
@@ -546,12 +556,20 @@
             <p class="text-xs text-stone-600">As vendas do Caixa e do Totem dão baixa automática no estoque</p>
           </div>
 
-          <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
+          <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
             <input id="productName" type="text" required placeholder="Nome do produto" class="sm:col-span-2 rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
+            <select id="productCategory" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9] font-semibold text-stone-800">
+              <option value="Lanches">Lanches</option>
+              <option value="Salgados">Salgados</option>
+              <option value="Bebidas">Bebidas</option>
+              <option value="Doces">Doces</option>
+              <option value="Frutas">Frutas</option>
+              <option value="Outros">Outros</option>
+            </select>
             <input id="productPrice" type="number" step="0.01" min="0.01" required placeholder="Preço (R$)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
             <input id="productStock" type="number" step="1" min="0" value="20" required placeholder="Estoque (un.)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
             <div class="flex gap-2">
-              <input id="productEmoji" type="text" placeholder="Emoji" class="w-20 rounded-xl border border-orange-200 px-2.5 py-2 text-sm bg-[#fffdf9]" />
+              <input id="productEmoji" type="text" placeholder="Emoji" class="w-16 rounded-xl border border-orange-200 px-2 py-2 text-sm bg-[#fffdf9]" />
               <button type="submit" class="flex-1 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-sm font-extrabold px-3 py-2 hover:from-orange-600 hover:to-amber-600 cursor-pointer transition">
                 Salvar
               </button>
@@ -649,6 +667,8 @@
       coracao: "\u2764\uFE0F"
     };
 
+    const PRODUCT_CATEGORIES = ["Todos", "Lanches", "Salgados", "Bebidas", "Doces", "Frutas", "Outros"];
+
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyCoqy2H_FbnsdYUCPVEqgYOUyfTUidT844",
       authDomain: "franquefood-b6cff.firebaseapp.com",
@@ -663,6 +683,25 @@
     const REMEMBER_CASHIER_KEY = "franque_food_remember_cashier_v1";
     const SESSION_CASHIER_KEY = "franque_food_session_cashier_v1";
     const DOC_REF_PATH = ["pdv_data", "franque_food_main"];
+
+    // Remove acentos e coloca em minúsculas para busca rápida e flexível
+    function normalizeText(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function inferCategory(name) {
+      const n = normalizeText(name);
+      if (n.includes("suco") || n.includes("agua") || n.includes("refri") || n.includes("cafe") || n.includes("leite") || n.includes("cha") || n.includes("bebida")) return "Bebidas";
+      if (n.includes("salgado") || n.includes("coxinha") || n.includes("esfiha") || n.includes("pao de queijo") || n.includes("pastel") || n.includes("empada")) return "Salgados";
+      if (n.includes("bolo") || n.includes("doce") || n.includes("chocolate") || n.includes("brigadeiro") || n.includes("pudim") || n.includes("biscoito") || n.includes("acai")) return "Doces";
+      if (n.includes("fruta") || n.includes("maca") || n.includes("banana") || n.includes("uva") || n.includes("melancia")) return "Frutas";
+      if (n.includes("lanche") || n.includes("sanduiche") || n.includes("misto") || n.includes("hamburguer") || n.includes("pizza") || n.includes("wrap")) return "Lanches";
+      return "Outros";
+    }
 
     function hashPin(pinStr) {
       const clean = String(pinStr || "").trim();
@@ -688,12 +727,12 @@
         adminPasswordHash: hashPin("1234")
       },
       products: [
-        { id: "p1", name: "Lanche Natural", price: 8.5, stock: 25, emoji: "\uD83E\uDD6A" },
-        { id: "p2", name: "Suco Natural", price: 5.0, stock: 30, emoji: "\uD83E\uDDC3" },
-        { id: "p3", name: "Salgado Assado", price: 6.5, stock: 20, emoji: "\uD83E\uDD50" },
-        { id: "p4", name: "Fruta da Hora", price: 4.0, stock: 35, emoji: "\uD83C\uDF4E" },
-        { id: "p5", name: "Bolo Caseiro", price: 5.5, stock: 15, emoji: "\uD83C\uDF70" },
-        { id: "p6", name: "Água Mineral", price: 3.0, stock: 40, emoji: "\uD83D\uDCA7" }
+        { id: "p1", name: "Lanche Natural", category: "Lanches", price: 8.5, stock: 25, emoji: "\uD83E\uDD6A" },
+        { id: "p2", name: "Suco Natural", category: "Bebidas", price: 5.0, stock: 30, emoji: "\uD83E\uDDC3" },
+        { id: "p3", name: "Salgado Assado", category: "Salgados", price: 6.5, stock: 20, emoji: "\uD83E\uDD50" },
+        { id: "p4", name: "Fruta da Hora", category: "Frutas", price: 4.0, stock: 35, emoji: "\uD83C\uDF4E" },
+        { id: "p5", name: "Bolo Caseiro", category: "Doces", price: 5.5, stock: 15, emoji: "\uD83C\uDF70" },
+        { id: "p6", name: "Água Mineral", category: "Bebidas", price: 3.0, stock: 40, emoji: "\uD83D\uDCA7" }
       ],
       customers: [],
       sales: [],
@@ -701,6 +740,8 @@
     };
 
     let cashierUnlocked = false;
+    let selectedProductCategory = "Todos";
+    let selectedTotemCategory = "Todos";
 
     let cart = [];
     let totemCart = [];
@@ -738,6 +779,7 @@
       const baseProducts = Array.isArray(rawData && rawData.products)
         ? rawData.products.map((p) => ({
             ...p,
+            category: p.category || inferCategory(p.name),
             price: Number(p.price || 0),
             stock: Number.isFinite(Number(p.stock)) ? Math.max(0, Math.floor(Number(p.stock))) : 20
           }))
@@ -768,6 +810,136 @@
       };
       merged.settings.receiptFooter = buildFooterFromName(merged.settings.storeName);
       return merged;
+    }
+
+    // =====================================================================
+    // BUSCA RÁPIDA SEM ACENTOS, CATEGORIAS E ATALHOS ENTER / ESC
+    // =====================================================================
+    function getFilteredCashierProducts() {
+      const query = normalizeText(document.getElementById("productSearch")?.value || "");
+      return state.products.filter((p) => {
+        const cat = p.category || inferCategory(p.name);
+        if (selectedProductCategory !== "Todos" && cat !== selectedProductCategory) return false;
+        if (!query) return true;
+        return normalizeText(p.name).includes(query) || normalizeText(cat).includes(query);
+      });
+    }
+
+    function getFilteredTotemProducts() {
+      const query = normalizeText(document.getElementById("totemSearchInput")?.value || "");
+      return state.products.filter((p) => {
+        if (Number(p.stock || 0) <= 0) return false;
+        const cat = p.category || inferCategory(p.name);
+        if (selectedTotemCategory !== "Todos" && cat !== selectedTotemCategory) return false;
+        if (!query) return true;
+        return normalizeText(p.name).includes(query) || normalizeText(cat).includes(query);
+      });
+    }
+
+    window.onProductSearchInput = function onProductSearchInput() {
+      const input = document.getElementById("productSearch");
+      const clearBtn = document.getElementById("productSearchClearBtn");
+      if (clearBtn) clearBtn.classList.toggle("hidden", !input || !input.value);
+      renderProducts();
+    };
+
+    window.clearProductSearch = function clearProductSearch() {
+      const input = document.getElementById("productSearch");
+      const clearBtn = document.getElementById("productSearchClearBtn");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      if (clearBtn) clearBtn.classList.add("hidden");
+      renderProducts();
+    };
+
+    window.handleProductSearchKeydown = function handleProductSearchKeydown(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        window.clearProductSearch();
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        const matches = getFilteredCashierProducts().filter((p) => Number(p.stock || 0) > 0);
+        if (matches.length > 0) {
+          addToCart(matches[0].id);
+          window.clearProductSearch();
+        }
+      }
+    };
+
+    window.selectProductCategory = function selectProductCategory(category) {
+      selectedProductCategory = category;
+      renderCategoryBars();
+      renderProducts();
+    };
+
+    window.onTotemSearchInput = function onTotemSearchInput() {
+      const input = document.getElementById("totemSearchInput");
+      const clearBtn = document.getElementById("totemSearchClearBtn");
+      if (clearBtn) clearBtn.classList.toggle("hidden", !input || !input.value);
+      renderTotemProducts();
+    };
+
+    window.clearTotemSearch = function clearTotemSearch() {
+      const input = document.getElementById("totemSearchInput");
+      const clearBtn = document.getElementById("totemSearchClearBtn");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      if (clearBtn) clearBtn.classList.add("hidden");
+      renderTotemProducts();
+    };
+
+    window.handleTotemSearchKeydown = function handleTotemSearchKeydown(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        window.clearTotemSearch();
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        const matches = getFilteredTotemProducts();
+        if (matches.length > 0) {
+          window.addToTotemCart(matches[0].id);
+          window.clearTotemSearch();
+        }
+      }
+    };
+
+    window.selectTotemCategory = function selectTotemCategory(category) {
+      selectedTotemCategory = category;
+      renderCategoryBars();
+      renderTotemProducts();
+    };
+
+    function renderCategoryBars() {
+      const cashierBar = document.getElementById("productCategoryBar");
+      if (cashierBar) {
+        cashierBar.innerHTML = PRODUCT_CATEGORIES.map((cat) => {
+          const active = selectedProductCategory === cat;
+          return `
+            <button type="button" onclick="selectProductCategory('${cat}')" class="px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer transition border ${
+              active
+                ? "bg-orange-500 text-white border-orange-600 shadow-2xs"
+                : "bg-[#fffdf9] text-stone-700 border-orange-200 hover:bg-orange-100"
+            }">${cat}</button>
+          `;
+        }).join("");
+      }
+
+      const totemBar = document.getElementById("totemCategoryBar");
+      if (totemBar) {
+        totemBar.innerHTML = PRODUCT_CATEGORIES.map((cat) => {
+          const active = selectedTotemCategory === cat;
+          return `
+            <button type="button" onclick="selectTotemCategory('${cat}')" class="px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition border ${
+              active
+                ? "bg-emerald-600 text-white border-emerald-700 shadow-2xs"
+                : "bg-[#fffdf9] text-stone-700 border-orange-200 hover:bg-emerald-50"
+            }">${cat}</button>
+          `;
+        }).join("");
+      }
     }
 
     // =====================================================================
@@ -1265,11 +1437,10 @@
     function renderTotemProducts() {
       const grid = document.getElementById("totemProductGrid");
       if (!grid) return;
-      const query = (document.getElementById("totemSearchInput")?.value || "").trim().toLowerCase();
-      const available = state.products.filter((p) => Number(p.stock || 0) > 0 && (!query || p.name.toLowerCase().includes(query)));
+      const available = getFilteredTotemProducts();
 
       if (available.length === 0) {
-        grid.innerHTML = `<p class="col-span-full text-center text-stone-400 py-10">Nenhum item disponível no momento.</p>`;
+        grid.innerHTML = `<p class="col-span-full text-center text-stone-400 py-10">Nenhum item encontrado para essa busca ou categoria.</p>`;
         return;
       }
 
@@ -1973,6 +2144,7 @@
     window.addProduct = async function addProduct(event) {
       event.preventDefault();
       const name = document.getElementById("productName").value.trim();
+      const category = document.getElementById("productCategory").value || inferCategory(name);
       const price = parseFloat(document.getElementById("productPrice").value || "0");
       const stock = Math.max(0, parseInt(document.getElementById("productStock").value || "0", 10) || 0);
       const emoji = document.getElementById("productEmoji").value.trim();
@@ -1981,6 +2153,7 @@
       state.products.push({
         id: "p_" + Date.now(),
         name,
+        category,
         price: Number(price.toFixed(2)),
         stock,
         emoji
@@ -2023,7 +2196,7 @@
     function getFilteredSales() {
       const period = document.getElementById("reportPeriod")?.value || "all";
       const method = document.getElementById("reportMethod")?.value || "all";
-      const query = (document.getElementById("reportSearch")?.value || "").trim().toLowerCase();
+      const query = normalizeText(document.getElementById("reportSearch")?.value || "");
 
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -2040,8 +2213,8 @@
 
         if (query) {
           const customer = state.customers.find((c) => c.id === s.customerId);
-          const customerName = (s.customerName || customer?.name || "Avulso").toLowerCase();
-          const itemsText = (s.items || []).map((i) => i.name.toLowerCase()).join(" ");
+          const customerName = normalizeText(s.customerName || customer?.name || "Avulso");
+          const itemsText = (s.items || []).map((i) => normalizeText(i.name)).join(" ");
           if (!customerName.includes(query) && !itemsText.includes(query)) return false;
         }
         return true;
@@ -2179,15 +2352,11 @@
     function renderProducts() {
       const grid = document.getElementById("productGrid");
       const manageList = document.getElementById("productsManageList");
-      const query = (document.getElementById("productSearch")?.value || "").trim().toLowerCase();
-
-      const filteredProducts = query
-        ? state.products.filter((p) => p.name.toLowerCase().includes(query))
-        : state.products;
+      const filteredProducts = getFilteredCashierProducts();
 
       if (grid) {
         if (filteredProducts.length === 0) {
-          grid.innerHTML = `<p class="col-span-full text-center text-stone-400 py-8 text-sm">Nenhum produto encontrado.</p>`;
+          grid.innerHTML = `<p class="col-span-full text-center text-stone-400 py-8 text-sm">Nenhum produto encontrado para essa busca ou categoria.</p>`;
         } else {
           grid.innerHTML = filteredProducts.map((p) => {
             const stock = Number(p.stock || 0);
@@ -2207,7 +2376,10 @@
                   </span>
                 </div>
                 <div class="font-bold text-stone-900 text-sm leading-snug">${p.name}</div>
-                <div class="text-sm font-extrabold text-emerald-700 mt-1">${formatBRL(p.price)}</div>
+                <div class="flex items-center justify-between gap-1 mt-1">
+                  <span class="text-sm font-extrabold text-emerald-700">${formatBRL(p.price)}</span>
+                  <span class="text-[10px] font-bold text-stone-400">${p.category || inferCategory(p.name)}</span>
+                </div>
               </button>
             `;
           }).join("");
@@ -2225,6 +2397,7 @@
                 <div class="flex items-center gap-2.5 flex-wrap">
                   <span class="text-xl">${p.emoji || EMOJI_UNICODE.maca}</span>
                   <span class="font-bold text-stone-900">${p.name}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-900">${p.category || inferCategory(p.name)}</span>
                   <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${formatBRL(p.price)}</span>
                   <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${stock <= 5 ? "bg-orange-100 text-orange-950" : "bg-amber-100 text-amber-900"}">
                     Estoque: ${stock} un.
@@ -2399,6 +2572,8 @@
       document.getElementById("storeSubtitle").textContent = IS_TOTEM_MODE
         ? "Faça seu pedido aqui e retire no balcão"
         : state.settings.storeSubtitle;
+
+      renderCategoryBars();
 
       if (IS_TOTEM_MODE) {
         renderTotemProducts();
