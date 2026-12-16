@@ -78,20 +78,8 @@
     <!-- MODO TOTEM (EXIBIDO APENAS QUANDO A URL CONTÉM ?modo=totem)         -->
     <!-- =================================================================== -->
     <main id="totemRootView" class="hidden space-y-5">
-      <!-- Banner de Confirmação após envio do pedido no Totem -->
-      <div id="totemOrderSuccessBanner" class="hidden cream-surface rounded-3xl border-2 border-emerald-500 p-6 shadow-md text-center space-y-3">
-        <div id="totemSuccessIcon" class="text-4xl"></div>
-        <h2 class="text-2xl font-extrabold text-emerald-800">Pedido Enviado ao Caixa!</h2>
-        <p id="totemOrderSuccessDetails" class="text-sm sm:text-base text-stone-700 font-semibold"></p>
-        <div class="pt-2">
-          <button onclick="resetTotemSession()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-extrabold text-sm sm:text-base hover:from-orange-600 hover:to-amber-600 cursor-pointer shadow-sm">
-            Novo Pedido (Próximo Cliente)
-          </button>
-        </div>
-      </div>
-
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- Cardápio do Totem (sem mostrar detalhes internos de estoque) -->
+        <!-- Cardápio do Totem -->
         <div class="lg:col-span-7 cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -131,7 +119,7 @@
               </div>
             </div>
 
-            <!-- Identificação Protegida por Código + PIN (sem lista aberta de alunos) -->
+            <!-- Identificação Protegida por Código + PIN -->
             <div id="totemStudentAuthBox" class="rounded-2xl bg-[#fff4e0] border border-orange-200 p-4 space-y-3">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-extrabold uppercase tracking-wider text-orange-950">Acesso Privado do Aluno</span>
@@ -158,7 +146,6 @@
                 <p id="totemAuthErrorMsg" class="hidden text-xs font-bold text-rose-700"></p>
               </div>
 
-              <!-- Resumo da conta SOMENTE após validar Código + PIN -->
               <div id="totemVerifiedStudentCard" class="hidden space-y-2.5 bg-emerald-50 border border-emerald-300 rounded-xl p-3">
                 <div class="flex items-center justify-between">
                   <div>
@@ -180,7 +167,7 @@
               </div>
             </div>
 
-            <!-- Opções quando pagamento for no balcão (Pix / Dinheiro / Cartão) -->
+            <!-- Opções quando pagamento for no balcão -->
             <div id="totemCounterPayBox" class="hidden rounded-2xl bg-[#fff4e0] border border-orange-200 p-4 space-y-2.5">
               <div>
                 <label class="block text-[11px] font-bold text-orange-950 mb-1">Seu Nome (para chamar na retirada)</label>
@@ -219,6 +206,20 @@
                 Confirmar Pedido
               </button>
             </div>
+
+            <!-- Confirmação imediata logo abaixo do botão Confirmar Pedido (sem precisar rolar até o topo) -->
+            <div id="totemInlineSentNotice" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-500 p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span id="totemInlineCheckEmoji" class="text-lg"></span>
+                  <span class="font-extrabold text-sm text-emerald-900">Pedido Enviado!</span>
+                </div>
+                <button type="button" onclick="resetTotemSession()" class="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
+                  Novo Pedido
+                </button>
+              </div>
+              <p id="totemInlineSentDetails" class="text-xs font-semibold text-emerald-950 leading-relaxed"></p>
+            </div>
           </div>
         </div>
       </div>
@@ -229,7 +230,7 @@
     <!-- =================================================================== -->
     <div id="adminRootView" class="space-y-5">
 
-      <!-- Navegação Principal (sem duplicar Nuvem & Config) -->
+      <!-- Navegação Principal -->
       <nav class="cream-surface flex flex-wrap items-center justify-between gap-2 p-2 rounded-2xl border border-orange-200/90 shadow-sm">
         <div class="flex flex-wrap gap-1.5 sm:gap-2">
           <button id="tab-pdv" onclick="switchTab('pdv')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm cursor-pointer transition">
@@ -456,12 +457,12 @@
         </div>
       </section>
 
-      <!-- ABA 3: CLIENTES (COM CÓDIGO DE CONTA + PIN PARA TOTEM) -->
+      <!-- ABA 3: CLIENTES (COM EDIÇÃO DE DADOS, CÓDIGO/PIN, SALDO, FIADO & CONSUMO) -->
       <section id="view-customers" class="hidden space-y-5">
         <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-5">
           <div>
             <h2 class="text-lg font-extrabold text-stone-900">Clientes — Saldo, Fiado, Consumo &amp; PIN do Totem</h2>
-            <p class="text-xs text-stone-600">Cada aluno usa seu <strong>Código da Conta</strong> e <strong>PIN de 4 dígitos</strong> para comprar no Totem com privacidade</p>
+            <p class="text-xs text-stone-600">Cadastre, edite dados do cliente, gerencie saldo/fiado e consulte o relatório de consumo</p>
           </div>
 
           <form onsubmit="addCustomer(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
@@ -613,10 +614,9 @@
       measurementId: "G-ED11T4SVK8"
     };
 
-    const LOCAL_DATA_KEY = "franque_food_pdv_v5";
+    const LOCAL_DATA_KEY = "franque_food_pdv_v6";
     const DOC_REF_PATH = ["pdv_data", "franque_food_main"];
 
-    // Hash simples para não armazenar o PIN em texto puro no banco
     function hashPin(pinStr) {
       const clean = String(pinStr || "").trim();
       if (!clean) return "";
@@ -654,10 +654,12 @@
 
     let cart = [];
     let totemCart = [];
-    let totemPayMode = "conta"; // 'conta' | 'balcao'
+    let totemPayMode = "conta";
     let verifiedTotemCustomerId = null;
     let totemFailedAttempts = 0;
     let totemLockUntil = 0;
+
+    let editingCustomerId = null;
 
     let soundAlertEnabled = true;
     let knownPendingTotemIds = new Set();
@@ -989,7 +991,6 @@
         return;
       }
 
-      // Validado com sucesso: exibe apenas os dados desta conta
       totemFailedAttempts = 0;
       errEl.classList.add("hidden");
       verifiedTotemCustomerId = candidate.id;
@@ -1179,7 +1180,6 @@
         paidOnline = false;
       }
 
-      // Baixa estoque imediatamente
       totemCart.forEach((item) => {
         const prod = state.products.find((p) => p.id === item.id);
         if (prod) {
@@ -1223,27 +1223,28 @@
       state.sales.unshift(saleRecord);
       state.totemOrders.unshift(totemTicket);
 
-      // Limpa sessão do aluno imediatamente por segurança
       totemCart = [];
       window.logoutTotemStudent();
       document.getElementById("totemGuestName").value = "";
       renderTotemCart();
 
-      document.getElementById("totemSuccessIcon").textContent = EMOJI_UNICODE.verificar;
-      document.getElementById("totemOrderSuccessDetails").textContent =
+      const inlineNotice = document.getElementById("totemInlineSentNotice");
+      document.getElementById("totemInlineCheckEmoji").textContent = EMOJI_UNICODE.verificar;
+      document.getElementById("totemInlineSentDetails").textContent =
         `Senha #${orderNumber} • ${customerName} • ${paidOnline ? "Pago via " + method : "Pagar na retirada (" + method + ")"} • Total: ${formatBRL(total)}`;
-      document.getElementById("totemOrderSuccessBanner").classList.remove("hidden");
+      inlineNotice.classList.remove("hidden");
+      inlineNotice.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
       await persistState(true);
     };
 
     window.resetTotemSession = function resetTotemSession() {
-      document.getElementById("totemOrderSuccessBanner").classList.add("hidden");
+      document.getElementById("totemInlineSentNotice")?.classList.add("hidden");
       window.logoutTotemStudent();
     };
 
     // =====================================================================
-    // FILA DO TOTEM NO CAIXA / PDV
+    // FILA DO TOTEM NO CAIXA / PDV (BOTÃO RECIBO ABRE DIRETO O WHATSAPP)
     // =====================================================================
     function renderTotemQueueInCashier() {
       if (IS_TOTEM_MODE) return;
@@ -1278,7 +1279,7 @@
             <div class="flex items-center justify-between pt-1 border-t border-orange-100">
               <strong class="text-sm font-extrabold text-emerald-700">${formatBRL(order.total)}</strong>
               <div class="flex gap-1.5">
-                <button onclick="reopenSaleReceipt('${order.saleId}')" class="px-2.5 py-1 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-bold cursor-pointer">
+                <button onclick="sendTotemOrderReceiptWhatsApp('${order.saleId}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-extrabold cursor-pointer">
                   Recibo
                 </button>
                 <button onclick="completeTotemOrder('${order.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
@@ -1290,6 +1291,28 @@
         `;
       }).join("");
     }
+
+    window.sendTotemOrderReceiptWhatsApp = function sendTotemOrderReceiptWhatsApp(saleId) {
+      const sale = state.sales.find((s) => s.id === saleId);
+      if (!sale) {
+        alert("Recibo não encontrado para este pedido.");
+        return;
+      }
+      const customer = state.customers.find((c) => c.id === sale.customerId);
+      const phone = customer && customer.phone ? customer.phone.replace(/\D/g, "") : "";
+      const receiptText = buildReceiptText(sale);
+
+      lastCustomerPhone = phone;
+      lastReceiptText = receiptText;
+      const previewEl = document.getElementById("receiptPreview");
+      if (previewEl) previewEl.textContent = receiptText;
+
+      const encoded = encodeURIComponent(receiptText);
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encoded}`
+        : `https://wa.me/?text=${encoded}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    };
 
     window.completeTotemOrder = async function completeTotemOrder(orderId) {
       const target = (state.totemOrders || []).find((o) => o.id === orderId);
@@ -1554,7 +1577,7 @@
     };
 
     // =====================================================================
-    // CLIENTES (SALDO, FIADO, CONSUMO & CÓDIGO/PIN DO TOTEM)
+    // CLIENTES (CADASTRO, EDIÇÃO, SALDO, FIADO, CONSUMO & CÓDIGO/PIN)
     // =====================================================================
     window.addCustomer = async function addCustomer(event) {
       event.preventDefault();
@@ -1588,6 +1611,50 @@
 
       event.target.reset();
       await persistState(true);
+    };
+
+    window.startEditCustomer = function startEditCustomer(customerId) {
+      editingCustomerId = customerId;
+      renderCustomers();
+    };
+
+    window.cancelEditCustomer = function cancelEditCustomer() {
+      editingCustomerId = null;
+      renderCustomers();
+    };
+
+    window.saveEditCustomer = async function saveEditCustomer(customerId) {
+      const cust = state.customers.find((c) => c.id === customerId);
+      if (!cust) return;
+
+      const nameEl = document.getElementById(`editName-${customerId}`);
+      const codeEl = document.getElementById(`editCode-${customerId}`);
+      const phoneEl = document.getElementById(`editPhone-${customerId}`);
+
+      const newName = (nameEl ? nameEl.value : "").trim();
+      const newCode = (codeEl ? codeEl.value : "").trim().toUpperCase() || cust.accountCode;
+      const newPhone = (phoneEl ? phoneEl.value : "").trim();
+
+      if (!newName) {
+        alert("O nome do cliente não pode ficar vazio.");
+        return;
+      }
+
+      if (state.customers.some((c) => c.id !== customerId && (c.accountCode || "").toUpperCase() === newCode)) {
+        alert(`O código "${newCode}" já está sendo usado por outro cliente.`);
+        return;
+      }
+
+      cust.name = newName;
+      cust.accountCode = newCode;
+      cust.phone = newPhone;
+
+      editingCustomerId = null;
+      await persistState(true);
+
+      if (activeConsumptionCustomerId === customerId) {
+        openCustomerConsumption(customerId);
+      }
     };
 
     window.updateCustomerTotemPin = async function updateCustomerTotemPin(customerId) {
@@ -2013,62 +2080,93 @@
           list.innerHTML = `<p class="text-stone-400 py-6 text-center">Nenhum cliente cadastrado ainda.</p>`;
           return;
         }
-        list.innerHTML = state.customers.map((c) => `
-          <div class="py-4 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-extrabold text-stone-900">${EMOJI_UNICODE.usuario} ${c.name}</span>
-                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-extrabold bg-orange-100 text-orange-950">Código: ${c.accountCode}</span>
-                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${c.pinHash ? "bg-emerald-100 text-emerald-900" : "bg-rose-100 text-rose-800"}">
-                    ${c.pinHash ? "PIN Ativo" : "Sem PIN"}
-                  </span>
+        list.innerHTML = state.customers.map((c) => {
+          const isEditing = editingCustomerId === c.id;
+          return `
+            <div class="py-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-extrabold text-stone-900">${EMOJI_UNICODE.usuario} ${c.name}</span>
+                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-extrabold bg-orange-100 text-orange-950">Código: ${c.accountCode}</span>
+                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${c.pinHash ? "bg-emerald-100 text-emerald-900" : "bg-rose-100 text-rose-800"}">
+                      ${c.pinHash ? "PIN Ativo" : "Sem PIN"}
+                    </span>
+                  </div>
+                  <div class="text-xs text-stone-600 mt-1">
+                    ${c.phone ? "WhatsApp: " + c.phone + " • " : ""}
+                    Saldo: <strong class="text-emerald-700">${formatBRL(c.balance)}</strong> •
+                    Fiado: <strong class="text-orange-800">${formatBRL(c.debt || 0)}</strong>
+                  </div>
                 </div>
-                <div class="text-xs text-stone-600 mt-1">
-                  ${c.phone ? "WhatsApp: " + c.phone + " • " : ""}
-                  Saldo: <strong class="text-emerald-700">${formatBRL(c.balance)}</strong> •
-                  Fiado: <strong class="text-orange-800">${formatBRL(c.debt || 0)}</strong>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="startEditCustomer('${c.id}')" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold cursor-pointer transition">
+                    Editar
+                  </button>
+                  <button onclick="openCustomerConsumption('${c.id}')" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold cursor-pointer transition">
+                    Relatório de Consumo
+                  </button>
+                  <button onclick="adjustCustomerBalance('${c.id}', 10)" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold hover:bg-emerald-200 cursor-pointer transition">
+                    +R$ 10
+                  </button>
+                  <button onclick="adjustCustomerBalance('${c.id}', 50)" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold hover:bg-emerald-200 cursor-pointer transition">
+                    +R$ 50
+                  </button>
+                  <button onclick="settleCustomerDebt('${c.id}')" class="px-3 py-1.5 rounded-xl bg-orange-100 text-orange-950 text-xs font-extrabold hover:bg-orange-200 cursor-pointer transition">
+                    Quitar Fiado
+                  </button>
                 </div>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button onclick="openCustomerConsumption('${c.id}')" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold cursor-pointer transition">
-                  Relatório de Consumo
-                </button>
-                <button onclick="adjustCustomerBalance('${c.id}', 10)" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold hover:bg-emerald-200 cursor-pointer transition">
-                  +R$ 10
-                </button>
-                <button onclick="adjustCustomerBalance('${c.id}', 50)" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold hover:bg-emerald-200 cursor-pointer transition">
-                  +R$ 50
-                </button>
-                <button onclick="settleCustomerDebt('${c.id}')" class="px-3 py-1.5 rounded-xl bg-orange-100 text-orange-950 text-xs font-extrabold hover:bg-orange-200 cursor-pointer transition">
-                  Quitar Fiado
-                </button>
-              </div>
-            </div>
-
-            <!-- Linha de Ajuste de Saldo e Redefinição de PIN do Totem -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-              <div class="flex flex-wrap items-center gap-2 bg-[#fffaf0] px-3 py-2 rounded-2xl border border-orange-200/80">
-                <span class="text-[11px] font-extrabold uppercase text-orange-900">Saldo (R$):</span>
-                <input id="customBalanceInput-${c.id}" type="number" step="0.01" min="0.01" placeholder="Ex: 25.00" class="w-24 rounded-xl border border-orange-200 px-2.5 py-1 text-xs bg-white font-semibold" />
-                <button onclick="applyCustomBalanceAdjustment('${c.id}', 'add')" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition">
-                  + Adicionar
-                </button>
-                <button onclick="applyCustomBalanceAdjustment('${c.id}', 'remove')" class="px-2.5 py-1 rounded-xl bg-orange-200 hover:bg-orange-300 text-orange-950 text-xs font-extrabold cursor-pointer transition">
-                  - Remover
-                </button>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2 bg-[#fffaf0] px-3 py-2 rounded-2xl border border-orange-200/80">
-                <span class="text-[11px] font-extrabold uppercase text-orange-900">Novo PIN Totem:</span>
-                <input id="newPinInput-${c.id}" type="text" inputmode="numeric" maxlength="4" placeholder="4 dígitos" class="w-24 rounded-xl border border-orange-200 px-2.5 py-1 text-xs bg-white font-bold" />
-                <button onclick="updateCustomerTotemPin('${c.id}')" class="px-3 py-1 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-extrabold cursor-pointer transition">
-                  Atualizar PIN
-                </button>
+              ${isEditing ? `
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-amber-50 p-3 rounded-2xl border border-amber-300">
+                  <div>
+                    <label class="block text-[10px] font-extrabold uppercase text-orange-900 mb-1">Nome</label>
+                    <input id="editName-${c.id}" type="text" value="${String(c.name || "").replace(/"/g, "&quot;")}" class="w-full rounded-xl border border-orange-300 px-2.5 py-1.5 text-xs bg-white font-semibold" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-extrabold uppercase text-orange-900 mb-1">Código Totem</label>
+                    <input id="editCode-${c.id}" type="text" value="${String(c.accountCode || "").replace(/"/g, "&quot;")}" class="w-full rounded-xl border border-orange-300 px-2.5 py-1.5 text-xs bg-white uppercase font-mono font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-extrabold uppercase text-orange-900 mb-1">WhatsApp</label>
+                    <input id="editPhone-${c.id}" type="text" value="${String(c.phone || "").replace(/"/g, "&quot;")}" placeholder="5511999999999" class="w-full rounded-xl border border-orange-300 px-2.5 py-1.5 text-xs bg-white font-semibold" />
+                  </div>
+                  <div class="flex items-end gap-2">
+                    <button onclick="saveEditCustomer('${c.id}')" class="flex-1 py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
+                      Salvar Dados
+                    </button>
+                    <button onclick="cancelEditCustomer()" class="py-1.5 px-3 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer">
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              ` : ""}
+
+              <!-- Linha de Ajuste de Saldo e Redefinição de PIN do Totem -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div class="flex flex-wrap items-center gap-2 bg-[#fffaf0] px-3 py-2 rounded-2xl border border-orange-200/80">
+                  <span class="text-[11px] font-extrabold uppercase text-orange-900">Saldo (R$):</span>
+                  <input id="customBalanceInput-${c.id}" type="number" step="0.01" min="0.01" placeholder="Ex: 25.00" class="w-24 rounded-xl border border-orange-200 px-2.5 py-1 text-xs bg-white font-semibold" />
+                  <button onclick="applyCustomBalanceAdjustment('${c.id}', 'add')" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition">
+                    + Adicionar
+                  </button>
+                  <button onclick="applyCustomBalanceAdjustment('${c.id}', 'remove')" class="px-2.5 py-1 rounded-xl bg-orange-200 hover:bg-orange-300 text-orange-950 text-xs font-extrabold cursor-pointer transition">
+                    - Remover
+                  </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 bg-[#fffaf0] px-3 py-2 rounded-2xl border border-orange-200/80">
+                  <span class="text-[11px] font-extrabold uppercase text-orange-900">Novo PIN Totem:</span>
+                  <input id="newPinInput-${c.id}" type="text" inputmode="numeric" maxlength="4" placeholder="4 dígitos" class="w-24 rounded-xl border border-orange-200 px-2.5 py-1 text-xs bg-white font-bold" />
+                  <button onclick="updateCustomerTotemPin('${c.id}')" class="px-3 py-1 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-extrabold cursor-pointer transition">
+                    Atualizar PIN
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
     }
 
