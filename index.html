@@ -38,7 +38,7 @@
             <h1 id="storeTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-xs">Franque Food PDV</h1>
             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#fffaf0] text-emerald-800 uppercase tracking-wider shadow-2xs">Cantina</span>
           </div>
-          <p id="storeSubtitle" class="text-xs sm:text-sm text-[#fff7ea] font-medium">Alimentação escolar • Caixa, Saldo, Fiado &amp; Relatórios</p>
+          <p id="storeSubtitle" class="text-xs sm:text-sm text-[#fff7ea] font-medium">Alimentação escolar • Caixa, Saldo, Fiado, Estoque &amp; Relatórios</p>
         </div>
       </div>
 
@@ -56,7 +56,7 @@
       </div>
     </header>
 
-    <!-- Navegação Principal -->
+    <!-- Navegação Principal (sem duplicar Nuvem & Config) -->
     <nav class="cream-surface flex flex-wrap gap-1.5 sm:gap-2 p-2 rounded-2xl border border-orange-200/90 shadow-sm">
       <button id="tab-pdv" onclick="switchTab('pdv')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm cursor-pointer transition">
         Caixa / PDV
@@ -68,21 +68,18 @@
         Clientes (Saldo / Fiado)
       </button>
       <button id="tab-products" onclick="switchTab('products')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-orange-100/80 hover:text-orange-900 cursor-pointer transition">
-        Produtos
-      </button>
-      <button id="tab-config" onclick="switchTab('config')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-emerald-100/80 hover:text-emerald-900 cursor-pointer transition">
-        Nuvem &amp; Config
+        Produtos &amp; Estoque
       </button>
     </nav>
 
     <!-- ABA 1: CAIXA / PDV -->
     <section id="view-pdv" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- Cardápio -->
-      <div class="lg:col-span-7 cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
+      <!-- Cardápio em 3 colunas para maior ganho horizontal -->
+      <div class="lg:col-span-8 cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-extrabold text-stone-900">Cardápio Rápido</h2>
-            <p class="text-xs text-stone-600">Toque em um item para montar o pedido</p>
+            <p class="text-xs text-stone-600">3 colunas por linha • Toque em um item para adicionar à comanda</p>
           </div>
           <input id="productSearch" oninput="renderProducts()" type="text" placeholder="Buscar lanche, suco..." class="rounded-xl border border-orange-300 px-3 py-1.5 text-xs sm:text-sm bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
@@ -91,14 +88,14 @@
       </div>
 
       <!-- Comanda + Recibo -->
-      <div class="lg:col-span-5 space-y-5">
+      <div class="lg:col-span-4 space-y-5">
         <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-lg font-extrabold text-stone-900">Comanda Atual</h2>
             <span id="cartCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">0 itens</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 gap-3">
             <div>
               <label class="block text-[11px] font-extrabold uppercase tracking-wider text-orange-800 mb-1">Cliente</label>
               <select id="saleCustomerSelect" onchange="renderCustomerHelper()" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9] font-semibold text-stone-800">
@@ -168,7 +165,6 @@
 
     <!-- ABA 2: RELATÓRIO DE VENDAS -->
     <section id="view-reports" class="hidden space-y-5">
-      <!-- Cards de Métricas -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="cream-surface rounded-2xl border border-orange-200/90 p-4 shadow-sm">
           <p class="text-xs font-extrabold uppercase tracking-wider text-orange-800">Faturamento Filtrado</p>
@@ -195,7 +191,6 @@
         </div>
       </div>
 
-      <!-- Filtros e Ações -->
       <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -236,11 +231,10 @@
 
           <div class="sm:col-span-2">
             <label class="block text-[11px] font-extrabold uppercase text-orange-900 mb-1">Buscar cliente ou produto</label>
-            <input id="reportSearch" oninput="renderReports()" type="text" placeholder="Ex: Aluno, Lanche, Suco..." class="w-full rounded-xl border border-orange-200 px-3 py-2 text-xs sm:text-sm bg-[#fffdf9]" />
+            <input id="reportSearch" oninput="renderReports()" type="text" placeholder="Ex: Cliente, Lanche, Suco..." class="w-full rounded-xl border border-orange-200 px-3 py-2 text-xs sm:text-sm bg-[#fffdf9]" />
           </div>
         </div>
 
-        <!-- Resumo por Forma de Pagamento & Top Produtos -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="rounded-2xl border border-orange-200/80 p-4 bg-[#fffdf9]">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-orange-900 mb-3">Resumo por Forma de Pagamento</h3>
@@ -252,7 +246,6 @@
           </div>
         </div>
 
-        <!-- Tabela de Vendas -->
         <div class="overflow-x-auto rounded-2xl border border-orange-200/80 bg-[#fffdf9]">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead class="bg-orange-100/70 text-orange-950 border-b border-orange-200">
@@ -272,51 +265,85 @@
     </section>
 
     <!-- ABA 3: CLIENTES -->
-    <section id="view-customers" class="hidden cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-5">
-      <div>
-        <h2 class="text-lg font-extrabold text-stone-900">Clientes — Saldo Pré-pago &amp; Fiado Mensal</h2>
-        <p class="text-xs text-stone-600">Cadastre clientes, recarregue créditos ou quite mensalidades</p>
+    <section id="view-customers" class="hidden space-y-5">
+      <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-5">
+        <div>
+          <h2 class="text-lg font-extrabold text-stone-900">Clientes — Saldo Pré-pago, Fiado &amp; Consumo</h2>
+          <p class="text-xs text-stone-600">Cadastre clientes, adicione ou remova saldo com liberdade e consulte o relatório de consumo individual</p>
+        </div>
+
+        <form onsubmit="addCustomer(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
+          <input id="customerName" type="text" required placeholder="Nome do cliente" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
+          <input id="customerPhone" type="text" placeholder="WhatsApp (ex: 5548999999999)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
+          <input id="customerBalance" type="number" step="0.01" value="0" placeholder="Saldo inicial (R$)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
+          <button type="submit" class="rounded-xl bg-emerald-600 text-white text-sm font-extrabold px-4 py-2 hover:bg-emerald-700 cursor-pointer transition">
+            + Adicionar Cliente
+          </button>
+        </form>
+
+        <div id="customersList" class="divide-y divide-orange-200/70 text-sm"></div>
       </div>
 
-      <form onsubmit="addCustomer(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
-        <input id="customerName" type="text" required placeholder="Nome do cliente" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-        <input id="customerPhone" type="text" placeholder="WhatsApp (ex: 5548999999999)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-        <input id="customerBalance" type="number" step="0.01" value="0" placeholder="Saldo inicial (R$)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-        <button type="submit" class="rounded-xl bg-emerald-600 text-white text-sm font-extrabold px-4 py-2 hover:bg-emerald-700 cursor-pointer transition">
-          + Adicionar Cliente
-        </button>
-      </form>
+      <!-- Painel de Relatório de Consumo do Cliente Selecionado -->
+      <div id="customerConsumptionPanel" class="hidden cream-surface rounded-3xl border border-emerald-300 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 uppercase">Relatório de Consumo</span>
+            <h3 id="consumptionCustomerTitle" class="text-lg font-extrabold text-stone-900 mt-1">Cliente</h3>
+            <p id="consumptionCustomerStats" class="text-xs text-stone-600"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyCustomerConsumptionReport()" class="px-3 py-1.5 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-bold cursor-pointer transition">
+              Copiar Resumo
+            </button>
+            <button onclick="sendCustomerConsumptionWhatsApp()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition">
+              Enviar no WhatsApp
+            </button>
+            <button onclick="closeCustomerConsumption()" class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer transition">
+              Fechar
+            </button>
+          </div>
+        </div>
 
-      <div id="customersList" class="divide-y divide-orange-200/70 text-sm"></div>
+        <div id="consumptionHistoryList" class="divide-y divide-orange-100 bg-[#fffdf9] rounded-2xl border border-orange-200/80 p-3 text-xs sm:text-sm max-h-80 overflow-y-auto scroll-thin"></div>
+      </div>
     </section>
 
-    <!-- ABA 4: PRODUTOS -->
+    <!-- ABA 4: PRODUTOS & ESTOQUE -->
     <section id="view-products" class="hidden cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-5">
       <div>
-        <h2 class="text-lg font-extrabold text-stone-900">Gerenciar Cardápio e Produtos</h2>
-        <p class="text-xs text-stone-600">Adicione ou remova itens disponíveis no caixa</p>
+        <h2 class="text-lg font-extrabold text-stone-900">Gerenciar Produtos &amp; Estoque</h2>
+        <p class="text-xs text-stone-600">Cadastre produtos com quantidade inicial em estoque e acompanhe as baixas automáticas</p>
       </div>
 
-      <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
-        <input id="productName" type="text" required placeholder="Nome do produto" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
+      <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
+        <input id="productName" type="text" required placeholder="Nome do produto" class="sm:col-span-2 rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
         <input id="productPrice" type="number" step="0.01" min="0.01" required placeholder="Preço (R$)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-        <input id="productEmoji" type="text" placeholder="Emoji (ex: 🥪, 🧃, 🥐)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-        <button type="submit" class="rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-sm font-extrabold px-4 py-2 hover:from-orange-600 hover:to-amber-600 cursor-pointer transition">
-          Salvar Produto
-        </button>
+        <input id="productStock" type="number" step="1" min="0" value="20" required placeholder="Estoque (un.)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
+        <div class="flex gap-2">
+          <input id="productEmoji" type="text" placeholder="Emoji" class="w-20 rounded-xl border border-orange-200 px-2.5 py-2 text-sm bg-[#fffdf9]" />
+          <button type="submit" class="flex-1 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-sm font-extrabold px-3 py-2 hover:from-orange-600 hover:to-amber-600 cursor-pointer transition">
+            Salvar
+          </button>
+        </div>
       </form>
 
       <div id="productsManageList" class="divide-y divide-orange-200/70 text-sm"></div>
     </section>
 
-    <!-- ABA 5: NUVEM & CONFIG -->
+    <!-- ABA NUVEM & CONFIG (acessada pelo botão do topo) -->
     <section id="view-config" class="hidden cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
-      <div>
-        <h2 class="text-lg font-extrabold text-stone-900">Nuvem Firestore &amp; Configurações da Cantina</h2>
-        <p class="text-xs sm:text-sm text-stone-600 mt-1">
-          Projeto Firebase vinculado: <strong id="cfgProjectId" class="font-mono text-emerald-800">franquefood-b6cff</strong>.
-          Personalize o nome e subtítulo da cantina ou force a sincronização com a nuvem[cite: 3].
-        </p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-stone-900">Nuvem Firestore &amp; Configurações da Cantina</h2>
+          <p class="text-xs sm:text-sm text-stone-600 mt-1">
+            Projeto Firebase vinculado: <strong id="cfgProjectId" class="font-mono text-emerald-800">franquefood-b6cff</strong>.
+            Personalize o nome e subtítulo da cantina ou force a sincronização com a nuvem.
+          </p>
+        </div>
+        <button onclick="switchTab('pdv')" class="px-3.5 py-2 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-extrabold cursor-pointer transition">
+          Voltar ao Caixa
+        </button>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
@@ -383,7 +410,7 @@
       measurementId: "G-ED11T4SVK8"
     };
 
-    const LOCAL_DATA_KEY = "franque_food_pdv_v3";
+    const LOCAL_DATA_KEY = "franque_food_pdv_v4";
     const DOC_REF_PATH = ["pdv_data", "franque_food_main"];
 
     function buildFooter() {
@@ -393,14 +420,16 @@
     let state = {
       settings: {
         storeName: "Franque Food",
-        storeSubtitle: "Alimentação escolar • Caixa, Saldo, Fiado & Relatórios",
+        storeSubtitle: "Alimentação escolar • Caixa, Saldo, Fiado, Estoque & Relatórios",
         receiptFooter: `Franque Food - Alimenta\u00E7\u00E3o Escolar ${EMOJI_UNICODE.urso}${EMOJI_UNICODE.maca}`
       },
       products: [
-        { id: "p1", name: "Lanche Natural", price: 8.5, emoji: "\uD83E\uDD6A" },
-        { id: "p2", name: "Suco Natural", price: 5.0, emoji: "\uD83E\uDDC3" },
-        { id: "p3", name: "Salgado Assado", price: 6.5, emoji: "\uD83E\uDD50" },
-        { id: "p4", name: "Fruta da Hora", price: 4.0, emoji: "\uD83C\uDF4E" }
+        { id: "p1", name: "Lanche Natural", price: 8.5, stock: 25, emoji: "\uD83E\uDD6A" },
+        { id: "p2", name: "Suco Natural", price: 5.0, stock: 30, emoji: "\uD83E\uDDC3" },
+        { id: "p3", name: "Salgado Assado", price: 6.5, stock: 20, emoji: "\uD83E\uDD50" },
+        { id: "p4", name: "Fruta da Hora", price: 4.0, stock: 35, emoji: "\uD83C\uDF4E" },
+        { id: "p5", name: "Bolo Caseiro", price: 5.5, stock: 15, emoji: "\uD83C\uDF70" },
+        { id: "p6", name: "Água Mineral", price: 3.0, stock: 40, emoji: "\uD83D\uDCA7" }
       ],
       customers: [],
       sales: []
@@ -409,6 +438,9 @@
     let cart = [];
     let lastReceiptText = "";
     let lastCustomerPhone = "";
+    let activeConsumptionCustomerId = null;
+    let activeConsumptionText = "";
+    let activeConsumptionPhone = "";
     let db = null;
     let unsubscribeSnapshot = null;
 
@@ -417,6 +449,32 @@
         style: "currency",
         currency: "BRL"
       });
+    }
+
+    function normalizeState(rawData) {
+      const merged = {
+        ...state,
+        ...(rawData || {}),
+        settings: {
+          ...state.settings,
+          ...((rawData && rawData.settings) || {})
+        },
+        products: Array.isArray(rawData && rawData.products)
+          ? rawData.products.map((p) => ({
+              ...p,
+              price: Number(p.price || 0),
+              stock: Number.isFinite(Number(p.stock)) ? Math.max(0, Math.floor(Number(p.stock))) : 20
+            }))
+          : state.products,
+        customers: Array.isArray(rawData && rawData.customers) ? rawData.customers : state.customers,
+        sales: Array.isArray(rawData && rawData.sales) ? rawData.sales : state.sales
+      };
+      merged.settings.receiptFooter = buildFooterFromName(merged.settings.storeName);
+      return merged;
+    }
+
+    function buildFooterFromName(storeName) {
+      return `${storeName || "Franque Food"} - Alimenta\u00E7\u00E3o Escolar ${EMOJI_UNICODE.urso}${EMOJI_UNICODE.maca}`;
     }
 
     function logCloud(msg) {
@@ -448,16 +506,7 @@
       try {
         const raw = localStorage.getItem(LOCAL_DATA_KEY);
         if (!raw) return;
-        const parsed = JSON.parse(raw);
-        state = {
-          ...state,
-          ...parsed,
-          settings: {
-            ...state.settings,
-            ...(parsed.settings || {})
-          }
-        };
-        state.settings.receiptFooter = buildFooter();
+        state = normalizeState(JSON.parse(raw));
       } catch (e) {
         console.warn("Falha ao ler dados locais:", e);
       }
@@ -494,16 +543,7 @@
 
         const snap = await getDoc(ref);
         if (snap.exists()) {
-          const remote = snap.data();
-          state = {
-            ...state,
-            ...remote,
-            settings: {
-              ...state.settings,
-              ...(remote.settings || {})
-            }
-          };
-          state.settings.receiptFooter = buildFooter();
+          state = normalizeState(snap.data());
           saveLocal();
           renderAll();
           logCloud("Documento carregado do Firestore.");
@@ -519,16 +559,7 @@
 
         unsubscribeSnapshot = onSnapshot(ref, (docSnap) => {
           if (!docSnap.exists()) return;
-          const remote = docSnap.data();
-          state = {
-            ...state,
-            ...remote,
-            settings: {
-              ...state.settings,
-              ...(remote.settings || {})
-            }
-          };
-          state.settings.receiptFooter = buildFooter();
+          state = normalizeState(docSnap.data());
           saveLocal();
           renderAll();
           setCloudBadge("Nuvem Conectada", "ok");
@@ -582,7 +613,19 @@
     function addToCart(productId) {
       const prod = state.products.find((p) => p.id === productId);
       if (!prod) return;
+      const stock = Number(prod.stock || 0);
+      if (stock <= 0) {
+        alert(`Produto "${prod.name}" está sem estoque disponível.`);
+        return;
+      }
+
       const existing = cart.find((item) => item.id === productId);
+      const currentQty = existing ? existing.qty : 0;
+      if (currentQty + 1 > stock) {
+        alert(`Estoque disponível de "${prod.name}": ${stock} un.`);
+        return;
+      }
+
       if (existing) {
         existing.qty += 1;
       } else {
@@ -595,7 +638,17 @@
 
     window.changeCartQty = function changeCartQty(productId, delta) {
       const item = cart.find((i) => i.id === productId);
+      const prod = state.products.find((p) => p.id === productId);
       if (!item) return;
+
+      if (delta > 0 && prod) {
+        const stock = Number(prod.stock || 0);
+        if (item.qty + delta > stock) {
+          alert(`Estoque máximo de "${prod.name}": ${stock} un.`);
+          return;
+        }
+      }
+
       item.qty += delta;
       if (item.qty <= 0) {
         cart = cart.filter((i) => i.id !== productId);
@@ -712,6 +765,16 @@
         return;
       }
 
+      // Valida estoque antes de concluir
+      for (const item of cart) {
+        const prod = state.products.find((p) => p.id === item.id);
+        const available = prod ? Number(prod.stock || 0) : 0;
+        if (prod && item.qty > available) {
+          alert(`Estoque insuficiente para "${prod.name}" (disponível: ${available} un.).`);
+          return;
+        }
+      }
+
       const customerId = document.getElementById("saleCustomerSelect").value;
       const { subtotal, cashback, total, method } = getCartSummary();
       const customer = state.customers.find((c) => c.id === customerId) || null;
@@ -733,6 +796,14 @@
         }
         customer.debt = Number(((Number(customer.debt) || 0) + total).toFixed(2));
       }
+
+      // Baixa estoque dos produtos vendidos
+      cart.forEach((item) => {
+        const prod = state.products.find((p) => p.id === item.id);
+        if (prod) {
+          prod.stock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 0));
+        }
+      });
 
       const nowIso = new Date().toISOString();
       const sale = {
@@ -756,6 +827,10 @@
       cart = [];
       renderCart();
       await persistState(true);
+
+      if (activeConsumptionCustomerId && activeConsumptionCustomerId === (customer ? customer.id : null)) {
+        openCustomerConsumption(activeConsumptionCustomerId);
+      }
     };
 
     window.reopenSaleReceipt = function reopenSaleReceipt(saleId) {
@@ -809,8 +884,26 @@
     window.adjustCustomerBalance = async function adjustCustomerBalance(customerId, amount) {
       const cust = state.customers.find((c) => c.id === customerId);
       if (!cust) return;
-      cust.balance = Number(((Number(cust.balance) || 0) + amount).toFixed(2));
+      const parsed = Number(amount);
+      if (!Number.isFinite(parsed) || parsed === 0) return;
+      cust.balance = Number(((Number(cust.balance) || 0) + parsed).toFixed(2));
       await persistState(true);
+      if (activeConsumptionCustomerId === customerId) {
+        openCustomerConsumption(customerId);
+      }
+    };
+
+    window.applyCustomBalanceAdjustment = async function applyCustomBalanceAdjustment(customerId, direction) {
+      const input = document.getElementById(`customBalanceInput-${customerId}`);
+      if (!input) return;
+      const rawVal = parseFloat(input.value);
+      if (!Number.isFinite(rawVal) || rawVal <= 0) {
+        alert("Digite um valor maior que zero para adicionar ou remover saldo.");
+        return;
+      }
+      const delta = direction === "remove" ? -rawVal : rawVal;
+      input.value = "";
+      await window.adjustCustomerBalance(customerId, delta);
     };
 
     window.settleCustomerDebt = async function settleCustomerDebt(customerId) {
@@ -818,12 +911,92 @@
       if (!cust) return;
       cust.debt = 0;
       await persistState(true);
+      if (activeConsumptionCustomerId === customerId) {
+        openCustomerConsumption(customerId);
+      }
+    };
+
+    window.openCustomerConsumption = function openCustomerConsumption(customerId) {
+      const cust = state.customers.find((c) => c.id === customerId);
+      if (!cust) return;
+      activeConsumptionCustomerId = customerId;
+
+      const customerSales = state.sales.filter(
+        (s) => s.customerId === customerId || (!s.customerId && s.customerName === cust.name)
+      );
+      const totalSpent = customerSales.reduce((acc, s) => acc + Number(s.total || 0), 0);
+
+      const panel = document.getElementById("customerConsumptionPanel");
+      const titleEl = document.getElementById("consumptionCustomerTitle");
+      const statsEl = document.getElementById("consumptionCustomerStats");
+      const listEl = document.getElementById("consumptionHistoryList");
+
+      panel.classList.remove("hidden");
+      titleEl.textContent = `${EMOJI_UNICODE.usuario} ${cust.name}`;
+      statsEl.textContent = `Total consumido: ${formatBRL(totalSpent)} (${customerSales.length} compras) • Saldo atual: ${formatBRL(cust.balance)} • Fiado: ${formatBRL(cust.debt || 0)}`;
+
+      if (customerSales.length === 0) {
+        listEl.innerHTML = `<p class="text-stone-400 text-center py-6">Nenhuma compra registrada para este cliente ainda.</p>`;
+      } else {
+        listEl.innerHTML = customerSales.map((s) => {
+          const itemsLine = (s.items || []).map((i) => `${i.qty}x ${i.name} (${formatBRL(i.price * i.qty)})`).join(", ");
+          return `
+            <div class="py-2.5 px-2 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-stone-900">${s.dateStr || "-"} • <span class="text-emerald-800">${s.method}</span></div>
+                <div class="text-xs text-stone-600">${itemsLine}</div>
+              </div>
+              <div class="font-extrabold text-stone-900">${formatBRL(s.total)}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const lines = [
+        `${EMOJI_UNICODE.urso} *Relatório de Consumo — ${cust.name}* ${EMOJI_UNICODE.maca}`,
+        `Compras: ${customerSales.length} | Total gasto: ${formatBRL(totalSpent)}`,
+        `Saldo pré-pago: ${formatBRL(cust.balance)} | Fiado aberto: ${formatBRL(cust.debt || 0)}`,
+        "--------------------------------",
+        ...customerSales.slice(0, 15).map(
+          (s) => `${EMOJI_UNICODE.marcador} ${s.dateStr}: ${(s.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ")} — *${formatBRL(s.total)}*`
+        ),
+        "",
+        buildFooter()
+      ];
+      activeConsumptionText = lines.join("\n");
+      activeConsumptionPhone = cust.phone ? cust.phone.replace(/\D/g, "") : "";
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    window.closeCustomerConsumption = function closeCustomerConsumption() {
+      activeConsumptionCustomerId = null;
+      document.getElementById("customerConsumptionPanel")?.classList.add("hidden");
+    };
+
+    window.copyCustomerConsumptionReport = async function copyCustomerConsumptionReport() {
+      if (!activeConsumptionText) return;
+      try {
+        await navigator.clipboard.writeText(activeConsumptionText);
+        alert("Relatório de consumo copiado.");
+      } catch {
+        alert("Não foi possível copiar automaticamente.");
+      }
+    };
+
+    window.sendCustomerConsumptionWhatsApp = function sendCustomerConsumptionWhatsApp() {
+      if (!activeConsumptionText) return;
+      const encoded = encodeURIComponent(activeConsumptionText);
+      const url = activeConsumptionPhone
+        ? `https://wa.me/${activeConsumptionPhone}?text=${encoded}`
+        : `https://wa.me/?text=${encoded}`;
+      window.open(url, "_blank", "noopener,noreferrer");
     };
 
     window.addProduct = async function addProduct(event) {
       event.preventDefault();
       const name = document.getElementById("productName").value.trim();
       const price = parseFloat(document.getElementById("productPrice").value || "0");
+      const stock = Math.max(0, parseInt(document.getElementById("productStock").value || "0", 10) || 0);
       const emoji = document.getElementById("productEmoji").value.trim();
       if (!name || price <= 0) return;
 
@@ -831,10 +1004,33 @@
         id: "p_" + Date.now(),
         name,
         price: Number(price.toFixed(2)),
+        stock,
         emoji
       });
 
       event.target.reset();
+      document.getElementById("productStock").value = "20";
+      await persistState(true);
+    };
+
+    window.adjustProductStock = async function adjustProductStock(productId, delta) {
+      const prod = state.products.find((p) => p.id === productId);
+      if (!prod) return;
+      prod.stock = Math.max(0, Number(prod.stock || 0) + Number(delta || 0));
+      await persistState(true);
+    };
+
+    window.setCustomProductStock = async function setCustomProductStock(productId) {
+      const input = document.getElementById(`stockInput-${productId}`);
+      const prod = state.products.find((p) => p.id === productId);
+      if (!input || !prod) return;
+      const val = parseInt(input.value, 10);
+      if (!Number.isFinite(val) || val < 0) {
+        alert("Digite uma quantidade de estoque válida (0 ou maior).");
+        return;
+      }
+      prod.stock = val;
+      input.value = "";
       await persistState(true);
     };
 
@@ -884,7 +1080,6 @@
       document.getElementById("reportCashbackTotal").textContent = formatBRL(cashbackTotal);
       document.getElementById("reportOpenDebtTotal").textContent = formatBRL(openDebtTotal);
 
-      // Resumo por forma de pagamento
       const methodMap = {};
       filtered.forEach((s) => {
         const key = s.method || "Outros";
@@ -909,7 +1104,6 @@
         `).join("");
       }
 
-      // Top produtos
       const prodMap = {};
       filtered.forEach((s) => {
         (s.items || []).forEach((item) => {
@@ -936,7 +1130,6 @@
         `).join("");
       }
 
-      // Tabela detalhada
       const tbody = document.getElementById("reportSalesTableBody");
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-stone-400">Nenhuma venda encontrada para o filtro selecionado.</td></tr>`;
@@ -995,7 +1188,7 @@
       a.download = `franque-food-vendas-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-    }
+    };
 
     function renderProducts() {
       const grid = document.getElementById("productGrid");
@@ -1010,31 +1203,60 @@
         if (filteredProducts.length === 0) {
           grid.innerHTML = `<p class="col-span-full text-center text-stone-400 py-8 text-sm">Nenhum produto encontrado.</p>`;
         } else {
-          grid.innerHTML = filteredProducts.map((p) => `
-            <button onclick="addToCart('${p.id}')" class="group text-left p-4 rounded-2xl border border-orange-200/90 bg-[#fffdf9] hover:border-emerald-500 hover:bg-emerald-50/40 hover:shadow-md hover:-translate-y-0.5 transition cursor-pointer">
-              <div class="w-11 h-11 rounded-xl bg-orange-100/90 group-hover:bg-emerald-100 flex items-center justify-center text-2xl mb-2.5 transition">
-                ${p.emoji || EMOJI_UNICODE.maca}
-              </div>
-              <div class="font-bold text-stone-900 leading-snug">${p.name}</div>
-              <div class="text-sm font-extrabold text-emerald-700 mt-1">${formatBRL(p.price)}</div>
-            </button>
-          `).join("");
+          grid.innerHTML = filteredProducts.map((p) => {
+            const stock = Number(p.stock || 0);
+            const stockBadgeClass = stock <= 0
+              ? "bg-orange-200 text-orange-950"
+              : stock <= 5
+                ? "bg-amber-100 text-amber-900"
+                : "bg-emerald-100 text-emerald-900";
+            return `
+              <button onclick="addToCart('${p.id}')" class="group text-left p-3.5 rounded-2xl border border-orange-200/90 bg-[#fffdf9] hover:border-emerald-500 hover:bg-emerald-50/40 hover:shadow-md hover:-translate-y-0.5 transition cursor-pointer ${stock <= 0 ? "opacity-65" : ""}">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div class="w-10 h-10 rounded-xl bg-orange-100/90 group-hover:bg-emerald-100 flex items-center justify-center text-2xl transition">
+                    ${p.emoji || EMOJI_UNICODE.maca}
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${stockBadgeClass}">
+                    Est: ${stock}
+                  </span>
+                </div>
+                <div class="font-bold text-stone-900 text-sm leading-snug">${p.name}</div>
+                <div class="text-sm font-extrabold text-emerald-700 mt-1">${formatBRL(p.price)}</div>
+              </button>
+            `;
+          }).join("");
         }
       }
 
       if (manageList) {
-        manageList.innerHTML = state.products.map((p) => `
-          <div class="py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-              <span class="text-xl">${p.emoji || EMOJI_UNICODE.maca}</span>
-              <span class="font-bold text-stone-900">${p.name}</span>
-              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${formatBRL(p.price)}</span>
-            </div>
-            <button onclick="removeProduct('${p.id}')" class="px-3 py-1.5 rounded-xl bg-orange-100 text-orange-950 hover:bg-orange-200 text-xs font-bold cursor-pointer transition">
-              Excluir
-            </button>
-          </div>
-        `).join("");
+        if (state.products.length === 0) {
+          manageList.innerHTML = `<p class="text-stone-400 py-6 text-center">Nenhum produto cadastrado.</p>`;
+        } else {
+          manageList.innerHTML = state.products.map((p) => {
+            const stock = Number(p.stock || 0);
+            return `
+              <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="text-xl">${p.emoji || EMOJI_UNICODE.maca}</span>
+                  <span class="font-bold text-stone-900">${p.name}</span>
+                  <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${formatBRL(p.price)}</span>
+                  <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${stock <= 5 ? "bg-orange-100 text-orange-950" : "bg-amber-100 text-amber-900"}">
+                    Estoque: ${stock} un.
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="adjustProductStock('${p.id}', -1)" class="px-2.5 py-1 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-extrabold cursor-pointer">-1</button>
+                  <button onclick="adjustProductStock('${p.id}', 1)" class="px-2.5 py-1 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold cursor-pointer">+1</button>
+                  <input id="stockInput-${p.id}" type="number" min="0" step="1" placeholder="Qtd" class="w-16 rounded-xl border border-orange-200 px-2 py-1 text-xs bg-[#fffdf9]" />
+                  <button onclick="setCustomProductStock('${p.id}')" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Definir</button>
+                  <button onclick="removeProduct('${p.id}')" class="px-3 py-1 rounded-xl bg-orange-200/80 text-orange-950 hover:bg-orange-300 text-xs font-bold cursor-pointer transition">
+                    Excluir
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
       }
     }
 
@@ -1057,24 +1279,41 @@
           return;
         }
         list.innerHTML = state.customers.map((c) => `
-          <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div class="font-extrabold text-stone-900">${EMOJI_UNICODE.usuario} ${c.name}</div>
-              <div class="text-xs text-stone-600 mt-0.5">
-                ${c.phone ? "WhatsApp: " + c.phone + " • " : ""}
-                Saldo: <strong class="text-emerald-700">${formatBRL(c.balance)}</strong> •
-                Fiado: <strong class="text-orange-800">${formatBRL(c.debt || 0)}</strong>
+          <div class="py-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-extrabold text-stone-900">${EMOJI_UNICODE.usuario} ${c.name}</div>
+                <div class="text-xs text-stone-600 mt-0.5">
+                  ${c.phone ? "WhatsApp: " + c.phone + " • " : ""}
+                  Saldo: <strong class="text-emerald-700">${formatBRL(c.balance)}</strong> •
+                  Fiado: <strong class="text-orange-800">${formatBRL(c.debt || 0)}</strong>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="openCustomerConsumption('${c.id}')" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold cursor-pointer transition">
+                  Relatório de Consumo
+                </button>
+                <button onclick="adjustCustomerBalance('${c.id}', 10)" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold hover:bg-emerald-200 cursor-pointer transition">
+                  +R$ 10
+                </button>
+                <button onclick="adjustCustomerBalance('${c.id}', 50)" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold hover:bg-emerald-200 cursor-pointer transition">
+                  +R$ 50
+                </button>
+                <button onclick="settleCustomerDebt('${c.id}')" class="px-3 py-1.5 rounded-xl bg-orange-100 text-orange-950 text-xs font-extrabold hover:bg-orange-200 cursor-pointer transition">
+                  Quitar Fiado
+                </button>
               </div>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="adjustCustomerBalance('${c.id}', 10)" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold hover:bg-emerald-200 cursor-pointer transition">
-                +R$ 10 Saldo
+
+            <!-- Controle de Adicionar ou Remover Saldo com valor livre -->
+            <div class="flex flex-wrap items-center gap-2 bg-[#fffaf0] px-3 py-2 rounded-2xl border border-orange-200/80">
+              <span class="text-[11px] font-extrabold uppercase text-orange-900">Ajustar saldo (R$):</span>
+              <input id="customBalanceInput-${c.id}" type="number" step="0.01" min="0.01" placeholder="Ex: 25.00" class="w-28 rounded-xl border border-orange-200 px-2.5 py-1 text-xs bg-white font-semibold" />
+              <button onclick="applyCustomBalanceAdjustment('${c.id}', 'add')" class="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition">
+                + Adicionar Saldo
               </button>
-              <button onclick="adjustCustomerBalance('${c.id}', 50)" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold hover:bg-emerald-200 cursor-pointer transition">
-                +R$ 50 Saldo
-              </button>
-              <button onclick="settleCustomerDebt('${c.id}')" class="px-3 py-1.5 rounded-xl bg-orange-100 text-orange-950 text-xs font-extrabold hover:bg-orange-200 cursor-pointer transition">
-                Quitar Fiado
+              <button onclick="applyCustomBalanceAdjustment('${c.id}', 'remove')" class="px-3 py-1 rounded-xl bg-orange-200 hover:bg-orange-300 text-orange-950 text-xs font-extrabold cursor-pointer transition">
+                - Remover Saldo
               </button>
             </div>
           </div>
