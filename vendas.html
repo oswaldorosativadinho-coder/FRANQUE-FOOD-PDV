@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDV &amp; Totem para Cantinas Escolares e Lanchonetes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    .glass-card {
+      background: rgba(255, 253, 249, 0.92);
+      backdrop-filter: blur(8px);
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #fff7ea 0%, #fef0d5 45%, #e8f8ee 100%);
+    }
+  </style>
+</head>
+<body class="bg-[#fffaf2] text-stone-900 antialiased">
+
+  <!-- Barra de Navegação -->
+  <header class="sticky top-0 z-50 glass-card border-b border-orange-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-emerald-600 text-white font-extrabold flex items-center justify-center shadow-sm">
+          P
+        </div>
+        <div>
+          <span class="js-brand-name font-extrabold text-base sm:text-lg tracking-tight text-stone-900">CantinaPro PDV</span>
+          <span class="hidden sm:inline-block ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 uppercase">Web &amp; Totem</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-stone-600">
+        <a href="#beneficios" class="hover:text-orange-600 transition">Recursos</a>
+        <a href="#como-funciona" class="hover:text-orange-600 transition">Como Funciona</a>
+        <a href="#planos" class="hover:text-orange-600 transition">Planos</a>
+        <a href="#faq" class="hover:text-orange-600 transition">Dúvidas</a>
+      </nav>
+
+      <a href="#planos" data-wa-msg="Olá! Quero conhecer melhor o sistema de PDV e Totem para minha cantina." class="js-wa-link px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+        Falar no WhatsApp
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-gradient border-b border-orange-200/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-orange-200 text-xs font-extrabold text-orange-900 shadow-xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Sem instalar app pesado • Roda em qualquer celular, tablet ou PC
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-stone-900 leading-[1.12]">
+          Chega de fila no intervalo e caderninho de <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-emerald-600">fiado bagunçado.</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-stone-700 leading-relaxed max-w-2xl">
+          Um sistema completo de <strong>Caixa (PDV)</strong>, <strong>Saldo Pré-pago</strong>, <strong>Fiado Mensal</strong>, <strong>Recibo no WhatsApp</strong> e <strong>Totem de Autoatendimento com PIN do aluno</strong> — totalmente personalizado com as cores e a logomarca da sua cantina ou lanchonete.
+        </p>
+
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="#" data-wa-msg="Olá! Quero testar o sistema de PDV e Totem grátis por 7 dias na minha cantina." class="js-wa-link px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white text-sm sm:text-base font-extrabold shadow-md shadow-emerald-200 transition">
+            Testar 7 Dias Grátis
+          </a>
+          <a href="#planos" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-orange-50 text-stone-900 border border-orange-300 text-sm sm:text-base font-extrabold transition">
+            Ver Planos e Preços
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs sm:text-sm font-semibold text-stone-600">
+          <span>&#10003; Personalizado com sua marca</span>
+          <span>&#10003; Sem taxa sobre suas vendas</span>
+          <span>&#10003; Atualizações inclusas</span>
+        </div>
+      </div>
+
+      <!-- Mockup Visual do Sistema -->
+      <div class="lg:col-span-5">
+        <div class="rounded-3xl bg-white border-2 border-orange-200 shadow-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-orange-100 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+            </div>
+            <span class="text-[11px] font-bold text-stone-400">Caixa + Totem em Tempo Real</span>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-r from-orange-500 to-emerald-600 p-4 text-white">
+            <div class="text-xs font-semibold opacity-90">Sua Cantina • Sua Marca</div>
+            <div class="text-lg font-extrabold">Pedido #042 recebido no Totem</div>
+            <div class="text-xs mt-1 bg-white/20 inline-block px-2.5 py-0.5 rounded-full font-bold">
+              Pago via Saldo Pré-pago • R$ 13,50
+            </div>
+          </div>
+
+          <div class="space-y-2 text-xs sm:text-sm">
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#fff7ea] border border-orange-100">
+              <span class="font-bold text-stone-800">1x Lanche Natural</span>
+              <span class="font-extrabold text-emerald-700">R$ 8,50</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#fff7ea] border border-orange-100">
+              <span class="font-bold text-stone-800">1x Suco Natural</span>
+              <span class="font-extrabold text-emerald-700">R$ 5,00</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-orange-100">
+            <span class="text-xs font-bold text-stone-500">Baixa automática no estoque</span>
+            <span class="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-extrabold">Recibo WhatsApp pronto</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção de Recursos / Benefícios -->
+  <section id="beneficios" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 space-y-10">
+    <div class="text-center max-w-2xl mx-auto space-y-2">
+      <span class="text-xs font-extrabold uppercase tracking-wider text-orange-600">Tudo em um só lugar</span>
+      <h2 class="text-2xl sm:text-4xl font-extrabold text-stone-900">Feito para a correria real de cantinas e lanchonetes</h2>
+      <p class="text-sm sm:text-base text-stone-600">Sem menus complicados. Seus atendentes aprendem a usar em 5 minutos.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="p-6 rounded-3xl bg-white border border-orange-200/80 shadow-xs space-y-2">
+        <div class="w-11 h-11 rounded-2xl bg-orange-100 text-orange-700 flex items-center justify-center text-xl font-extrabold">1</div>
+        <h3 class="text-lg font-extrabold text-stone-900">Sua Logo e Suas Cores</h3>
+        <p class="text-sm text-stone-600 leading-relaxed">
+          O sistema é entregue com a identidade visual da sua cantina ou lanchonete, tanto no painel do caixa quanto na tela do Totem e nos recibos.
+        </p>
+      </div>
+
+      <div class="p-6 rounded-3xl bg-white border border-orange-200/80 shadow-xs space-y-2">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-extrabold">2</div>
+        <h3 class="text-lg font-extrabold text-stone-900">Totem com PIN do Aluno</h3>
+        <p class="text-sm text-stone-600 leading-relaxed">
+          Transforme qualquer tablet em um totem de autoatendimento. O aluno digita código + PIN de 4 dígitos para descontar do próprio saldo com segurança.
+        </p>
+      </div>
+
+      <div class="p-6 rounded-3xl bg-white border border-orange-200/80 shadow-xs space-y-2">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl font-extrabold">3</div>
+        <h3 class="text-lg font-extrabold text-stone-900">Saldo Pré-pago e Fiado</h3>
+        <p class="text-sm text-stone-600 leading-relaxed">
+          Controle recargas dos pais, fiado mensal, quitação em um clique e histórico completo de consumo de cada cliente para evitar qualquer erro de conta.
+        </p>
+      </div>
+
+      <div class="p-6 rounded-3xl bg-white border border-orange-200/80 shadow-xs space-y-2">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-extrabold">4</div>
+        <h3 class="text-lg font-extrabold text-stone-900">Recibo Direto no WhatsApp</h3>
+        <p class="text-sm text-stone-600 leading-relaxed">
+          Envie o comprovante detalhado com itens, total, saldo restante e fiado aberto direto para o WhatsApp do cliente ou responsável com um toque.
+        </p>
+      </div>
+
+      <div class="p-6 rounded-3xl bg-white border border-orange-200/80 shadow-xs space-y-2">
+        <div class="w-11 h-11 rounded-2xl bg-orange-100 text-orange-700 flex items-center justify-center text-xl font-extrabold">5</div>
+        <h3 class="text-lg font-extrabold text-stone-900">Cardápio Ultra Rápido</h3>
+        <p class="text-sm text-stone-600 leading-relaxed">
+          Busca instantânea sem precisar de acentos, filtros por categoria e atalhos de teclado (Enter lança o item, Esc limpa) para atender dezenas de pessoas rápido.
+        </p>
+      </div>
+
+      <div class="p-6 rounded-3xl bg-white border border-orange-200/80 shadow-xs space-y-2">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl font-extrabold">6</div>
+        <h3 class="text-lg font-extrabold text-stone-900">Estoque e Relatórios</h3>
+        <p class="text-sm text-stone-600 leading-relaxed">
+          Baixa automática no estoque a cada venda, relatório por período, itens mais vendidos, ticket médio, cashback e exportação em CSV/PDF.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Como Funciona -->
+  <section id="como-funciona" class="bg-[#fff3de] border-y border-orange-200/80 py-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Implantação sem dor de cabeça</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-stone-900">Como sua cantina começa a usar hoje</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-3xl p-6 border border-orange-200 shadow-xs space-y-2">
+          <div class="text-xs font-extrabold uppercase text-orange-600">Passo 1</div>
+          <h3 class="text-lg font-extrabold text-stone-900">Você envia sua marca</h3>
+          <p class="text-sm text-stone-600">Escolha o plano, envie sua logomarca, as cores preferidas e o nome da sua cantina ou lanchonete pelo WhatsApp.</p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-orange-200 shadow-xs space-y-2">
+          <div class="text-xs font-extrabold uppercase text-orange-600">Passo 2</div>
+          <h3 class="text-lg font-extrabold text-stone-900">Nós preparamos seu link</h3>
+          <p class="text-sm text-stone-600">Em pouco tempo você recebe seu endereço exclusivo de acesso ao Caixa e ao Totem, pronto para fixar na tela inicial.</p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-orange-200 shadow-xs space-y-2">
+          <div class="text-xs font-extrabold uppercase text-orange-600">Passo 3</div>
+          <h3 class="text-lg font-extrabold text-stone-900">É só começar a vender</h3>
+          <p class="text-sm text-stone-600">Sem burocracia de loja de aplicativos e sem precisar trocar de equipamento. Funciona direto no navegador.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Planos e Preços -->
+  <section id="planos" class="max-w-5xl mx-auto px-4 sm:px-6 py-16 space-y-10">
+    <div class="text-center max-w-2xl mx-auto space-y-2">
+      <span class="text-xs font-extrabold uppercase tracking-wider text-orange-600">Preços Transparentes</span>
+      <h2 class="text-2xl sm:text-4xl font-extrabold text-stone-900">Escolha o plano ideal para o seu negócio</h2>
+      <p class="text-sm sm:text-base text-stone-600">Sem fidelidade e sem porcentagem sobre as suas vendas.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+      <!-- Plano Básico -->
+      <div class="rounded-3xl bg-white border border-orange-200 p-7 shadow-sm flex flex-col justify-between space-y-6">
+        <div class="space-y-4">
+          <div>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-orange-100 text-orange-900 uppercase">Balcão</span>
+            <h3 class="text-2xl font-extrabold text-stone-900 mt-3">Plano Básico</h3>
+            <p class="text-sm text-stone-600 mt-1">Ideal para lanchonetes e cantinas que vendem direto no balcão.</p>
+          </div>
+
+          <div class="flex items-baseline gap-1">
+            <span class="text-sm font-bold text-stone-500">R$</span>
+            <span class="text-4xl font-extrabold text-stone-900">59</span>
+            <span class="text-sm font-bold text-stone-500">/mês</span>
+          </div>
+
+          <ul class="space-y-2.5 text-sm text-stone-700 font-medium">
+            <li>&#10003; Caixa / PDV com busca rápida e categorias</li>
+            <li>&#10003; Controle de saldo pré-pago e fiado mensal</li>
+            <li>&#10003; Recibo e extrato direto no WhatsApp</li>
+            <li>&#10003; Controle automático de estoque</li>
+            <li>&#10003; Relatórios de vendas (CSV e PDF)</li>
+            <li>&#10003; Senha de proteção do modo Caixa</li>
+          </ul>
+        </div>
+
+        <a href="#" data-wa-msg="Olá! Tenho interesse no Plano Básico (R$ 59/mês) do sistema PDV para minha cantina/lanchonete." class="js-wa-link w-full text-center py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold transition shadow-sm">
+          Assinar Plano Básico
+        </a>
+      </div>
+
+      <!-- Plano Pro -->
+      <div class="rounded-3xl bg-gradient-to-b from-emerald-50 to-white border-2 border-emerald-500 p-7 shadow-lg flex flex-col justify-between space-y-6 relative">
+        <span class="absolute -top-3.5 right-6 px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white uppercase shadow-sm">
+          Mais Escolhido
+        </span>
+
+        <div class="space-y-4">
+          <div>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 uppercase">Caixa + Totem</span>
+            <h3 class="text-2xl font-extrabold text-stone-900 mt-3">Plano Pro Personalizado</h3>
+            <p class="text-sm text-stone-600 mt-1">Completo com autoatendimento no tablet e identidade visual exclusiva.</p>
+          </div>
+
+          <div class="flex items-baseline gap-1">
+            <span class="text-sm font-bold text-stone-500">R$</span>
+            <span class="text-4xl font-extrabold text-emerald-800">99</span>
+            <span class="text-sm font-bold text-stone-500">/mês</span>
+          </div>
+
+          <ul class="space-y-2.5 text-sm text-stone-800 font-medium">
+            <li>&#10003; <strong>Tudo do Plano Básico</strong></li>
+            <li>&#10003; <strong>Modo Totem de Autoatendimento</strong></li>
+            <li>&#10003; Acesso seguro do aluno por Código + PIN</li>
+            <li>&#10003; Fila de pedidos em tempo real com alerta sonoro</li>
+            <li>&#10003; <strong>Personalização de cores e logomarca</strong></li>
+            <li>&#10003; Suporte prioritário pelo WhatsApp</li>
+          </ul>
+        </div>
+
+        <a href="#" data-wa-msg="Olá! Tenho interesse no Plano Pro Personalizado (R$ 99/mês) com Caixa + Totem e minha logomarca." class="js-wa-link w-full text-center py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white text-sm font-extrabold transition shadow-md">
+          Assinar Plano Pro
+        </a>
+      </div>
+    </div>
+
+    <p class="text-center text-xs text-stone-500">
+      * Opcional: Taxa única de configuração inicial (cadastro de cardápio e personalização de cores/logo) sob consulta no WhatsApp.
+    </p>
+  </section>
+
+  <!-- Perguntas Frequentes -->
+  <section id="faq" class="max-w-3xl mx-auto px-4 sm:px-6 pb-20 space-y-6">
+    <div class="text-center space-y-2">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900">Perguntas Frequentes</h2>
+    </div>
+
+    <div class="space-y-3">
+      <details class="group bg-white rounded-2xl border border-orange-200 p-5">
+        <summary class="font-extrabold text-stone-900 cursor-pointer list-none flex items-center justify-between gap-3">
+          Preciso baixar na Google Play Store?
+          <span class="text-orange-600 group-open:rotate-45 transition text-xl">+</span>
+        </summary>
+        <p class="text-sm text-stone-600 mt-3 leading-relaxed">
+          Não. O sistema funciona direto no navegador de celulares, tablets e computadores. Você pode criar um atalho na tela inicial para abrir em tela cheia como um aplicativo, sem ocupar memória nem esperar atualizações da loja.
+        </p>
+      </details>
+
+      <details class="group bg-white rounded-2xl border border-orange-200 p-5">
+        <summary class="font-extrabold text-stone-900 cursor-pointer list-none flex items-center justify-between gap-3">
+          Posso colocar a logomarca e as cores da minha cantina?
+          <span class="text-orange-600 group-open:rotate-45 transition text-xl">+</span>
+        </summary>
+        <p class="text-sm text-stone-600 mt-3 leading-relaxed">
+          Sim! No Plano Pro entregamos o seu link exclusivo já configurado com o nome da sua empresa, suas cores principais, sua logomarca e seu rodapé nos recibos do WhatsApp.
+        </p>
+      </details>
+
+      <details class="group bg-white rounded-2xl border border-orange-200 p-5">
+        <summary class="font-extrabold text-stone-900 cursor-pointer list-none flex items-center justify-between gap-3">
+          Consigo travar o tablet para os alunos só mexerem no Totem?
+          <span class="text-orange-600 group-open:rotate-45 transition text-xl">+</span>
+        </summary>
+        <p class="text-sm text-stone-600 mt-3 leading-relaxed">
+          Sim! Ajudamos você a ativar o recurso nativo <strong>Fixar App</strong> (Android) ou <strong>Acesso Guiado</strong> (iPad) para deixar o tablet travado na tela do Totem sem precisar pagar aplicativos extras.
+        </p>
+      </details>
+
+      <details class="group bg-white rounded-2xl border border-orange-200 p-5">
+        <summary class="font-extrabold text-stone-900 cursor-pointer list-none flex items-center justify-between gap-3">
+          Como é feito o pagamento da mensalidade?
+          <span class="text-orange-600 group-open:rotate-45 transition text-xl">+</span>
+        </summary>
+        <p class="text-sm text-stone-600 mt-3 leading-relaxed">
+          O pagamento é simples, direto por Pix ou link de pagamento mensal, sem fidelidade. Você pode cancelar quando quiser.
+        </p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Rodapé -->
+  <footer class="bg-stone-900 text-stone-300 py-10 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <div class="js-brand-name font-extrabold text-white text-lg">CantinaPro PDV</div>
+        <p class="text-xs text-stone-400 mt-1">Sistema Web de Caixa, Saldo, Fiado &amp; Totem para Cantinas e Lanchonetes.</p>
+      </div>
+      <div class="text-xs text-stone-400 space-y-1">
+        <div>Contato: <span id="footerEmail" class="text-white font-semibold"></span></div>
+        <div>&copy; <span id="footerYear"></span> Todos os direitos reservados.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Configuração rápida da Página de Vendas -->
+  <script>
+    // EDITE APENAS ESTAS 3 LINHAS COM OS SEUS DADOS:
+    const WHATSAPP_NUMBER = "5511954834951"; // Código do país (55) + DDD + Número (só números)
+    const BRAND_NAME = "CantinaPro PDV";     // Nome comercial do seu software
+    const SUPPORT_EMAIL = "contato@seudominio.com.br";
+
+    // Aplicação automática nos links e textos da página
+    document.querySelectorAll(".js-brand-name").forEach((el) => {
+      el.textContent = BRAND_NAME;
+    });
+
+    document.querySelectorAll(".js-wa-link").forEach((link) => {
+      const msg = link.getAttribute("data-wa-msg") || `Olá! Quero conhecer o ${BRAND_NAME}.`;
+      link.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    });
+
+    const emailEl = document.getElementById("footerEmail");
+    if (emailEl) emailEl.textContent = SUPPORT_EMAIL;
+
+    const yearEl = document.getElementById("footerYear");
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
