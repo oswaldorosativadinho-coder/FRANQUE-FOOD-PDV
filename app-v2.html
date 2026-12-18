@@ -60,25 +60,25 @@
   <div id="app" class="max-w-7xl mx-auto p-3 sm:p-5 lg:p-6 space-y-5">
 
     <!-- Cabeçalho Dinâmico (Multi-Loja) -->
-    <header class="brand-header rounded-3xl text-white shadow-lg shadow-orange-200/70 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 border border-orange-300/60">
-      <div class="flex items-center gap-3.5">
-        <div class="relative">
+    <header class="brand-header rounded-3xl text-white shadow-lg shadow-orange-200/70 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 border border-orange-300/60 min-w-0">
+      <div class="flex items-center gap-3.5 min-w-0 flex-1">
+        <div class="relative shrink-0">
           <div id="headerIcon" class="w-14 h-14 rounded-2xl bg-[#fffaf0] text-orange-600 shadow-md flex items-center justify-center text-3xl select-none border-2 border-emerald-200 overflow-hidden"></div>
           <img id="headerLogoImg" src="" alt="Logo da Loja" class="hidden w-14 h-14 rounded-2xl object-cover bg-white shadow-md border-2 border-emerald-200" />
           <span id="headerBadgeEmoji" class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-100 border-2 border-white shadow-sm flex items-center justify-center text-xs"></span>
         </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 id="storeTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-xs">Franque Food PDV</h1>
-            <span id="modeHeaderTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#fffaf0] text-emerald-800 uppercase tracking-wider shadow-2xs">Cantina</span>
-            <span id="tenantIdTag" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/20 text-white/95"></span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap min-w-0">
+            <h1 id="storeTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-xs truncate max-w-full">Franque Food PDV</h1>
+            <span id="modeHeaderTag" class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#fffaf0] text-emerald-800 uppercase tracking-wider shadow-2xs">Cantina</span>
+            <span id="tenantIdTag" class="max-w-[160px] truncate px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/20 text-white/95"></span>
           </div>
-          <p id="storeSubtitle" class="text-xs sm:text-sm text-[#fff7ea] font-medium">Alimentação escolar • Caixa, Totem, Saldo, Fiado &amp; Estoque</p>
+          <p id="storeSubtitle" class="text-xs sm:text-sm text-[#fff7ea] font-medium truncate">Alimentação escolar • Caixa, Totem, Saldo, Fiado &amp; Estoque</p>
         </div>
       </div>
 
       <!-- Controles do Cabeçalho (ocultos no modo Totem) -->
-      <div id="adminHeaderControls" class="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+      <div id="adminHeaderControls" class="flex items-center gap-2.5 sm:gap-3 flex-wrap shrink-0">
         <div class="hidden sm:flex items-center gap-2 bg-[#fffaf0] text-stone-800 border border-orange-200 px-3.5 py-1.5 rounded-2xl text-xs shadow-2xs">
           <span class="text-stone-500 font-semibold">Vendas hoje:</span>
           <strong id="headerTodayTotal" class="text-emerald-700 font-extrabold">R$ 0,00</strong>
@@ -98,19 +98,16 @@
       </div>
 
       <!-- Status discreto para o modo Totem -->
-      <div id="totemHeaderBadge" class="hidden items-center gap-2.5">
+      <div id="totemHeaderBadge" class="hidden items-center gap-2.5 shrink-0">
         <span id="totemCloudBadge" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#fffaf0] text-emerald-900 border border-emerald-200">
           Totem Online
         </span>
       </div>
     </header>
 
-    <!-- =================================================================== -->
-    <!-- MODO TOTEM (EXIBIDO APENAS QUANDO A URL CONTÉM ?modo=totem)         -->
-    <!-- =================================================================== -->
+    <!-- MODO TOTEM -->
     <main id="totemRootView" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- Cardápio do Totem -->
         <div class="lg:col-span-7 cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -127,7 +124,6 @@
           <div id="totemProductGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
         </div>
 
-        <!-- Carrinho & Autenticação Segura do Aluno no Totem -->
         <div class="lg:col-span-5 space-y-5">
           <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
@@ -255,9 +251,7 @@
       </div>
     </main>
 
-    <!-- =================================================================== -->
-    <!-- MODO CAIXA / ADMIN                                                  -->
-    <!-- =================================================================== -->
+    <!-- MODO CAIXA / ADMIN -->
     <div id="adminRootView" class="space-y-5">
 
       <section id="cashierLockScreen" class="cream-surface rounded-3xl border-2 border-orange-300 p-6 sm:p-8 shadow-md max-w-md mx-auto space-y-4">
@@ -586,7 +580,7 @@
           <div id="productsManageList" class="divide-y divide-orange-200/70 text-sm"></div>
         </section>
 
-        <!-- ABA NUVEM & CONFIG (COM BRANDING MULTI-LOJA) -->
+        <!-- ABA NUVEM & CONFIG -->
         <section id="view-config" class="hidden cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -594,7 +588,7 @@
               <p class="text-xs sm:text-sm text-stone-600 mt-1">
                 Loja ativa: <strong id="cfgTenantId" class="font-mono text-orange-800">franque-food</strong> •
                 Projeto: <strong id="cfgProjectId" class="font-mono text-emerald-800">franquefood-b6cff</strong> •
-                Totem: <strong id="cfgTotemUrl" class="font-mono text-orange-800 select-all"></strong>
+                Totem: <strong id="cfgTotemUrl" class="font-mono text-orange-800 select-all break-all"></strong>
               </p>
             </div>
             <button onclick="switchTab('pdv')" class="px-3.5 py-2 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-extrabold cursor-pointer transition">
@@ -662,6 +656,7 @@
     </div>
 
   </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -680,7 +675,11 @@
     const IS_TOTEM_MODE = URL_PARAMS.get("modo") === "totem";
     const TENANT_ID = (() => {
       const raw = URL_PARAMS.get("loja") || DEFAULT_LOJA_ID;
-      return raw.toLowerCase().trim().replace(/[^a-z0-9-]/g, "") || DEFAULT_LOJA_ID;
+      const clean = raw.toLowerCase().trim().replace(/[^a-z0-9-]/g, "");
+      if (!clean || clean.startsWith("http") || clean.includes("githubio")) {
+        return DEFAULT_LOJA_ID;
+      }
+      return clean;
     })();
 
     const EMOJI_UNICODE = {
@@ -708,11 +707,25 @@
       measurementId: "G-ED11T4SVK8"
     };
 
-    // Chaves e caminho do Firestore isolados por loja (TENANT_ID)
     const LOCAL_DATA_KEY = `franque_food_pdv_v8_${TENANT_ID}`;
     const REMEMBER_CASHIER_KEY = `franque_food_remember_cashier_v1_${TENANT_ID}`;
     const SESSION_CASHIER_KEY = `franque_food_session_cashier_v1_${TENANT_ID}`;
     const DOC_REF_PATH = ["lojas", TENANT_ID, "pdv", "main"];
+
+    function sanitizeStoreName(rawName) {
+      const str = String(rawName || "").trim();
+      if (!str) return TENANT_ID === DEFAULT_LOJA_ID ? "Franque Food" : TENANT_ID;
+      const lower = str.toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (
+        /^https?:\/\//i.test(str) ||
+        str.includes("github.io") ||
+        lower.includes("githubiofranquefoodpdv") ||
+        lower.includes("appv2html")
+      ) {
+        return TENANT_ID === DEFAULT_LOJA_ID ? "Franque Food" : TENANT_ID;
+      }
+      return str.slice(0, 60);
+    }
 
     function normalizeText(str) {
       return String(str || "")
@@ -745,22 +758,22 @@
     }
 
     function buildFooterFromName(storeName) {
-      return `${storeName || "Franque Food"} - Alimenta\u00E7\u00E3o Escolar ${EMOJI_UNICODE.urso}${EMOJI_UNICODE.maca}`;
+      return `${sanitizeStoreName(storeName)} - Alimentação Escolar ${EMOJI_UNICODE.urso}${EMOJI_UNICODE.maca}`;
     }
 
     let state = {
       settings: {
         storeName: TENANT_ID === DEFAULT_LOJA_ID ? "Franque Food" : TENANT_ID,
         storeSubtitle: "Alimentação escolar • Caixa, Totem, Saldo, Fiado & Estoque",
-        receiptFooter: `Franque Food - Alimenta\u00E7\u00E3o Escolar ${EMOJI_UNICODE.urso}${EMOJI_UNICODE.maca}`,
+        receiptFooter: `Franque Food - Alimentação Escolar ${EMOJI_UNICODE.urso}${EMOJI_UNICODE.maca}`,
         adminPasswordHash: hashPin("1234"),
         primaryColor: "#f97316",
         secondaryColor: "#059669",
         logoUrl: ""
       },
       subscription: {
-        status: "ativo", // "ativo" | "suspenso" | "bloqueado"
-        expiresAt: ""    // YYYY-MM-DD (vazio = sem vencimento configurado)
+        status: "ativo",
+        expiresAt: ""
       },
       products: [
         { id: "p1", name: "Lanche Natural", category: "Lanches", price: 8.5, stock: 25, emoji: "\uD83E\uDD6A" },
@@ -834,7 +847,8 @@
         iconBox.classList.remove("hidden");
       }
 
-      document.title = `${state.settings.storeName || "PDV"} • Caixa & Totem`;
+      const cleanName = sanitizeStoreName(state.settings.storeName);
+      document.title = `${cleanName} • Caixa & Totem`;
     }
 
     function checkSubscriptionLock() {
@@ -859,7 +873,7 @@
       const btn = document.getElementById("lockWhatsAppBtn");
       const emailEl = document.getElementById("lockSupportEmail");
 
-      const storeName = state.settings.storeName || TENANT_ID;
+      const storeName = sanitizeStoreName(state.settings.storeName);
       if (title) title.textContent = isSuspended ? "Acesso Pausado" : "Mensalidade Vencida";
       if (msg) {
         msg.textContent = `A loja "${storeName}" (${TENANT_ID}) está com pendência de assinatura${sub.expiresAt ? ` (vencimento: ${sub.expiresAt})` : ""}.`;
@@ -896,6 +910,7 @@
 
       const rawSettings = (rawData && rawData.settings) || {};
       const rawSub = (rawData && rawData.subscription) || {};
+      const cleanName = sanitizeStoreName(rawSettings.storeName);
 
       const merged = {
         ...state,
@@ -903,6 +918,7 @@
         settings: {
           ...state.settings,
           ...rawSettings,
+          storeName: cleanName,
           adminPasswordHash: rawSettings.adminPasswordHash || hashPin("1234"),
           primaryColor: rawSettings.primaryColor || "#f97316",
           secondaryColor: rawSettings.secondaryColor || "#059669",
@@ -921,9 +937,6 @@
       return merged;
     }
 
-    // =====================================================================
-    // BUSCA RÁPIDA SEM ACENTOS, CATEGORIAS E ATALHOS ENTER / ESC
-    // =====================================================================
     function getFilteredCashierProducts() {
       const query = normalizeText(document.getElementById("productSearch")?.value || "");
       return state.products.filter((p) => {
@@ -955,25 +968,17 @@
     window.clearProductSearch = function clearProductSearch() {
       const input = document.getElementById("productSearch");
       const clearBtn = document.getElementById("productSearchClearBtn");
-      if (input) {
-        input.value = "";
-        input.focus();
-      }
+      if (input) { input.value = ""; input.focus(); }
       if (clearBtn) clearBtn.classList.add("hidden");
       renderProducts();
     };
 
     window.handleProductSearchKeydown = function handleProductSearchKeydown(event) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        window.clearProductSearch();
-      } else if (event.key === "Enter") {
+      if (event.key === "Escape") { event.preventDefault(); window.clearProductSearch(); }
+      else if (event.key === "Enter") {
         event.preventDefault();
         const matches = getFilteredCashierProducts().filter((p) => Number(p.stock || 0) > 0);
-        if (matches.length > 0) {
-          addToCart(matches[0].id);
-          window.clearProductSearch();
-        }
+        if (matches.length > 0) { addToCart(matches[0].id); window.clearProductSearch(); }
       }
     };
 
@@ -993,25 +998,17 @@
     window.clearTotemSearch = function clearTotemSearch() {
       const input = document.getElementById("totemSearchInput");
       const clearBtn = document.getElementById("totemSearchClearBtn");
-      if (input) {
-        input.value = "";
-        input.focus();
-      }
+      if (input) { input.value = ""; input.focus(); }
       if (clearBtn) clearBtn.classList.add("hidden");
       renderTotemProducts();
     };
 
     window.handleTotemSearchKeydown = function handleTotemSearchKeydown(event) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        window.clearTotemSearch();
-      } else if (event.key === "Enter") {
+      if (event.key === "Escape") { event.preventDefault(); window.clearTotemSearch(); }
+      else if (event.key === "Enter") {
         event.preventDefault();
         const matches = getFilteredTotemProducts();
-        if (matches.length > 0) {
-          window.addToTotemCart(matches[0].id);
-          window.clearTotemSearch();
-        }
+        if (matches.length > 0) { window.addToTotemCart(matches[0].id); window.clearTotemSearch(); }
       }
     };
 
@@ -1026,39 +1023,20 @@
       if (cashierBar) {
         cashierBar.innerHTML = PRODUCT_CATEGORIES.map((cat) => {
           const active = selectedProductCategory === cat;
-          return `
-            <button type="button" onclick="selectProductCategory('${cat}')" class="px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer transition border ${
-              active
-                ? "bg-orange-500 text-white border-orange-600 shadow-2xs"
-                : "bg-[#fffdf9] text-stone-700 border-orange-200 hover:bg-orange-100"
-            }">${cat}</button>
-          `;
+          return `<button type="button" onclick="selectProductCategory('${cat}')" class="px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer transition border ${active ? "bg-orange-500 text-white border-orange-600 shadow-2xs" : "bg-[#fffdf9] text-stone-700 border-orange-200 hover:bg-orange-100"}">${cat}</button>`;
         }).join("");
       }
-
       const totemBar = document.getElementById("totemCategoryBar");
       if (totemBar) {
         totemBar.innerHTML = PRODUCT_CATEGORIES.map((cat) => {
           const active = selectedTotemCategory === cat;
-          return `
-            <button type="button" onclick="selectTotemCategory('${cat}')" class="px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition border ${
-              active
-                ? "bg-emerald-600 text-white border-emerald-700 shadow-2xs"
-                : "bg-[#fffdf9] text-stone-700 border-orange-200 hover:bg-emerald-50"
-            }">${cat}</button>
-          `;
+          return `<button type="button" onclick="selectTotemCategory('${cat}')" class="px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition border ${active ? "bg-emerald-600 text-white border-emerald-700 shadow-2xs" : "bg-[#fffdf9] text-stone-700 border-orange-200 hover:bg-emerald-50"}">${cat}</button>`;
         }).join("");
       }
     }
 
-    // =====================================================================
-    // PROTEÇÃO DE ACESSO AO MODO CAIXA
-    // =====================================================================
     function evaluateInitialCashierAuth() {
-      if (IS_TOTEM_MODE) {
-        cashierUnlocked = false;
-        return;
-      }
+      if (IS_TOTEM_MODE) { cashierUnlocked = false; return; }
       const expectedHash = state.settings.adminPasswordHash || hashPin("1234");
       const remembered = localStorage.getItem(REMEMBER_CASHIER_KEY);
       const sessionAuth = sessionStorage.getItem(SESSION_CASHIER_KEY);
@@ -1070,7 +1048,6 @@
       const lockScreen = document.getElementById("cashierLockScreen");
       const protectedContent = document.getElementById("cashierProtectedContent");
       const lockBtn = document.getElementById("lockCashierBtn");
-
       if (cashierUnlocked) {
         lockScreen?.classList.add("hidden");
         protectedContent?.classList.remove("hidden");
@@ -1088,33 +1065,20 @@
       const input = document.getElementById("adminUnlockPassword");
       const rememberCheck = document.getElementById("rememberCashierDevice");
       const errEl = document.getElementById("cashierLockError");
-
       const typed = (input ? input.value : "").trim();
       const expectedHash = state.settings.adminPasswordHash || hashPin("1234");
 
       if (!typed || hashPin(typed) !== expectedHash) {
-        if (errEl) {
-          errEl.textContent = "Senha incorreta. Tente novamente.";
-          errEl.classList.remove("hidden");
-        }
-        if (input) {
-          input.value = "";
-          input.focus();
-        }
+        if (errEl) { errEl.textContent = "Senha incorreta. Tente novamente."; errEl.classList.remove("hidden"); }
+        if (input) { input.value = ""; input.focus(); }
         return;
       }
-
       if (errEl) errEl.classList.add("hidden");
       if (input) input.value = "";
-
       cashierUnlocked = true;
       sessionStorage.setItem(SESSION_CASHIER_KEY, expectedHash);
-      if (rememberCheck && rememberCheck.checked) {
-        localStorage.setItem(REMEMBER_CASHIER_KEY, expectedHash);
-      } else {
-        localStorage.removeItem(REMEMBER_CASHIER_KEY);
-      }
-
+      if (rememberCheck && rememberCheck.checked) localStorage.setItem(REMEMBER_CASHIER_KEY, expectedHash);
+      else localStorage.removeItem(REMEMBER_CASHIER_KEY);
       applyCashierLockUI();
       renderAll();
     };
@@ -1131,15 +1095,10 @@
       if (tenantLocked) return;
       const input = document.getElementById("cfgNewAdminPassword");
       const newPass = (input ? input.value : "").trim();
-      if (newPass.length < 4) {
-        alert("Digite uma nova senha com pelo menos 4 caracteres.");
-        return;
-      }
+      if (newPass.length < 4) return alert("Digite uma nova senha com pelo menos 4 caracteres.");
       const newHash = hashPin(newPass);
       state.settings.adminPasswordHash = newHash;
-      if (localStorage.getItem(REMEMBER_CASHIER_KEY)) {
-        localStorage.setItem(REMEMBER_CASHIER_KEY, newHash);
-      }
+      if (localStorage.getItem(REMEMBER_CASHIER_KEY)) localStorage.setItem(REMEMBER_CASHIER_KEY, newHash);
       sessionStorage.setItem(SESSION_CASHIER_KEY, newHash);
       if (input) input.value = "";
       await persistState(true);
@@ -1160,14 +1119,10 @@
           osc.frequency.setValueAtTime(freq, now + idx * 0.16);
           gain.gain.setValueAtTime(0.18, now + idx * 0.16);
           gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + idx * 0.16);
-          osc.stop(now + idx * 0.16 + 0.36);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + idx * 0.16); osc.stop(now + idx * 0.16 + 0.36);
         });
-      } catch (e) {
-        console.warn("Áudio bloqueado pelo navegador até interação:", e);
-      }
+      } catch (e) {}
     }
 
     window.toggleSoundAlert = function toggleSoundAlert() {
@@ -1175,11 +1130,7 @@
       const btn = document.getElementById("soundToggleBtn");
       if (btn) {
         btn.textContent = soundAlertEnabled ? "Alerta Sonoro: Ativo" : "Alerta Sonoro: Mudo";
-        btn.className = "px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition " + (
-          soundAlertEnabled
-            ? "bg-emerald-100 text-emerald-900 hover:bg-emerald-200"
-            : "bg-orange-100 text-orange-950 hover:bg-orange-200"
-        );
+        btn.className = "px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition " + (soundAlertEnabled ? "bg-emerald-100 text-emerald-900 hover:bg-emerald-200" : "bg-orange-100 text-orange-950 hover:bg-orange-200");
       }
       if (soundAlertEnabled) playNewOrderChime();
     };
@@ -1211,46 +1162,32 @@
       if (!el) return;
       el.textContent = status;
       el.className = "px-3 py-1.5 rounded-full text-xs font-extrabold border shadow-2xs ";
-      if (type === "ok") {
-        el.className += "bg-emerald-100 text-emerald-900 border-emerald-300";
-      } else if (type === "err") {
-        el.className += "bg-orange-900 text-[#fffaf0] border-orange-700";
-      } else {
-        el.className += "bg-[#fffaf0] text-orange-800 border-orange-200";
-      }
+      if (type === "ok") el.className += "bg-emerald-100 text-emerald-900 border-emerald-300";
+      else if (type === "err") el.className += "bg-orange-900 text-[#fffaf0] border-orange-700";
+      else el.className += "bg-[#fffaf0] text-orange-800 border-orange-200";
     }
 
-    function saveLocal() {
-      localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(state));
-    }
+    function saveLocal() { localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(state)); }
 
     function loadLocal() {
       try {
         const raw = localStorage.getItem(LOCAL_DATA_KEY);
         if (!raw) return;
         state = normalizeState(JSON.parse(raw));
-      } catch (e) {
-        console.warn("Falha ao ler dados locais:", e);
-      }
+      } catch (e) {}
     }
 
     async function persistState(pushToCloud = true) {
-      if (tenantLocked) {
-        checkSubscriptionLock();
-        return;
-      }
+      if (tenantLocked) { checkSubscriptionLock(); return; }
+      state.settings.storeName = sanitizeStoreName(state.settings.storeName);
       state.settings.receiptFooter = buildFooterFromName(state.settings.storeName);
       saveLocal();
       renderAll();
       if (!pushToCloud || !db) return;
       try {
-        await setDoc(doc(db, ...DOC_REF_PATH), {
-          ...state,
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
+        await setDoc(doc(db, ...DOC_REF_PATH), { ...state, updatedAt: new Date().toISOString() }, { merge: true });
         logCloud(`Dados da loja "${TENANT_ID}" sincronizados com o Firestore.`);
       } catch (err) {
-        console.error("Erro ao salvar no Firestore:", err);
         logCloud(`Erro ao salvar na nuvem: ${err.message}`);
         setCloudBadge("Erro ao salvar", "err");
       }
@@ -1259,10 +1196,7 @@
     window.connectCloud = async function connectCloud(force = false) {
       try {
         setCloudBadge("Conectando...", "warn");
-        if (force && typeof unsubscribeSnapshot === "function") {
-          unsubscribeSnapshot();
-          unsubscribeSnapshot = null;
-        }
+        if (force && typeof unsubscribeSnapshot === "function") { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
         const app = initializeApp(DEFAULT_FIREBASE_CONFIG, force ? `pdv_${TENANT_ID}_${Date.now()}` : `pdv_${TENANT_ID}`);
         db = getFirestore(app);
         const ref = doc(db, ...DOC_REF_PATH);
@@ -1277,16 +1211,12 @@
           renderAll();
           logCloud(`Loja "${TENANT_ID}" carregada do Firestore.`);
         } else {
-          await setDoc(ref, {
-            ...state,
-            updatedAt: new Date().toISOString()
-          });
+          await setDoc(ref, { ...state, updatedAt: new Date().toISOString() });
           initialSnapshotLoaded = true;
           logCloud(`Documento inicial criado para "${TENANT_ID}".`);
         }
 
         setCloudBadge("Nuvem Conectada", "ok");
-
         unsubscribeSnapshot = onSnapshot(ref, (docSnap) => {
           if (!docSnap.exists()) return;
           state = normalizeState(docSnap.data());
@@ -1297,12 +1227,10 @@
           renderAll();
           setCloudBadge("Nuvem Conectada", "ok");
         }, (err) => {
-          console.error("Erro no listener Firestore:", err);
           logCloud(`Erro de conexão Firestore: ${err.message}`);
           setCloudBadge("Sem conexão nuvem", "err");
         });
       } catch (err) {
-        console.error("Falha ao inicializar Firebase:", err);
         logCloud(`Falha ao inicializar Firebase: ${err.message}`);
         setCloudBadge("Offline / Local", "err");
       }
@@ -1320,30 +1248,24 @@
       return url.toString();
     }
 
-    window.openTotemWindow = function openTotemWindow() {
-      window.open(getTotemUrl(), "_blank", "noopener,noreferrer");
-    };
+    window.openTotemWindow = function openTotemWindow() { window.open(getTotemUrl(), "_blank", "noopener,noreferrer"); };
 
     window.copyTotemLink = async function copyTotemLink() {
-      try {
-        await navigator.clipboard.writeText(getTotemUrl());
-        alert("Link do Totem copiado! Abra esse endereço no tablet.");
-      } catch {
-        alert("Link do Totem: " + getTotemUrl());
-      }
+      try { await navigator.clipboard.writeText(getTotemUrl()); alert("Link do Totem copiado!"); }
+      catch { alert("Link do Totem: " + getTotemUrl()); }
     };
 
     window.saveStoreSettings = async function saveStoreSettings() {
       if (tenantLocked) return;
-      const nameInput = document.getElementById("cfgStoreName")?.value.trim();
-      const subInput = document.getElementById("cfgStoreSubtitle")?.value.trim();
-      const logoInput = document.getElementById("cfgLogoUrl")?.value.trim();
+      const nameInput = sanitizeStoreName(document.getElementById("cfgStoreName")?.value || "");
+      const subInput = (document.getElementById("cfgStoreSubtitle")?.value || "").trim();
+      const logoInput = (document.getElementById("cfgLogoUrl")?.value || "").trim();
       const primInput = document.getElementById("cfgPrimaryColor")?.value;
       const secInput = document.getElementById("cfgSecondaryColor")?.value;
 
-      if (nameInput) state.settings.storeName = nameInput;
+      state.settings.storeName = nameInput;
       if (subInput) state.settings.storeSubtitle = subInput;
-      state.settings.logoUrl = logoInput || "";
+      state.settings.logoUrl = logoInput;
       if (primInput) state.settings.primaryColor = primInput;
       if (secInput) state.settings.secondaryColor = secInput;
       state.settings.receiptFooter = buildFooterFromName(state.settings.storeName);
@@ -1353,10 +1275,7 @@
     };
 
     window.switchTab = function switchTab(tabName) {
-      if (!IS_TOTEM_MODE && !cashierUnlocked) {
-        applyCashierLockUI();
-        return;
-      }
+      if (!IS_TOTEM_MODE && !cashierUnlocked) { applyCashierLockUI(); return; }
       const views = ["pdv", "reports", "customers", "products", "config"];
       views.forEach((v) => {
         const viewEl = document.getElementById(`view-${v}`);
@@ -1364,35 +1283,27 @@
         if (viewEl) viewEl.classList.toggle("hidden", v !== tabName);
         if (btnEl) {
           btnEl.className = "tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer transition " + (
-            v === tabName
-              ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white font-extrabold shadow-sm"
-              : "text-stone-700 font-bold hover:bg-orange-100/80 hover:text-orange-900"
+            v === tabName ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white font-extrabold shadow-sm" : "text-stone-700 font-bold hover:bg-orange-100/80 hover:text-orange-900"
           );
         }
       });
       if (tabName === "reports") renderReports();
     };
 
-    // =====================================================================
-    // FUNÇÕES DO MODO TOTEM (?modo=totem)
-    // =====================================================================
     window.selectTotemPaymentMode = function selectTotemPaymentMode(mode) {
       totemPayMode = mode;
       const btnConta = document.getElementById("totemPayBtn-conta");
       const btnBalcao = document.getElementById("totemPayBtn-balcao");
       const studentBox = document.getElementById("totemStudentAuthBox");
       const counterBox = document.getElementById("totemCounterPayBox");
-
       if (mode === "conta") {
         btnConta.className = "p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left cursor-pointer transition";
         btnBalcao.className = "p-3 rounded-2xl border border-orange-200 bg-[#fffdf9] text-left cursor-pointer transition";
-        studentBox.classList.remove("hidden");
-        counterBox.classList.add("hidden");
+        studentBox.classList.remove("hidden"); counterBox.classList.add("hidden");
       } else {
         btnBalcao.className = "p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left cursor-pointer transition";
         btnConta.className = "p-3 rounded-2xl border border-orange-200 bg-[#fffdf9] text-left cursor-pointer transition";
-        counterBox.classList.remove("hidden");
-        studentBox.classList.add("hidden");
+        counterBox.classList.remove("hidden"); studentBox.classList.add("hidden");
       }
       renderTotemCart();
     };
@@ -1401,49 +1312,30 @@
       const errEl = document.getElementById("totemAuthErrorMsg");
       const now = Date.now();
       if (now < totemLockUntil) {
-        const secs = Math.ceil((totemLockUntil - now) / 1000);
-        errEl.textContent = `Muitas tentativas. Aguarde ${secs}s para tentar novamente.`;
-        errEl.classList.remove("hidden");
-        return;
+        errEl.textContent = `Muitas tentativas. Aguarde ${Math.ceil((totemLockUntil - now) / 1000)}s.`;
+        errEl.classList.remove("hidden"); return;
       }
-
       const codeInput = (document.getElementById("totemAccountCode").value || "").trim().toUpperCase();
       const pinInput = (document.getElementById("totemAccountPin").value || "").trim();
-
       if (!codeInput || pinInput.length !== 4) {
         errEl.textContent = "Informe o Código da Conta e o PIN de 4 dígitos.";
-        errEl.classList.remove("hidden");
-        return;
+        errEl.classList.remove("hidden"); return;
       }
-
-      const candidate = state.customers.find(
-        (c) => (c.accountCode || "").toUpperCase() === codeInput
-      );
-
+      const candidate = state.customers.find((c) => (c.accountCode || "").toUpperCase() === codeInput);
       if (!candidate || !candidate.pinHash || candidate.pinHash !== hashPin(pinInput)) {
         totemFailedAttempts += 1;
         document.getElementById("totemAccountPin").value = "";
-        if (totemFailedAttempts >= 3) {
-          totemLockUntil = Date.now() + 30000;
-          totemFailedAttempts = 0;
-          errEl.textContent = "3 tentativas incorretas. Acesso bloqueado por 30 segundos.";
-        } else {
-          errEl.textContent = "Código ou PIN incorreto. Tente novamente.";
-        }
-        errEl.classList.remove("hidden");
-        return;
+        if (totemFailedAttempts >= 3) { totemLockUntil = Date.now() + 30000; totemFailedAttempts = 0; errEl.textContent = "Bloqueado por 30s."; }
+        else errEl.textContent = "Código ou PIN incorreto.";
+        errEl.classList.remove("hidden"); return;
       }
-
-      totemFailedAttempts = 0;
-      errEl.classList.add("hidden");
+      totemFailedAttempts = 0; errEl.classList.add("hidden");
       verifiedTotemCustomerId = candidate.id;
       document.getElementById("totemAccountPin").value = "";
-
       document.getElementById("totemAuthFormArea").classList.add("hidden");
       document.getElementById("totemVerifiedStudentCard").classList.remove("hidden");
       document.getElementById("totemAuthStatusTag").textContent = "Conta Verificada";
       document.getElementById("totemAuthStatusTag").className = "text-[11px] font-extrabold text-emerald-700";
-
       document.getElementById("totemVerifiedStudentName").textContent = `${EMOJI_UNICODE.usuario} ${candidate.name} (${candidate.accountCode})`;
       document.getElementById("totemVerifiedStudentBalance").textContent = `Saldo disponível: ${formatBRL(candidate.balance)}`;
     };
@@ -1462,14 +1354,8 @@
     window.addToTotemCart = function addToTotemCart(productId) {
       const prod = state.products.find((p) => p.id === productId);
       if (!prod || Number(prod.stock || 0) <= 0) return;
-
       const existing = totemCart.find((i) => i.id === productId);
-      const nextQty = (existing ? existing.qty : 0) + 1;
-      if (nextQty > Number(prod.stock || 0)) {
-        alert("Quantidade máxima disponível atingida para este item.");
-        return;
-      }
-
+      if ((existing ? existing.qty : 0) + 1 > Number(prod.stock || 0)) return alert("Quantidade máxima atingida.");
       if (existing) existing.qty += 1;
       else totemCart.push({ id: prod.id, name: prod.name, price: Number(prod.price), emoji: prod.emoji || "", qty: 1 });
       renderTotemCart();
@@ -1485,55 +1371,39 @@
       renderTotemCart();
     };
 
-    window.clearTotemCart = function clearTotemCart() {
-      totemCart = [];
-      renderTotemCart();
-    };
+    window.clearTotemCart = function clearTotemCart() { totemCart = []; renderTotemCart(); };
 
     function getTotemSummary() {
       const subtotal = totemCart.reduce((acc, i) => acc + i.price * i.qty, 0);
       const guestMethod = document.getElementById("totemGuestMethod")?.value || "";
       const isCash = totemPayMode === "balcao" && guestMethod.includes("Dinheiro");
       const cashback = isCash ? Number((subtotal * 0.1).toFixed(2)) : 0;
-      const total = Number((subtotal - cashback).toFixed(2));
-      return { subtotal, cashback, total };
+      return { subtotal, cashback, total: Number((subtotal - cashback).toFixed(2)) };
     }
 
     function renderTotemCart() {
       const container = document.getElementById("totemCartItems");
       const badge = document.getElementById("totemCartCount");
       if (!container) return;
-
       const totalQty = totemCart.reduce((acc, i) => acc + i.qty, 0);
       badge.textContent = `${totalQty} ${totalQty === 1 ? "item" : "itens"}`;
-
-      if (totemCart.length === 0) {
-        container.innerHTML = `<p class="text-stone-400 text-center py-8">Toque em um produto ao lado para começar</p>`;
-      } else {
-        container.innerHTML = totemCart.map((item) => `
-          <div class="flex items-center justify-between gap-2 bg-[#fffaf0] px-3 py-2.5 rounded-xl border border-orange-200/80">
-            <div>
-              <span class="font-bold text-stone-900">${item.emoji ? item.emoji + " " : ""}${item.name}</span>
-              <div class="text-xs text-stone-600">${item.qty}x ${formatBRL(item.price)}</div>
+      container.innerHTML = totemCart.length === 0
+        ? `<p class="text-stone-400 text-center py-8">Toque em um produto ao lado para começar</p>`
+        : totemCart.map((item) => `
+            <div class="flex items-center justify-between gap-2 bg-[#fffaf0] px-3 py-2.5 rounded-xl border border-orange-200/80">
+              <div><span class="font-bold text-stone-900">${item.emoji ? item.emoji + " " : ""}${item.name}</span><div class="text-xs text-stone-600">${item.qty}x ${formatBRL(item.price)}</div></div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="changeTotemCartQty('${item.id}', -1)" class="w-8 h-8 rounded-xl bg-orange-100 border border-orange-200 font-extrabold text-orange-950 hover:bg-orange-200 cursor-pointer">-</button>
+                <span class="w-5 text-center font-extrabold text-stone-900">${item.qty}</span>
+                <button type="button" onclick="changeTotemCartQty('${item.id}', 1)" class="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 font-extrabold text-emerald-900 hover:bg-emerald-200 cursor-pointer">+</button>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="changeTotemCartQty('${item.id}', -1)" class="w-8 h-8 rounded-xl bg-orange-100 border border-orange-200 font-extrabold text-orange-950 hover:bg-orange-200 cursor-pointer">-</button>
-              <span class="w-5 text-center font-extrabold text-stone-900">${item.qty}</span>
-              <button type="button" onclick="changeTotemCartQty('${item.id}', 1)" class="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 font-extrabold text-emerald-900 hover:bg-emerald-200 cursor-pointer">+</button>
-            </div>
-          </div>
-        `).join("");
-      }
-
+          `).join("");
       const { subtotal, cashback, total } = getTotemSummary();
       document.getElementById("totemSubtotal").textContent = formatBRL(subtotal);
       const cbRow = document.getElementById("totemCashbackRow");
-      if (cashback > 0) {
-        cbRow.classList.remove("hidden");
-        document.getElementById("totemCashback").textContent = `- ${formatBRL(cashback)}`;
-      } else {
-        cbRow.classList.add("hidden");
-      }
+      if (cashback > 0) { cbRow.classList.remove("hidden"); document.getElementById("totemCashback").textContent = `- ${formatBRL(cashback)}`; }
+      else cbRow.classList.add("hidden");
       document.getElementById("totemTotal").textContent = formatBRL(total);
     }
 
@@ -1541,132 +1411,58 @@
       const grid = document.getElementById("totemProductGrid");
       if (!grid) return;
       const available = getFilteredTotemProducts();
-      if (available.length === 0) {
-        grid.innerHTML = `<p class="col-span-full text-center text-stone-400 py-10">Nenhum item encontrado para essa busca ou categoria.</p>`;
-        return;
-      }
-      grid.innerHTML = available.map((p) => `
-        <button type="button" onclick="addToTotemCart('${p.id}')" class="group text-left p-4 rounded-2xl border border-orange-200/90 bg-[#fffdf9] hover:border-emerald-500 hover:bg-emerald-50/40 hover:shadow-md active:scale-98 transition cursor-pointer">
-          <div class="w-12 h-12 rounded-2xl bg-orange-100/90 group-hover:bg-emerald-100 flex items-center justify-center text-3xl mb-2.5 transition">
-            ${p.emoji || EMOJI_UNICODE.maca}
-          </div>
-          <div class="font-extrabold text-stone-900 text-sm sm:text-base leading-snug">${p.name}</div>
-          <div class="text-base font-extrabold text-emerald-700 mt-1">${formatBRL(p.price)}</div>
-        </button>
-      `).join("");
+      grid.innerHTML = available.length === 0
+        ? `<p class="col-span-full text-center text-stone-400 py-10">Nenhum item encontrado.</p>`
+        : available.map((p) => `
+            <button type="button" onclick="addToTotemCart('${p.id}')" class="group text-left p-4 rounded-2xl border border-orange-200/90 bg-[#fffdf9] hover:border-emerald-500 hover:bg-emerald-50/40 hover:shadow-md active:scale-98 transition cursor-pointer">
+              <div class="w-12 h-12 rounded-2xl bg-orange-100/90 group-hover:bg-emerald-100 flex items-center justify-center text-3xl mb-2.5 transition">${p.emoji || EMOJI_UNICODE.maca}</div>
+              <div class="font-extrabold text-stone-900 text-sm sm:text-base leading-snug">${p.name}</div>
+              <div class="text-base font-extrabold text-emerald-700 mt-1">${formatBRL(p.price)}</div>
+            </button>
+          `).join("");
     }
 
     window.submitTotemOrder = async function submitTotemOrder() {
-      if (tenantLocked) {
-        checkSubscriptionLock();
-        return;
-      }
-      if (totemCart.length === 0) {
-        alert("Escolha pelo menos um item antes de confirmar o pedido.");
-        return;
-      }
+      if (tenantLocked) return checkSubscriptionLock();
+      if (totemCart.length === 0) return alert("Escolha pelo menos um item.");
       for (const item of totemCart) {
         const prod = state.products.find((p) => p.id === item.id);
-        if (!prod || item.qty > Number(prod.stock || 0)) {
-          alert(`O item "${item.name}" acabou de esgotar no estoque.`);
-          return;
-        }
+        if (!prod || item.qty > Number(prod.stock || 0)) return alert(`"${item.name}" esgotou.`);
       }
-
       const { subtotal, cashback, total } = getTotemSummary();
-      let customer = null;
-      let customerName = "";
-      let method = "";
-      let paidOnline = false;
-
+      let customer = null, customerName = "", method = "", paidOnline = false;
       if (totemPayMode === "conta") {
-        if (!verifiedTotemCustomerId) {
-          alert("Digite seu Código da Conta e PIN de 4 dígitos e clique em Verificar Conta.");
-          return;
-        }
-        customer = state.customers.find((c) => c.id === verifiedTotemCustomerId) || null;
-        if (!customer) {
-          alert("Conta não encontrada.");
-          return;
-        }
-        const chargeType = document.getElementById("totemAccountChargeType").value;
-        method = chargeType;
+        if (!verifiedTotemCustomerId) return alert("Verifique Código e PIN.");
+        customer = state.customers.find((c) => c.id === verifiedTotemCustomerId);
+        if (!customer) return alert("Conta não encontrada.");
+        method = document.getElementById("totemAccountChargeType").value;
         customerName = customer.name;
-        if (chargeType === "Saldo Pré-pago") {
-          if (Number(customer.balance || 0) < total) {
-            alert("Saldo pré-pago insuficiente. Procure o balcão para recarregar.");
-            return;
-          }
+        if (method === "Saldo Pré-pago") {
+          if (Number(customer.balance || 0) < total) return alert("Saldo insuficiente.");
           customer.balance = Number((Number(customer.balance) - total).toFixed(2));
-          paidOnline = true;
         } else {
           customer.debt = Number(((Number(customer.debt) || 0) + total).toFixed(2));
-          paidOnline = true;
         }
+        paidOnline = true;
       } else {
         const guest = (document.getElementById("totemGuestName").value || "").trim();
-        if (!guest) {
-          alert("Informe seu primeiro nome para chamarmos na retirada.");
-          return;
-        }
-        customerName = guest;
-        method = document.getElementById("totemGuestMethod").value;
-        paidOnline = false;
+        if (!guest) return alert("Informe seu nome.");
+        customerName = guest; method = document.getElementById("totemGuestMethod").value; paidOnline = false;
       }
-
       totemCart.forEach((item) => {
         const prod = state.products.find((p) => p.id === item.id);
         if (prod) prod.stock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 0));
       });
-
       const nowIso = new Date().toISOString();
       const orderNumber = String((state.sales.length + state.totemOrders.length + 1)).padStart(3, "0");
-
-      const saleRecord = {
-        id: "s_" + Date.now(),
-        orderNumber,
-        origin: "Totem",
-        createdAt: nowIso,
-        dateStr: new Date(nowIso).toLocaleString("pt-BR"),
-        customerId: customer ? customer.id : "",
-        customerName,
-        method,
-        items: totemCart.map((i) => ({ ...i })),
-        subtotal,
-        cashback,
-        total
-      };
-
-      const totemTicket = {
-        id: "t_" + Date.now(),
-        saleId: saleRecord.id,
-        orderNumber,
-        status: "pending",
-        createdAt: nowIso,
-        timeStr: new Date(nowIso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
-        customerId: customer ? customer.id : "",
-        customerName,
-        method,
-        paidOnline,
-        items: totemCart.map((i) => ({ ...i })),
-        total
-      };
-
-      state.sales.unshift(saleRecord);
-      state.totemOrders.unshift(totemTicket);
-
-      totemCart = [];
-      window.logoutTotemStudent();
-      document.getElementById("totemGuestName").value = "";
-      renderTotemCart();
-
+      const saleRecord = { id: "s_" + Date.now(), orderNumber, origin: "Totem", createdAt: nowIso, dateStr: new Date(nowIso).toLocaleString("pt-BR"), customerId: customer ? customer.id : "", customerName, method, items: totemCart.map((i) => ({ ...i })), subtotal, cashback, total };
+      const totemTicket = { id: "t_" + Date.now(), saleId: saleRecord.id, orderNumber, status: "pending", createdAt: nowIso, timeStr: new Date(nowIso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), customerId: customer ? customer.id : "", customerName, method, paidOnline, items: totemCart.map((i) => ({ ...i })), total };
+      state.sales.unshift(saleRecord); state.totemOrders.unshift(totemTicket);
+      totemCart = []; window.logoutTotemStudent(); document.getElementById("totemGuestName").value = ""; renderTotemCart();
       const inlineNotice = document.getElementById("totemInlineSentNotice");
       document.getElementById("totemInlineCheckEmoji").textContent = EMOJI_UNICODE.verificar;
-      document.getElementById("totemInlineSentDetails").textContent =
-        `Senha #${orderNumber} • ${customerName} • ${paidOnline ? "Pago via " + method : "Pagar na retirada (" + method + ")"} • Total: ${formatBRL(total)}`;
+      document.getElementById("totemInlineSentDetails").textContent = `Senha #${orderNumber} • ${customerName} • Total: ${formatBRL(total)}`;
       inlineNotice.classList.remove("hidden");
-      inlineNotice.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
       await persistState(true);
     };
 
@@ -1675,86 +1471,54 @@
       window.logoutTotemStudent();
     };
 
-    // =====================================================================
-    // FILA DO TOTEM NO CAIXA / PDV
-    // =====================================================================
     function renderTotemQueueInCashier() {
       if (IS_TOTEM_MODE) return;
       const section = document.getElementById("totemIncomingQueueSection");
       const grid = document.getElementById("totemIncomingOrdersGrid");
       const countEl = document.getElementById("totemQueueCount");
       if (!section || !grid) return;
-
       const pending = (state.totemOrders || []).filter((o) => o.status === "pending");
-      if (pending.length === 0) {
-        section.classList.add("hidden");
-        return;
-      }
-
+      if (pending.length === 0) { section.classList.add("hidden"); return; }
       section.classList.remove("hidden");
-      countEl.textContent = `${pending.length} ${pending.length === 1 ? "pedido aguardando" : "pedidos aguardando"}`;
-
-      grid.innerHTML = pending.map((order) => {
-        const itemsText = (order.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ");
-        const payBadge = order.paidOnline
-          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900">PAGO (${order.method})</span>`
-          : `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-200 text-orange-950">COBRAR NO BALCÃO (${order.method})</span>`;
-
-        return `
-          <div class="rounded-2xl bg-[#fffdf9] border border-emerald-300 p-3.5 shadow-xs space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-sm text-stone-900">Senha #${order.orderNumber || "---"} • ${order.customerName}</span>
-              <span class="text-xs font-bold text-stone-500">${order.timeStr || ""}</span>
-            </div>
-            <div>${payBadge}</div>
-            <p class="text-xs text-stone-700 font-medium">${itemsText}</p>
-            <div class="flex items-center justify-between pt-1 border-t border-orange-100">
-              <strong class="text-sm font-extrabold text-emerald-700">${formatBRL(order.total)}</strong>
-              <div class="flex gap-1.5">
-                <button onclick="sendTotemOrderReceiptWhatsApp('${order.saleId}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-extrabold cursor-pointer">Recibo</button>
-                <button onclick="completeTotemOrder('${order.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">Entregue</button>
-              </div>
+      countEl.textContent = `${pending.length} aguardando`;
+      grid.innerHTML = pending.map((order) => `
+        <div class="rounded-2xl bg-[#fffdf9] border border-emerald-300 p-3.5 shadow-xs space-y-2">
+          <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-sm text-stone-900">Senha #${order.orderNumber || "---"} • ${order.customerName}</span><span class="text-xs font-bold text-stone-500">${order.timeStr || ""}</span></div>
+          <p class="text-xs text-stone-700 font-medium">${(order.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ")}</p>
+          <div class="flex items-center justify-between pt-1 border-t border-orange-100">
+            <strong class="text-sm font-extrabold text-emerald-700">${formatBRL(order.total)}</strong>
+            <div class="flex gap-1.5">
+              <button onclick="sendTotemOrderReceiptWhatsApp('${order.saleId}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-950 text-xs font-extrabold cursor-pointer">Recibo</button>
+              <button onclick="completeTotemOrder('${order.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">Entregue</button>
             </div>
           </div>
-        `;
-      }).join("");
+        </div>
+      `).join("");
     }
 
     window.sendTotemOrderReceiptWhatsApp = function sendTotemOrderReceiptWhatsApp(saleId) {
       const sale = state.sales.find((s) => s.id === saleId);
-      if (!sale) return alert("Recibo não encontrado para este pedido.");
+      if (!sale) return;
       const customer = state.customers.find((c) => c.id === sale.customerId);
       const phone = customer && customer.phone ? customer.phone.replace(/\D/g, "") : "";
       const receiptText = buildReceiptText(sale);
-      lastCustomerPhone = phone;
-      lastReceiptText = receiptText;
-      const previewEl = document.getElementById("receiptPreview");
-      if (previewEl) previewEl.textContent = receiptText;
-      const encoded = encodeURIComponent(receiptText);
-      const url = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
-      window.open(url, "_blank", "noopener,noreferrer");
+      lastCustomerPhone = phone; lastReceiptText = receiptText;
+      document.getElementById("receiptPreview").textContent = receiptText;
+      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(receiptText)}` : `https://wa.me/?text=${encodeURIComponent(receiptText)}`, "_blank", "noopener,noreferrer");
     };
 
     window.completeTotemOrder = async function completeTotemOrder(orderId) {
       const target = (state.totemOrders || []).find((o) => o.id === orderId);
       if (!target) return;
-      target.status = "delivered";
-      target.deliveredAt = new Date().toISOString();
+      target.status = "delivered"; target.deliveredAt = new Date().toISOString();
       await persistState(true);
     };
 
-    // =====================================================================
-    // FUNÇÕES DO CAIXA / PDV
-    // =====================================================================
     function addToCart(productId) {
       const prod = state.products.find((p) => p.id === productId);
-      if (!prod) return;
-      const stock = Number(prod.stock || 0);
-      if (stock <= 0) return alert(`Produto "${prod.name}" está sem estoque disponível.`);
+      if (!prod || Number(prod.stock || 0) <= 0) return alert("Sem estoque.");
       const existing = cart.find((item) => item.id === productId);
-      if ((existing ? existing.qty : 0) + 1 > stock) {
-        return alert(`Estoque disponível de "${prod.name}": ${stock} un.`);
-      }
+      if ((existing ? existing.qty : 0) + 1 > Number(prod.stock || 0)) return alert("Estoque máximo atingido.");
       if (existing) existing.qty += 1;
       else cart.push({ id: prod.id, name: prod.name, price: Number(prod.price), emoji: prod.emoji || "", qty: 1 });
       renderCart();
@@ -1765,44 +1529,30 @@
       const item = cart.find((i) => i.id === productId);
       const prod = state.products.find((p) => p.id === productId);
       if (!item) return;
-      if (delta > 0 && prod && item.qty + delta > Number(prod.stock || 0)) {
-        return alert(`Estoque máximo de "${prod.name}": ${Number(prod.stock || 0)} un.`);
-      }
+      if (delta > 0 && prod && item.qty + delta > Number(prod.stock || 0)) return alert("Estoque máximo atingido.");
       item.qty += delta;
       if (item.qty <= 0) cart = cart.filter((i) => i.id !== productId);
       renderCart();
     };
 
-    window.clearCart = function clearCart() {
-      cart = [];
-      renderCart();
-    };
+    window.clearCart = function clearCart() { cart = []; renderCart(); };
 
     function getCartSummary() {
       const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
       const method = document.getElementById("salePaymentMethod")?.value || "";
-      const isCash = method.includes("Dinheiro");
-      const cashback = isCash ? Number((subtotal * 0.1).toFixed(2)) : 0;
-      const total = Number((subtotal - cashback).toFixed(2));
-      return { subtotal, cashback, total, method };
+      const cashback = method.includes("Dinheiro") ? Number((subtotal * 0.1).toFixed(2)) : 0;
+      return { subtotal, cashback, total: Number((subtotal - cashback).toFixed(2)), method };
     }
 
     window.renderCustomerHelper = function renderCustomerHelper() {
       const box = document.getElementById("selectedCustomerInfo");
       const custId = document.getElementById("saleCustomerSelect")?.value;
       if (!box) return;
-      if (!custId) {
-        box.classList.add("hidden");
-        box.innerHTML = "";
-        return;
-      }
+      if (!custId) { box.classList.add("hidden"); return; }
       const cust = state.customers.find((c) => c.id === custId);
       if (!cust) return box.classList.add("hidden");
       box.classList.remove("hidden");
-      box.innerHTML = `
-        <span><strong>${cust.name}</strong> (${cust.accountCode})</span>
-        <span>Saldo: <strong class="text-emerald-700">${formatBRL(cust.balance)}</strong> • Fiado: <strong class="text-orange-800">${formatBRL(cust.debt || 0)}</strong></span>
-      `;
+      box.innerHTML = `<span><strong>${cust.name}</strong> (${cust.accountCode})</span><span>Saldo: <strong class="text-emerald-700">${formatBRL(cust.balance)}</strong> • Fiado: <strong class="text-orange-800">${formatBRL(cust.debt || 0)}</strong></span>`;
     };
 
     function renderCart() {
@@ -1811,123 +1561,73 @@
       if (!container) return;
       const totalQty = cart.reduce((acc, i) => acc + i.qty, 0);
       if (badge) badge.textContent = `${totalQty} ${totalQty === 1 ? "item" : "itens"}`;
-
-      if (cart.length === 0) {
-        container.innerHTML = `<p class="text-stone-400 text-center py-8">Nenhum item na comanda</p>`;
-      } else {
-        container.innerHTML = cart.map((item) => `
-          <div class="flex items-center justify-between gap-2 bg-[#fffaf0] px-3 py-2 rounded-xl border border-orange-200/70">
-            <div>
-              <span class="font-bold text-stone-900">${item.emoji ? item.emoji + " " : ""}${item.name}</span>
-              <div class="text-xs text-stone-600">${item.qty}x ${formatBRL(item.price)}</div>
+      container.innerHTML = cart.length === 0
+        ? `<p class="text-stone-400 text-center py-8">Nenhum item na comanda</p>`
+        : cart.map((item) => `
+            <div class="flex items-center justify-between gap-2 bg-[#fffaf0] px-3 py-2 rounded-xl border border-orange-200/70">
+              <div><span class="font-bold text-stone-900">${item.emoji ? item.emoji + " " : ""}${item.name}</span><div class="text-xs text-stone-600">${item.qty}x ${formatBRL(item.price)}</div></div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-orange-100 font-extrabold cursor-pointer">-</button>
+                <span class="w-5 text-center font-extrabold">${item.qty}</span>
+                <button onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-100 font-extrabold cursor-pointer">+</button>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-orange-100 border border-orange-200 font-extrabold text-orange-950 hover:bg-orange-200 cursor-pointer">-</button>
-              <span class="w-5 text-center font-extrabold text-stone-900">${item.qty}</span>
-              <button onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-100 border border-emerald-200 font-extrabold text-emerald-900 hover:bg-emerald-200 cursor-pointer">+</button>
-            </div>
-          </div>
-        `).join("");
-      }
-
+          `).join("");
       const { subtotal, cashback, total } = getCartSummary();
       document.getElementById("cartSubtotal").textContent = formatBRL(subtotal);
-      const cashbackRow = document.getElementById("cashbackRow");
-      if (cashback > 0) {
-        cashbackRow.classList.remove("hidden");
-        document.getElementById("cartCashback").textContent = `- ${formatBRL(cashback)}`;
-      } else {
-        cashbackRow.classList.add("hidden");
-      }
+      const cbRow = document.getElementById("cashbackRow");
+      if (cashback > 0) { cbRow.classList.remove("hidden"); document.getElementById("cartCashback").textContent = `- ${formatBRL(cashback)}`; }
+      else cbRow.classList.add("hidden");
       document.getElementById("cartTotal").textContent = formatBRL(total);
     }
 
     function buildReceiptText(sale) {
       const customer = state.customers.find((c) => c.id === sale.customerId);
+      const storeName = sanitizeStoreName(state.settings.storeName);
       const lines = [
-        `${EMOJI_UNICODE.urso} *${state.settings.storeName}* ${EMOJI_UNICODE.maca}`,
-        `${EMOJI_UNICODE.calendario} ${sale.dateStr}${sale.origin === "Totem" ? " (Totem #" + (sale.orderNumber || "") + ")" : ""}`,
+        `${EMOJI_UNICODE.urso} *${storeName}* ${EMOJI_UNICODE.maca}`,
+        `${EMOJI_UNICODE.calendario} ${sale.dateStr}`,
         `${EMOJI_UNICODE.usuario} Cliente: ${customer ? customer.name : (sale.customerName || "Avulso")}`,
         `${EMOJI_UNICODE.cartao} Pagamento: ${sale.method}`,
         "--------------------------------",
         ...sale.items.map((i) => `${EMOJI_UNICODE.marcador} ${i.qty}x ${i.name} - ${formatBRL(i.price * i.qty)}`),
         "--------------------------------",
-        `${EMOJI_UNICODE.grafico} Subtotal: ${formatBRL(sale.subtotal)}`
+        `${EMOJI_UNICODE.verificar} *Total: ${formatBRL(sale.total)}*`
       ];
-      if (sale.cashback > 0) lines.push(`${EMOJI_UNICODE.moneyBag} Cashback (10%): -${formatBRL(sale.cashback)}`);
-      lines.push(`${EMOJI_UNICODE.verificar} *Total: ${formatBRL(sale.total)}*`);
-      if (customer) {
-        lines.push(`${EMOJI_UNICODE.moneyBag} Saldo atual: ${formatBRL(customer.balance)}`);
-        lines.push(`Fiado em aberto: ${formatBRL(customer.debt || 0)}`);
-      }
-      lines.push("", buildFooterFromName(state.settings.storeName));
       return lines.join("\n");
     }
 
     window.finalizeSale = async function finalizeSale() {
       if (tenantLocked) return checkSubscriptionLock();
-      if (cart.length === 0) return alert("Adicione ao menos um item na comanda antes de finalizar.");
-
-      for (const item of cart) {
-        const prod = state.products.find((p) => p.id === item.id);
-        const available = prod ? Number(prod.stock || 0) : 0;
-        if (prod && item.qty > available) {
-          return alert(`Estoque insuficiente para "${prod.name}" (disponível: ${available} un.).`);
-        }
-      }
-
+      if (cart.length === 0) return alert("Adicione ao menos um item.");
       const customerId = document.getElementById("saleCustomerSelect").value;
       const { subtotal, cashback, total, method } = getCartSummary();
       const customer = state.customers.find((c) => c.id === customerId) || null;
-
       if (method === "Saldo Pré-pago") {
-        if (!customer) return alert("Selecione um cliente para pagar com Saldo Pré-pago.");
-        if (Number(customer.balance || 0) < total) return alert("Saldo pré-pago insuficiente para este cliente.");
+        if (!customer) return alert("Selecione um cliente.");
+        if (Number(customer.balance || 0) < total) return alert("Saldo insuficiente.");
         customer.balance = Number((Number(customer.balance) - total).toFixed(2));
       } else if (method === "Fiado Mensal") {
-        if (!customer) return alert("Selecione um cliente para lançar no Fiado Mensal.");
+        if (!customer) return alert("Selecione um cliente.");
         customer.debt = Number(((Number(customer.debt) || 0) + total).toFixed(2));
       }
-
       cart.forEach((item) => {
         const prod = state.products.find((p) => p.id === item.id);
         if (prod) prod.stock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 0));
       });
-
       const nowIso = new Date().toISOString();
-      const sale = {
-        id: "s_" + Date.now(),
-        origin: "Caixa",
-        createdAt: nowIso,
-        dateStr: new Date(nowIso).toLocaleString("pt-BR"),
-        customerId: customer ? customer.id : "",
-        customerName: customer ? customer.name : "Avulso",
-        method,
-        items: cart.map((i) => ({ ...i })),
-        subtotal,
-        cashback,
-        total
-      };
-
+      const sale = { id: "s_" + Date.now(), origin: "Caixa", createdAt: nowIso, dateStr: new Date(nowIso).toLocaleString("pt-BR"), customerId: customer ? customer.id : "", customerName: customer ? customer.name : "Avulso", method, items: cart.map((i) => ({ ...i })), subtotal, cashback, total };
       state.sales.unshift(sale);
       lastCustomerPhone = customer && customer.phone ? customer.phone.replace(/\D/g, "") : "";
       lastReceiptText = buildReceiptText(sale);
       document.getElementById("receiptPreview").textContent = lastReceiptText;
-
-      cart = [];
-      renderCart();
+      cart = []; renderCart();
       await persistState(true);
-
-      if (activeConsumptionCustomerId && activeConsumptionCustomerId === (customer ? customer.id : null)) {
-        openCustomerConsumption(activeConsumptionCustomerId);
-      }
     };
 
     window.reopenSaleReceipt = function reopenSaleReceipt(saleId) {
       const sale = state.sales.find((s) => s.id === saleId);
       if (!sale) return;
-      const customer = state.customers.find((c) => c.id === sale.customerId);
-      lastCustomerPhone = customer && customer.phone ? customer.phone.replace(/\D/g, "") : "";
       lastReceiptText = buildReceiptText(sale);
       document.getElementById("receiptPreview").textContent = lastReceiptText;
       switchTab("pdv");
@@ -1935,24 +1635,14 @@
 
     window.copyReceipt = async function copyReceipt() {
       if (!lastReceiptText) return;
-      try {
-        await navigator.clipboard.writeText(lastReceiptText);
-        alert("Recibo copiado para a área de transferência.");
-      } catch {
-        alert("Não foi possível copiar automaticamente.");
-      }
+      try { await navigator.clipboard.writeText(lastReceiptText); alert("Recibo copiado."); } catch {}
     };
 
     window.sendReceiptWhatsApp = function sendReceiptWhatsApp() {
       if (!lastReceiptText) return;
-      const encoded = encodeURIComponent(lastReceiptText);
-      const url = lastCustomerPhone ? `https://wa.me/${lastCustomerPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
-      window.open(url, "_blank", "noopener,noreferrer");
+      window.open(lastCustomerPhone ? `https://wa.me/${lastCustomerPhone}?text=${encodeURIComponent(lastReceiptText)}` : `https://wa.me/?text=${encodeURIComponent(lastReceiptText)}`, "_blank", "noopener,noreferrer");
     };
 
-    // =====================================================================
-    // CLIENTES
-    // =====================================================================
     window.addCustomer = async function addCustomer(event) {
       event.preventDefault();
       if (tenantLocked) return checkSubscriptionLock();
@@ -1961,474 +1651,160 @@
       const pin = document.getElementById("customerPin").value.trim();
       const phone = document.getElementById("customerPhone").value.trim();
       const balance = parseFloat(document.getElementById("customerBalance").value || "0") || 0;
-      if (!name) return;
-      if (!/^\d{4}$/.test(pin)) return alert("Defina um PIN numérico de exatamente 4 dígitos.");
+      if (!name || !/^\d{4}$/.test(pin)) return alert("PIN de 4 dígitos obrigatório.");
       const accountCode = rawCode || generateAccountCode(state.customers.length);
-      if (state.customers.some((c) => (c.accountCode || "").toUpperCase() === accountCode)) {
-        return alert(`O código "${accountCode}" já está em uso.`);
-      }
-      state.customers.push({
-        id: "c_" + Date.now(),
-        name,
-        accountCode,
-        pinHash: hashPin(pin),
-        phone,
-        balance: Number(balance.toFixed(2)),
-        debt: 0
-      });
+      state.customers.push({ id: "c_" + Date.now(), name, accountCode, pinHash: hashPin(pin), phone, balance: Number(balance.toFixed(2)), debt: 0 });
       event.target.reset();
       await persistState(true);
     };
 
-    window.startEditCustomer = function startEditCustomer(customerId) {
-      editingCustomerId = customerId;
-      renderCustomers();
-    };
-
-    window.cancelEditCustomer = function cancelEditCustomer() {
-      editingCustomerId = null;
-      renderCustomers();
-    };
-
-    window.saveEditCustomer = async function saveEditCustomer(customerId) {
-      const cust = state.customers.find((c) => c.id === customerId);
+    window.startEditCustomer = function startEditCustomer(id) { editingCustomerId = id; renderCustomers(); };
+    window.cancelEditCustomer = function cancelEditCustomer() { editingCustomerId = null; renderCustomers(); };
+    window.saveEditCustomer = async function saveEditCustomer(id) {
+      const cust = state.customers.find((c) => c.id === id);
       if (!cust) return;
-      const newName = (document.getElementById(`editName-${customerId}`)?.value || "").trim();
-      const newCode = (document.getElementById(`editCode-${customerId}`)?.value || "").trim().toUpperCase() || cust.accountCode;
-      const newPhone = (document.getElementById(`editPhone-${customerId}`)?.value || "").trim();
-      if (!newName) return alert("O nome do cliente não pode ficar vazio.");
-      if (state.customers.some((c) => c.id !== customerId && (c.accountCode || "").toUpperCase() === newCode)) {
-        return alert(`O código "${newCode}" já está sendo usado.`);
-      }
-      cust.name = newName;
-      cust.accountCode = newCode;
-      cust.phone = newPhone;
+      cust.name = (document.getElementById(`editName-${id}`)?.value || cust.name).trim();
+      cust.accountCode = (document.getElementById(`editCode-${id}`)?.value || cust.accountCode).trim().toUpperCase();
+      cust.phone = (document.getElementById(`editPhone-${id}`)?.value || cust.phone).trim();
       editingCustomerId = null;
       await persistState(true);
-      if (activeConsumptionCustomerId === customerId) openCustomerConsumption(customerId);
     };
-
-    window.deleteCustomer = async function deleteCustomer(customerId) {
-      const cust = state.customers.find((c) => c.id === customerId);
+    window.deleteCustomer = async function deleteCustomer(id) {
+      if (!window.confirm("Excluir cliente?")) return;
+      state.customers = state.customers.filter((c) => c.id !== id);
+      await persistState(true);
+    };
+    window.updateCustomerTotemPin = async function updateCustomerTotemPin(id) {
+      const cust = state.customers.find((c) => c.id === id);
+      const pin = (document.getElementById(`newPinInput-${id}`)?.value || "").trim();
+      if (!cust || !/^\d{4}$/.test(pin)) return alert("PIN de 4 dígitos.");
+      cust.pinHash = hashPin(pin);
+      await persistState(true);
+    };
+    window.adjustCustomerBalance = async function adjustCustomerBalance(id, delta) {
+      const cust = state.customers.find((c) => c.id === id);
       if (!cust) return;
-      if (!window.confirm(`Deseja realmente excluir "${cust.name}" (${cust.accountCode})?`)) return;
-      state.customers = state.customers.filter((c) => c.id !== customerId);
-      if (editingCustomerId === customerId) editingCustomerId = null;
-      if (activeConsumptionCustomerId === customerId) window.closeCustomerConsumption();
-      if (verifiedTotemCustomerId === customerId) window.logoutTotemStudent();
+      cust.balance = Number(((Number(cust.balance) || 0) + Number(delta)).toFixed(2));
       await persistState(true);
     };
-
-    window.updateCustomerTotemPin = async function updateCustomerTotemPin(customerId) {
-      const cust = state.customers.find((c) => c.id === customerId);
-      const input = document.getElementById(`newPinInput-${customerId}`);
-      if (!cust || !input) return;
-      const newPin = input.value.trim();
-      if (!/^\d{4}$/.test(newPin)) return alert("Digite um novo PIN de 4 dígitos numéricos.");
-      cust.pinHash = hashPin(newPin);
-      input.value = "";
-      await persistState(true);
-      alert(`PIN do Totem atualizado para ${cust.name} (${cust.accountCode}).`);
+    window.applyCustomBalanceAdjustment = async function applyCustomBalanceAdjustment(id, dir) {
+      const val = parseFloat(document.getElementById(`customBalanceInput-${id}`)?.value || "0");
+      if (!val || val <= 0) return;
+      await window.adjustCustomerBalance(id, dir === "remove" ? -val : val);
     };
-
-    window.adjustCustomerBalance = async function adjustCustomerBalance(customerId, amount) {
-      const cust = state.customers.find((c) => c.id === customerId);
-      if (!cust) return;
-      const parsed = Number(amount);
-      if (!Number.isFinite(parsed) || parsed === 0) return;
-      cust.balance = Number(((Number(cust.balance) || 0) + parsed).toFixed(2));
-      await persistState(true);
-      if (activeConsumptionCustomerId === customerId) openCustomerConsumption(customerId);
-    };
-
-    window.applyCustomBalanceAdjustment = async function applyCustomBalanceAdjustment(customerId, direction) {
-      const input = document.getElementById(`customBalanceInput-${customerId}`);
-      if (!input) return;
-      const rawVal = parseFloat(input.value);
-      if (!Number.isFinite(rawVal) || rawVal <= 0) return alert("Digite um valor maior que zero.");
-      const delta = direction === "remove" ? -rawVal : rawVal;
-      input.value = "";
-      await window.adjustCustomerBalance(customerId, delta);
-    };
-
-    window.settleCustomerDebt = async function settleCustomerDebt(customerId) {
-      const cust = state.customers.find((c) => c.id === customerId);
+    window.settleCustomerDebt = async function settleCustomerDebt(id) {
+      const cust = state.customers.find((c) => c.id === id);
       if (!cust) return;
       cust.debt = 0;
       await persistState(true);
-      if (activeConsumptionCustomerId === customerId) openCustomerConsumption(customerId);
     };
-
-    window.openCustomerConsumption = function openCustomerConsumption(customerId) {
-      const cust = state.customers.find((c) => c.id === customerId);
+    window.openCustomerConsumption = function openCustomerConsumption(id) {
+      const cust = state.customers.find((c) => c.id === id);
       if (!cust) return;
-      activeConsumptionCustomerId = customerId;
-      const customerSales = state.sales.filter((s) => s.customerId === customerId || (!s.customerId && s.customerName === cust.name));
-      const totalSpent = customerSales.reduce((acc, s) => acc + Number(s.total || 0), 0);
-      const panel = document.getElementById("customerConsumptionPanel");
-      panel.classList.remove("hidden");
-      document.getElementById("consumptionCustomerTitle").textContent = `${EMOJI_UNICODE.usuario} ${cust.name} (${cust.accountCode})`;
-      document.getElementById("consumptionCustomerStats").textContent =
-        `Total consumido: ${formatBRL(totalSpent)} (${customerSales.length} compras) • Saldo atual: ${formatBRL(cust.balance)} • Fiado: ${formatBRL(cust.debt || 0)}`;
-      const listEl = document.getElementById("consumptionHistoryList");
-      listEl.innerHTML = customerSales.length === 0
-        ? `<p class="text-stone-400 text-center py-6">Nenhuma compra registrada para este cliente ainda.</p>`
-        : customerSales.map((s) => `
-            <div class="py-2.5 px-2 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div class="font-bold text-stone-900">${s.dateStr || "-"} • <span class="text-emerald-800">${s.method}</span> ${s.origin === "Totem" ? "• Totem" : ""}</div>
-                <div class="text-xs text-stone-600">${(s.items || []).map((i) => `${i.qty}x ${i.name} (${formatBRL(i.price * i.qty)})`).join(", ")}</div>
-              </div>
-              <div class="font-extrabold text-stone-900">${formatBRL(s.total)}</div>
-            </div>
-          `).join("");
-      activeConsumptionText = [
-        `${EMOJI_UNICODE.urso} *Relatório de Consumo — ${cust.name}* ${EMOJI_UNICODE.maca}`,
-        `Compras: ${customerSales.length} | Total gasto: ${formatBRL(totalSpent)}`,
-        `Saldo pré-pago: ${formatBRL(cust.balance)} | Fiado aberto: ${formatBRL(cust.debt || 0)}`,
-        "--------------------------------",
-        ...customerSales.slice(0, 15).map((s) => `${EMOJI_UNICODE.marcador} ${s.dateStr}: ${(s.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ")} — *${formatBRL(s.total)}*`),
-        "",
-        buildFooterFromName(state.settings.storeName)
-      ].join("\n");
-      activeConsumptionPhone = cust.phone ? cust.phone.replace(/\D/g, "") : "";
-      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      activeConsumptionCustomerId = id;
+      const sales = state.sales.filter((s) => s.customerId === id);
+      const total = sales.reduce((a, s) => a + Number(s.total || 0), 0);
+      document.getElementById("customerConsumptionPanel").classList.remove("hidden");
+      document.getElementById("consumptionCustomerTitle").textContent = `${cust.name} (${cust.accountCode})`;
+      document.getElementById("consumptionCustomerStats").textContent = `Total: ${formatBRL(total)} • Saldo: ${formatBRL(cust.balance)} • Fiado: ${formatBRL(cust.debt || 0)}`;
+      document.getElementById("consumptionHistoryList").innerHTML = sales.map((s) => `<div class="py-2 flex justify-between"><span>${s.dateStr} • ${s.method}</span><strong>${formatBRL(s.total)}</strong></div>`).join("") || `<p class="text-stone-400 py-4 text-center">Sem compras.</p>`;
+      activeConsumptionText = `Consumo ${cust.name}: ${formatBRL(total)} | Saldo: ${formatBRL(cust.balance)} | Fiado: ${formatBRL(cust.debt || 0)}`;
+      activeConsumptionPhone = (cust.phone || "").replace(/\D/g, "");
     };
+    window.closeCustomerConsumption = function closeCustomerConsumption() { activeConsumptionCustomerId = null; document.getElementById("customerConsumptionPanel")?.classList.add("hidden"); };
+    window.copyCustomerConsumptionReport = async function copyCustomerConsumptionReport() { if (activeConsumptionText) await navigator.clipboard.writeText(activeConsumptionText); };
+    window.sendCustomerConsumptionWhatsApp = function sendCustomerConsumptionWhatsApp() { if (activeConsumptionText) window.open(`https://wa.me/${activeConsumptionPhone}?text=${encodeURIComponent(activeConsumptionText)}`, "_blank", "noopener,noreferrer"); };
 
-    window.closeCustomerConsumption = function closeCustomerConsumption() {
-      activeConsumptionCustomerId = null;
-      document.getElementById("customerConsumptionPanel")?.classList.add("hidden");
-    };
-
-    window.copyCustomerConsumptionReport = async function copyCustomerConsumptionReport() {
-      if (!activeConsumptionText) return;
-      try {
-        await navigator.clipboard.writeText(activeConsumptionText);
-        alert("Relatório de consumo copiado.");
-      } catch {
-        alert("Não foi possível copiar automaticamente.");
-      }
-    };
-
-    window.sendCustomerConsumptionWhatsApp = function sendCustomerConsumptionWhatsApp() {
-      if (!activeConsumptionText) return;
-      const encoded = encodeURIComponent(activeConsumptionText);
-      const url = activeConsumptionPhone ? `https://wa.me/${activeConsumptionPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
-      window.open(url, "_blank", "noopener,noreferrer");
-    };
-
-    // =====================================================================
-    // PRODUTOS & ESTOQUE
-    // =====================================================================
     window.addProduct = async function addProduct(event) {
       event.preventDefault();
       if (tenantLocked) return checkSubscriptionLock();
       const name = document.getElementById("productName").value.trim();
-      const category = document.getElementById("productCategory").value || inferCategory(name);
+      const category = document.getElementById("productCategory").value;
       const price = parseFloat(document.getElementById("productPrice").value || "0");
       const stock = Math.max(0, parseInt(document.getElementById("productStock").value || "0", 10) || 0);
       const emoji = document.getElementById("productEmoji").value.trim();
-      if (!name || price <= 0) return;
       state.products.push({ id: "p_" + Date.now(), name, category, price: Number(price.toFixed(2)), stock, emoji });
       event.target.reset();
-      document.getElementById("productStock").value = "20";
       await persistState(true);
     };
-
-    window.adjustProductStock = async function adjustProductStock(productId, delta) {
-      const prod = state.products.find((p) => p.id === productId);
+    window.adjustProductStock = async function adjustProductStock(id, delta) {
+      const prod = state.products.find((p) => p.id === id);
       if (!prod) return;
-      prod.stock = Math.max(0, Number(prod.stock || 0) + Number(delta || 0));
+      prod.stock = Math.max(0, Number(prod.stock || 0) + Number(delta));
       await persistState(true);
     };
-
-    window.setCustomProductStock = async function setCustomProductStock(productId) {
-      const input = document.getElementById(`stockInput-${productId}`);
-      const prod = state.products.find((p) => p.id === productId);
-      if (!input || !prod) return;
-      const val = parseInt(input.value, 10);
-      if (!Number.isFinite(val) || val < 0) return alert("Digite uma quantidade de estoque válida.");
+    window.setCustomProductStock = async function setCustomProductStock(id) {
+      const prod = state.products.find((p) => p.id === id);
+      const val = parseInt(document.getElementById(`stockInput-${id}`)?.value || "-1", 10);
+      if (!prod || val < 0) return;
       prod.stock = val;
-      input.value = "";
       await persistState(true);
     };
+    window.removeProduct = async function removeProduct(id) { state.products = state.products.filter((p) => p.id !== id); await persistState(true); };
 
-    window.removeProduct = async function removeProduct(productId) {
-      state.products = state.products.filter((p) => p.id !== productId);
-      await persistState(true);
-    };
-
-    // =====================================================================
-    // RELATÓRIOS & RENDERIZAÇÃO
-    // =====================================================================
     function getFilteredSales() {
       const period = document.getElementById("reportPeriod")?.value || "all";
       const method = document.getElementById("reportMethod")?.value || "all";
       const query = normalizeText(document.getElementById("reportSearch")?.value || "");
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const sevenDaysAgo = now.getTime() - 7 * 24 * 60 * 60 * 1000;
-      const thirtyDaysAgo = now.getTime() - 30 * 24 * 60 * 60 * 1000;
-
       return state.sales.filter((s) => {
-        const saleTime = s.createdAt ? new Date(s.createdAt).getTime() : now.getTime();
-        if (period === "today" && saleTime < startOfToday) return false;
-        if (period === "7d" && saleTime < sevenDaysAgo) return false;
-        if (period === "30d" && saleTime < thirtyDaysAgo) return false;
+        const t = s.createdAt ? new Date(s.createdAt).getTime() : now.getTime();
+        if (period === "today" && t < startOfToday) return false;
+        if (period === "7d" && t < now.getTime() - 7 * 86400000) return false;
+        if (period === "30d" && t < now.getTime() - 30 * 86400000) return false;
         if (method !== "all" && s.method !== method) return false;
-        if (query) {
-          const customer = state.customers.find((c) => c.id === s.customerId);
-          const customerName = normalizeText(s.customerName || customer?.name || "Avulso");
-          const itemsText = (s.items || []).map((i) => normalizeText(i.name)).join(" ");
-          if (!customerName.includes(query) && !itemsText.includes(query)) return false;
-        }
+        if (query && !normalizeText(s.customerName || "").includes(query)) return false;
         return true;
       });
     }
 
     function renderReports() {
       const filtered = getFilteredSales();
-      const grossTotal = filtered.reduce((acc, s) => acc + Number(s.total || 0), 0);
-      const cashbackTotal = filtered.reduce((acc, s) => acc + Number(s.cashback || 0), 0);
-      const avgTicket = filtered.length > 0 ? grossTotal / filtered.length : 0;
-      const openDebtTotal = state.customers.reduce((acc, c) => acc + Number(c.debt || 0), 0);
-
-      document.getElementById("reportGrossTotal").textContent = formatBRL(grossTotal);
-      document.getElementById("reportSalesCount").textContent = `${filtered.length} ${filtered.length === 1 ? "venda registrada" : "vendas registradas"}`;
-      document.getElementById("reportAvgTicket").textContent = formatBRL(avgTicket);
-      document.getElementById("reportCashbackTotal").textContent = formatBRL(cashbackTotal);
-      document.getElementById("reportOpenDebtTotal").textContent = formatBRL(openDebtTotal);
-
-      const methodMap = {};
-      filtered.forEach((s) => {
-        const key = s.method || "Outros";
-        if (!methodMap[key]) methodMap[key] = { count: 0, total: 0 };
-        methodMap[key].count += 1;
-        methodMap[key].total += Number(s.total || 0);
-      });
-      const methodEl = document.getElementById("reportByMethod");
-      const methodEntries = Object.entries(methodMap).sort((a, b) => b[1].total - a[1].total);
-      methodEl.innerHTML = methodEntries.length === 0
-        ? `<p class="text-stone-400 py-4 text-center">Sem dados no período.</p>`
-        : methodEntries.map(([m, info]) => `
-            <div class="flex items-center justify-between py-1.5 border-b border-orange-100 last:border-none">
-              <div><span class="font-bold text-stone-800">${m}</span><span class="text-xs text-stone-500 ml-1.5">(${info.count})</span></div>
-              <span class="font-extrabold text-orange-800">${formatBRL(info.total)}</span>
-            </div>
-          `).join("");
-
-      const prodMap = {};
-      filtered.forEach((s) => {
-        (s.items || []).forEach((item) => {
-          if (!prodMap[item.name]) prodMap[item.name] = { qty: 0, revenue: 0, emoji: item.emoji || "" };
-          prodMap[item.name].qty += Number(item.qty || 0);
-          prodMap[item.name].revenue += Number(item.price || 0) * Number(item.qty || 0);
-        });
-      });
-      const topProdEl = document.getElementById("reportTopProducts");
-      const prodEntries = Object.entries(prodMap).sort((a, b) => b[1].qty - a[1].qty).slice(0, 6);
-      topProdEl.innerHTML = prodEntries.length === 0
-        ? `<p class="text-stone-400 py-4 text-center">Nenhum item vendido no período.</p>`
-        : prodEntries.map(([name, info]) => `
-            <div class="flex items-center justify-between py-1.5 border-b border-emerald-100 last:border-none">
-              <div><span class="font-bold text-stone-800">${info.emoji ? info.emoji + " " : ""}${name}</span><span class="text-xs text-stone-500 ml-1.5">${info.qty} un.</span></div>
-              <span class="font-extrabold text-emerald-700">${formatBRL(info.revenue)}</span>
-            </div>
-          `).join("");
-
-      const tbody = document.getElementById("reportSalesTableBody");
-      tbody.innerHTML = filtered.length === 0
-        ? `<tr><td colspan="7" class="py-8 text-center text-stone-400">Nenhuma venda encontrada.</td></tr>`
-        : filtered.map((s) => {
-            const customer = state.customers.find((c) => c.id === s.customerId);
-            const cname = s.customerName || customer?.name || "Avulso";
-            const itemsSummary = (s.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ");
-            const originBadge = s.origin === "Totem"
-              ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-100 text-orange-950">Totem</span>`
-              : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-700">Caixa</span>`;
-            return `
-              <tr class="hover:bg-orange-50/70">
-                <td class="py-3 px-3.5 whitespace-nowrap text-stone-600 text-xs">${s.dateStr || "-"}</td>
-                <td class="py-3 px-3.5 whitespace-nowrap">${originBadge}</td>
-                <td class="py-3 px-3.5 font-bold text-stone-900">${cname}</td>
-                <td class="py-3 px-3.5 text-stone-700 max-w-xs truncate" title="${itemsSummary}">${itemsSummary}</td>
-                <td class="py-3 px-3.5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900">${s.method}</span></td>
-                <td class="py-3 px-3.5 whitespace-nowrap text-right font-extrabold text-stone-900">${formatBRL(s.total)}</td>
-                <td class="py-3 px-3.5 whitespace-nowrap text-center"><button onclick="reopenSaleReceipt('${s.id}')" class="px-2.5 py-1 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-bold cursor-pointer">Ver Recibo</button></td>
-              </tr>
-            `;
-          }).join("");
+      const gross = filtered.reduce((a, s) => a + Number(s.total || 0), 0);
+      const cb = filtered.reduce((a, s) => a + Number(s.cashback || 0), 0);
+      const debt = state.customers.reduce((a, c) => a + Number(c.debt || 0), 0);
+      document.getElementById("reportGrossTotal").textContent = formatBRL(gross);
+      document.getElementById("reportSalesCount").textContent = `${filtered.length} vendas`;
+      document.getElementById("reportAvgTicket").textContent = formatBRL(filtered.length ? gross / filtered.length : 0);
+      document.getElementById("reportCashbackTotal").textContent = formatBRL(cb);
+      document.getElementById("reportOpenDebtTotal").textContent = formatBRL(debt);
+      document.getElementById("reportSalesTableBody").innerHTML = filtered.map((s) => `<tr><td class="py-2.5 px-3">${s.dateStr}</td><td class="py-2.5 px-3">${s.origin}</td><td class="py-2.5 px-3 font-bold">${s.customerName}</td><td class="py-2.5 px-3">${(s.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ")}</td><td class="py-2.5 px-3">${s.method}</td><td class="py-2.5 px-3 text-right font-extrabold">${formatBRL(s.total)}</td><td class="py-2.5 px-3 text-center"><button onclick="reopenSaleReceipt('${s.id}')" class="px-2 py-1 rounded bg-orange-100 text-xs font-bold cursor-pointer">Recibo</button></td></tr>`).join("") || `<tr><td colspan="7" class="py-6 text-center text-stone-400">Sem vendas.</td></tr>`;
     }
 
     window.exportSalesCSV = function exportSalesCSV() {
-      const filtered = getFilteredSales();
-      const rows = [["ID", "Origem", "Data/Hora", "Cliente", "Pagamento", "Itens", "Subtotal", "Cashback", "Total"]];
-      filtered.forEach((s) => {
-        const customer = state.customers.find((c) => c.id === s.customerId);
-        const cname = s.customerName || customer?.name || "Avulso";
-        const itemsText = (s.items || []).map((i) => `${i.qty}x ${i.name}`).join(" | ");
-        rows.push([
-          s.id, s.origin || "Caixa", s.dateStr || "", cname, s.method || "", itemsText,
-          Number(s.subtotal || 0).toFixed(2).replace(".", ","),
-          Number(s.cashback || 0).toFixed(2).replace(".", ","),
-          Number(s.total || 0).toFixed(2).replace(".", ",")
-        ]);
-      });
-      const csvContent = rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
-      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${TENANT_ID}-vendas-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const rows = [["ID", "Origem", "Data", "Cliente", "Pagamento", "Total"], ...getFilteredSales().map((s) => [s.id, s.origin, s.dateStr, s.customerName, s.method, s.total])];
+      const blob = new Blob(["\uFEFF" + rows.map((r) => r.join(";")).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${TENANT_ID}-vendas.csv`; a.click();
     };
 
     function renderProducts() {
       const grid = document.getElementById("productGrid");
       const manageList = document.getElementById("productsManageList");
-      const filteredProducts = getFilteredCashierProducts();
-
-      if (grid) {
-        grid.innerHTML = filteredProducts.length === 0
-          ? `<p class="col-span-full text-center text-stone-400 py-8 text-sm">Nenhum produto encontrado.</p>`
-          : filteredProducts.map((p) => {
-              const stock = Number(p.stock || 0);
-              const stockBadgeClass = stock <= 0 ? "bg-orange-200 text-orange-950" : stock <= 5 ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-900";
-              return `
-                <button onclick="addToCart('${p.id}')" class="group text-left p-3.5 rounded-2xl border border-orange-200/90 bg-[#fffdf9] hover:border-emerald-500 hover:bg-emerald-50/40 hover:shadow-md hover:-translate-y-0.5 transition cursor-pointer ${stock <= 0 ? "opacity-65" : ""}">
-                  <div class="flex items-start justify-between gap-2 mb-2">
-                    <div class="w-10 h-10 rounded-xl bg-orange-100/90 group-hover:bg-emerald-100 flex items-center justify-center text-2xl transition">${p.emoji || EMOJI_UNICODE.maca}</div>
-                    <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${stockBadgeClass}">Est: ${stock}</span>
-                  </div>
-                  <div class="font-bold text-stone-900 text-sm leading-snug">${p.name}</div>
-                  <div class="flex items-center justify-between gap-1 mt-1">
-                    <span class="text-sm font-extrabold text-emerald-700">${formatBRL(p.price)}</span>
-                    <span class="text-[10px] font-bold text-stone-400">${p.category || inferCategory(p.name)}</span>
-                  </div>
-                </button>
-              `;
-            }).join("");
-      }
-
-      if (manageList) {
-        manageList.innerHTML = state.products.length === 0
-          ? `<p class="text-stone-400 py-6 text-center">Nenhum produto cadastrado.</p>`
-          : state.products.map((p) => {
-              const stock = Number(p.stock || 0);
-              return `
-                <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
-                  <div class="flex items-center gap-2.5 flex-wrap">
-                    <span class="text-xl">${p.emoji || EMOJI_UNICODE.maca}</span>
-                    <span class="font-bold text-stone-900">${p.name}</span>
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-900">${p.category || inferCategory(p.name)}</span>
-                    <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${formatBRL(p.price)}</span>
-                    <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${stock <= 5 ? "bg-orange-100 text-orange-950" : "bg-amber-100 text-amber-900"}">Estoque: ${stock} un.</span>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="adjustProductStock('${p.id}', -1)" class="px-2.5 py-1 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-extrabold cursor-pointer">-1</button>
-                    <button onclick="adjustProductStock('${p.id}', 1)" class="px-2.5 py-1 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold cursor-pointer">+1</button>
-                    <input id="stockInput-${p.id}" type="number" min="0" step="1" placeholder="Qtd" class="w-16 rounded-xl border border-orange-200 px-2 py-1 text-xs bg-[#fffdf9]" />
-                    <button onclick="setCustomProductStock('${p.id}')" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Definir</button>
-                    <button onclick="removeProduct('${p.id}')" class="px-3 py-1 rounded-xl bg-orange-200/80 text-orange-950 hover:bg-orange-300 text-xs font-bold cursor-pointer transition">Excluir</button>
-                  </div>
-                </div>
-              `;
-            }).join("");
-      }
+      const filtered = getFilteredCashierProducts();
+      if (grid) grid.innerHTML = filtered.map((p) => `<button onclick="addToCart('${p.id}')" class="text-left p-3.5 rounded-2xl border border-orange-200 bg-[#fffdf9] hover:border-emerald-500 transition cursor-pointer"><div class="flex justify-between mb-2"><span class="text-2xl">${p.emoji || EMOJI_UNICODE.maca}</span><span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900">Est: ${p.stock}</span></div><div class="font-bold text-sm">${p.name}</div><div class="text-sm font-extrabold text-emerald-700 mt-1">${formatBRL(p.price)}</div></button>`).join("") || `<p class="col-span-full text-center text-stone-400 py-8">Nenhum produto.</p>`;
+      if (manageList) manageList.innerHTML = state.products.map((p) => `<div class="py-3 flex flex-wrap items-center justify-between gap-2"><div><strong>${p.name}</strong> • ${formatBRL(p.price)} • Est: ${p.stock}</div><div class="flex gap-1.5"><button onclick="adjustProductStock('${p.id}',-1)" class="px-2 py-1 rounded bg-orange-100 text-xs font-bold cursor-pointer">-1</button><button onclick="adjustProductStock('${p.id}',1)" class="px-2 py-1 rounded bg-emerald-100 text-xs font-bold cursor-pointer">+1</button><button onclick="removeProduct('${p.id}')" class="px-2 py-1 rounded bg-rose-100 text-xs font-bold cursor-pointer">Excluir</button></div></div>`).join("");
     }
 
     function renderCustomers() {
       const select = document.getElementById("saleCustomerSelect");
       const list = document.getElementById("customersList");
-
       if (select) {
-        const currentVal = select.value;
-        select.innerHTML = `<option value="">Cliente avulso</option>` + state.customers.map((c) => `
-          <option value="${c.id}">${c.name} (${c.accountCode}) • Saldo: ${formatBRL(c.balance)}</option>
-        `).join("");
-        select.value = currentVal;
-        renderCustomerHelper();
+        const cur = select.value;
+        select.innerHTML = `<option value="">Cliente avulso</option>` + state.customers.map((c) => `<option value="${c.id}">${c.name} (${c.accountCode}) • Saldo: ${formatBRL(c.balance)}</option>`).join("");
+        select.value = cur; renderCustomerHelper();
       }
-
       if (list) {
-        if (state.customers.length === 0) {
-          list.innerHTML = `<p class="text-stone-400 py-6 text-center">Nenhum cliente cadastrado ainda.</p>`;
-          return;
-        }
-        list.innerHTML = state.customers.map((c) => {
-          const isEditing = editingCustomerId === c.id;
-          return `
-            <div class="py-4 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="font-extrabold text-stone-900">${EMOJI_UNICODE.usuario} ${c.name}</span>
-                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-extrabold bg-orange-100 text-orange-950">Código: ${c.accountCode}</span>
-                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${c.pinHash ? "bg-emerald-100 text-emerald-900" : "bg-rose-100 text-rose-800"}">${c.pinHash ? "PIN Ativo" : "Sem PIN"}</span>
-                  </div>
-                  <div class="text-xs text-stone-600 mt-1">
-                    ${c.phone ? "WhatsApp: " + c.phone + " • " : ""}
-                    Saldo: <strong class="text-emerald-700">${formatBRL(c.balance)}</strong> •
-                    Fiado: <strong class="text-orange-800">${formatBRL(c.debt || 0)}</strong>
-                  </div>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  <button onclick="startEditCustomer('${c.id}')" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold cursor-pointer transition">Editar</button>
-                  <button onclick="deleteCustomer('${c.id}')" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 text-xs font-extrabold cursor-pointer transition">Excluir</button>
-                  <button onclick="openCustomerConsumption('${c.id}')" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold cursor-pointer transition">Relatório de Consumo</button>
-                  <button onclick="adjustCustomerBalance('${c.id}', 10)" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold hover:bg-emerald-200 cursor-pointer transition">+R$ 10</button>
-                  <button onclick="adjustCustomerBalance('${c.id}', 50)" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold hover:bg-emerald-200 cursor-pointer transition">+R$ 50</button>
-                  <button onclick="settleCustomerDebt('${c.id}')" class="px-3 py-1.5 rounded-xl bg-orange-100 text-orange-950 text-xs font-extrabold hover:bg-orange-200 cursor-pointer transition">Quitar Fiado</button>
-                </div>
-              </div>
-              ${isEditing ? `
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-amber-50 p-3 rounded-2xl border border-amber-300">
-                  <div>
-                    <label class="block text-[10px] font-extrabold uppercase text-orange-900 mb-1">Nome</label>
-                    <input id="editName-${c.id}" type="text" value="${String(c.name || "").replace(/"/g, "&quot;")}" class="w-full rounded-xl border border-orange-300 px-2.5 py-1.5 text-xs bg-white font-semibold" />
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-extrabold uppercase text-orange-900 mb-1">Código Totem</label>
-                    <input id="editCode-${c.id}" type="text" value="${String(c.accountCode || "").replace(/"/g, "&quot;")}" class="w-full rounded-xl border border-orange-300 px-2.5 py-1.5 text-xs bg-white uppercase font-mono font-bold" />
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-extrabold uppercase text-orange-900 mb-1">WhatsApp</label>
-                    <input id="editPhone-${c.id}" type="text" value="${String(c.phone || "").replace(/"/g, "&quot;")}" placeholder="5511999999999" class="w-full rounded-xl border border-orange-300 px-2.5 py-1.5 text-xs bg-white font-semibold" />
-                  </div>
-                  <div class="flex items-end gap-2">
-                    <button onclick="saveEditCustomer('${c.id}')" class="flex-1 py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">Salvar Dados</button>
-                    <button onclick="cancelEditCustomer()" class="py-1.5 px-3 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer">Cancelar</button>
-                  </div>
-                </div>
-              ` : ""}
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                <div class="flex flex-wrap items-center gap-2 bg-[#fffaf0] px-3 py-2 rounded-2xl border border-orange-200/80">
-                  <span class="text-[11px] font-extrabold uppercase text-orange-900">Saldo (R$):</span>
-                  <input id="customBalanceInput-${c.id}" type="number" step="0.01" min="0.01" placeholder="Ex: 25.00" class="w-24 rounded-xl border border-orange-200 px-2.5 py-1 text-xs bg-white font-semibold" />
-                  <button onclick="applyCustomBalanceAdjustment('${c.id}', 'add')" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition">+ Adicionar</button>
-                  <button onclick="applyCustomBalanceAdjustment('${c.id}', 'remove')" class="px-2.5 py-1 rounded-xl bg-orange-200 hover:bg-orange-300 text-orange-950 text-xs font-extrabold cursor-pointer transition">- Remover</button>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 bg-[#fffaf0] px-3 py-2 rounded-2xl border border-orange-200/80">
-                  <span class="text-[11px] font-extrabold uppercase text-orange-900">Novo PIN Totem:</span>
-                  <input id="newPinInput-${c.id}" type="text" inputmode="numeric" maxlength="4" placeholder="4 dígitos" class="w-24 rounded-xl border border-orange-200 px-2.5 py-1 text-xs bg-white font-bold" />
-                  <button onclick="updateCustomerTotemPin('${c.id}')" class="px-3 py-1 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-extrabold cursor-pointer transition">Atualizar PIN</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join("");
+        list.innerHTML = state.customers.map((c) => `<div class="py-3 flex flex-wrap items-center justify-between gap-2"><div><strong>${c.name}</strong> <span class="font-mono text-xs bg-orange-100 px-1.5 py-0.5 rounded">${c.accountCode}</span> • Saldo: <strong class="text-emerald-700">${formatBRL(c.balance)}</strong> • Fiado: <strong>${formatBRL(c.debt || 0)}</strong></div><div class="flex flex-wrap gap-1.5"><button onclick="adjustCustomerBalance('${c.id}',10)" class="px-2 py-1 rounded bg-emerald-100 text-xs font-bold cursor-pointer">+R$10</button><button onclick="settleCustomerDebt('${c.id}')" class="px-2 py-1 rounded bg-orange-100 text-xs font-bold cursor-pointer">Quitar Fiado</button><button onclick="openCustomerConsumption('${c.id}')" class="px-2 py-1 rounded bg-orange-500 text-white text-xs font-bold cursor-pointer">Consumo</button><button onclick="deleteCustomer('${c.id}')" class="px-2 py-1 rounded bg-rose-100 text-xs font-bold cursor-pointer">Excluir</button></div></div>`).join("") || `<p class="text-stone-400 py-6 text-center">Nenhum cliente.</p>`;
       }
     }
 
     function updateHeaderTodaySummary() {
       const now = new Date();
-      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const todayTotal = state.sales
-        .filter((s) => (s.createdAt ? new Date(s.createdAt).getTime() : startOfToday) >= startOfToday)
-        .reduce((acc, s) => acc + Number(s.total || 0), 0);
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const total = state.sales.filter((s) => (s.createdAt ? new Date(s.createdAt).getTime() : start) >= start).reduce((a, s) => a + Number(s.total || 0), 0);
       const el = document.getElementById("headerTodayTotal");
-      if (el) el.textContent = formatBRL(todayTotal);
+      if (el) el.textContent = formatBRL(total);
     }
 
     function applyModeLayout() {
@@ -2437,19 +1813,13 @@
       const adminHeader = document.getElementById("adminHeaderControls");
       const totemHeaderBadge = document.getElementById("totemHeaderBadge");
       const modeTag = document.getElementById("modeHeaderTag");
-
       if (IS_TOTEM_MODE) {
-        adminRoot.classList.add("hidden");
-        adminHeader.classList.add("hidden");
-        totemRoot.classList.remove("hidden");
-        totemHeaderBadge.classList.remove("hidden");
-        totemHeaderBadge.classList.add("flex");
+        adminRoot.classList.add("hidden"); adminHeader.classList.add("hidden");
+        totemRoot.classList.remove("hidden"); totemHeaderBadge.classList.remove("hidden"); totemHeaderBadge.classList.add("flex");
         modeTag.textContent = "Totem Autoatendimento";
       } else {
-        totemRoot.classList.add("hidden");
-        totemHeaderBadge.classList.add("hidden");
-        adminRoot.classList.remove("hidden");
-        adminHeader.classList.remove("hidden");
+        totemRoot.classList.add("hidden"); totemHeaderBadge.classList.add("hidden");
+        adminRoot.classList.remove("hidden"); adminHeader.classList.remove("hidden");
         modeTag.textContent = "Cantina • Caixa";
         applyCashierLockUI();
       }
@@ -2458,55 +1828,36 @@
     function renderAll() {
       applyTenantBranding();
       checkSubscriptionLock();
-
+      const cleanName = sanitizeStoreName(state.settings.storeName);
       document.getElementById("headerIcon").textContent = EMOJI_UNICODE.urso;
       document.getElementById("headerBadgeEmoji").textContent = EMOJI_UNICODE.maca;
-      document.getElementById("storeTitle").textContent = IS_TOTEM_MODE
-        ? `${state.settings.storeName} • Autoatendimento`
-        : `${state.settings.storeName} PDV`;
-      document.getElementById("storeSubtitle").textContent = IS_TOTEM_MODE
-        ? "Faça seu pedido aqui e retire no balcão"
-        : state.settings.storeSubtitle;
-
+      document.getElementById("storeTitle").textContent = IS_TOTEM_MODE ? `${cleanName} • Autoatendimento` : `${cleanName} PDV`;
+      document.getElementById("storeSubtitle").textContent = IS_TOTEM_MODE ? "Faça seu pedido aqui e retire no balcão" : state.settings.storeSubtitle;
       renderCategoryBars();
-
-      if (IS_TOTEM_MODE) {
-        renderTotemProducts();
-        renderTotemCart();
-        return;
-      }
-
+      if (IS_TOTEM_MODE) { renderTotemProducts(); renderTotemCart(); return; }
       applyCashierLockUI();
       if (!cashierUnlocked) return;
-
       document.getElementById("cfgTenantId").textContent = TENANT_ID;
       document.getElementById("cfgProjectId").textContent = DEFAULT_FIREBASE_CONFIG.projectId;
-      const totemUrlEl = document.getElementById("cfgTotemUrl");
-      if (totemUrlEl) totemUrlEl.textContent = getTotemUrl();
-
+      document.getElementById("cfgTotemUrl").textContent = getTotemUrl();
       const nameCfg = document.getElementById("cfgStoreName");
       const subCfg = document.getElementById("cfgStoreSubtitle");
       const logoCfg = document.getElementById("cfgLogoUrl");
       const primCfg = document.getElementById("cfgPrimaryColor");
       const secCfg = document.getElementById("cfgSecondaryColor");
-
-      if (nameCfg && document.activeElement !== nameCfg) nameCfg.value = state.settings.storeName;
+      if (nameCfg && document.activeElement !== nameCfg) nameCfg.value = cleanName;
       if (subCfg && document.activeElement !== subCfg) subCfg.value = state.settings.storeSubtitle;
       if (logoCfg && document.activeElement !== logoCfg) logoCfg.value = state.settings.logoUrl || "";
       if (primCfg && document.activeElement !== primCfg) primCfg.value = state.settings.primaryColor || "#f97316";
       if (secCfg && document.activeElement !== secCfg) secCfg.value = state.settings.secondaryColor || "#059669";
-
       updateHeaderTodaySummary();
       renderTotemQueueInCashier();
       renderProducts();
       renderCustomers();
       renderCart();
-      if (!document.getElementById("view-reports")?.classList.contains("hidden")) {
-        renderReports();
-      }
+      if (!document.getElementById("view-reports")?.classList.contains("hidden")) renderReports();
     }
 
-    // Inicialização
     loadLocal();
     evaluateInitialCashierAuth();
     applyModeLayout();
