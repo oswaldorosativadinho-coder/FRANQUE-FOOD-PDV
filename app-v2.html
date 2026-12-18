@@ -1,1770 +1,276 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Franque Food PDV • Caixa &amp; Totem</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    :root {
-      --brand-primary: #f97316;
-      --brand-secondary: #059669;
-    }
-    body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    .brand-header {
-      background: linear-gradient(90deg, var(--brand-primary) 0%, #f59e0b 52%, var(--brand-secondary) 100%);
-    }
-    .cream-surface {
-      background: linear-gradient(180deg, #fffdf9 0%, #fff7ea 100%);
-    }
-    .scroll-thin::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .scroll-thin::-webkit-scrollbar-thumb {
-      background: #fdba74;
-      border-radius: 9999px;
-    }
-    @keyframes pulseBorder {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
-      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-    }
-    .totem-alert-pulse {
-      animation: pulseBorder 1.8s infinite;
-    }
-  </style>
-</head>
-<body class="bg-gradient-to-br from-[#fff7ea] via-[#fef3dc] to-[#eef8f0] text-stone-900 min-h-screen">
+#!/usr/bin/env python3
+"""Uso: python aplicar_passo1.py seu_arquivo.html
+Gera seu_arquivo_v9.html (o original NÃO é alterado). Se algum trecho não for
+encontrado, o script para com ERRO e não gera nada."""
+import re, sys, pathlib
 
-  <!-- Overlay de Bloqueio por Vencimento / Assinatura -->
-  <div id="tenantLockModal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-stone-950/85 p-4 backdrop-blur-xs">
-    <div class="max-w-md w-full rounded-3xl bg-white p-6 text-center space-y-4 shadow-2xl border-2 border-orange-300">
-      <div class="mx-auto w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center font-extrabold text-xl">!</div>
-      <h2 id="lockTitle" class="text-xl font-extrabold text-stone-900">Assinatura Pendente</h2>
-      <p id="lockMessage" class="text-sm text-stone-600 leading-relaxed">
-        O acesso desta loja está temporariamente pausado. Fale com o suporte para regularizar.
-      </p>
-      <a id="lockWhatsAppBtn" href="#" target="_blank" rel="noopener noreferrer"
-         class="inline-flex w-full justify-center py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition shadow-sm">
-        Regularizar no WhatsApp
-      </a>
-      <p class="text-xs text-stone-400">
-        Suporte: <span id="lockSupportEmail" class="font-semibold text-stone-600">osvaldo.rosati@hotmail.com</span>
-      </p>
-    </div>
-  </div>
+src = pathlib.Path(sys.argv[1])
+out = src.with_name(src.stem + "_v9.html")
+h = src.read_text(encoding="utf-8")
 
-  <div id="app" class="max-w-7xl mx-auto p-3 sm:p-5 lg:p-6 space-y-5">
+def rep(old, new):
+    global h
+    if old not in h:
+        sys.exit("ERRO: trecho não encontrado:\n" + old[:90])
+    h = h.replace(old, new, 1)
 
-    <!-- Cabeçalho Dinâmico (Multi-Loja) -->
-    <header class="brand-header rounded-3xl text-white shadow-lg shadow-orange-200/70 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 border border-orange-300/60 min-w-0">
-      <div class="flex items-center gap-3.5 min-w-0 flex-1">
-        <div class="relative shrink-0">
-          <div id="headerIcon" class="w-14 h-14 rounded-2xl bg-[#fffaf0] text-orange-600 shadow-md flex items-center justify-center text-3xl select-none border-2 border-emerald-200 overflow-hidden"></div>
-          <img id="headerLogoImg" src="" alt="Logo da Loja" class="hidden w-16 h-16 rounded-2xl object-contain p-0.5 bg-white shadow-md border-2 border-emerald-200" />
-          <span id="headerBadgeEmoji" class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-100 border-2 border-white shadow-sm flex items-center justify-center text-xs"></span>
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2 flex-wrap min-w-0">
-            <h1 id="storeTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-xs truncate max-w-full">Franque Food PDV</h1>
-            <span id="modeHeaderTag" class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#fffaf0] text-emerald-800 uppercase tracking-wider shadow-2xs">Cantina</span>
-            <span id="tenantIdTag" class="max-w-[160px] truncate px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/20 text-white/95"></span>
-          </div>
-          <p id="storeSubtitle" class="text-xs sm:text-sm text-[#fff7ea] font-medium truncate">Alimentação escolar • Caixa, Totem, Saldo, Fiado &amp; Estoque</p>
-        </div>
-      </div>
+def rep_re(pattern, new):
+    global h
+    h2, n = re.subn(pattern, lambda m: new, h, count=1, flags=re.S)
+    if n != 1:
+        sys.exit("ERRO: bloco não encontrado: " + pattern[:70])
+    h = h2
 
-      <!-- Controles do Cabeçalho (ocultos no modo Totem) -->
-      <div id="adminHeaderControls" class="flex items-center gap-2.5 sm:gap-3 flex-wrap shrink-0">
-        <div class="hidden sm:flex items-center gap-2 bg-[#fffaf0] text-stone-800 border border-orange-200 px-3.5 py-1.5 rounded-2xl text-xs shadow-2xs">
-          <span class="text-stone-500 font-semibold">Vendas hoje:</span>
-          <strong id="headerTodayTotal" class="text-emerald-700 font-extrabold">R$ 0,00</strong>
-        </div>
-        <div id="cloudStatusBadge" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#fffaf0] text-orange-800 border border-orange-200 shadow-2xs">
-          Conectando...
-        </div>
-        <button onclick="openTotemWindow()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#fffaf0] text-orange-900 hover:bg-orange-100 transition cursor-pointer shadow-sm border border-orange-200">
-          Abrir Totem
-        </button>
-        <button onclick="switchTab('config')" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-emerald-800 text-[#fffaf0] hover:bg-emerald-900 transition cursor-pointer shadow-sm border border-emerald-500/40">
-          Nuvem &amp; Config
-        </button>
-        <button id="lockCashierBtn" onclick="lockCashier()" class="hidden px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-stone-900 text-[#fffaf0] hover:bg-stone-800 transition cursor-pointer shadow-sm border border-white/25">
-          Bloquear Caixa
-        </button>
-      </div>
+# 1) XSS: escapa dados dinâmicos nas linhas que montam HTML
+pat = re.compile(r'\$\{((?:item|p|c|cust|order|s|i)\.(?:name|customerName|accountCode|dateStr|method|origin))\}')
+lines = h.split("\n")
+for k, l in enumerate(lines):
+    if "<" in l and "${" in l:
+        l = pat.sub(lambda m: "${esc(" + m.group(1) + ")}", l)
+        l = l.replace('item.emoji + " "', 'esc(item.emoji) + " "')
+        l = l.replace("${p.emoji || EMOJI_UNICODE.maca}", "${esc(p.emoji) || EMOJI_UNICODE.maca}")
+        lines[k] = l
+h = "\n".join(lines)
 
-      <!-- Status discreto para o modo Totem -->
-      <div id="totemHeaderBadge" class="hidden items-center gap-2.5 shrink-0">
-        <span id="totemCloudBadge" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#fffaf0] text-emerald-900 border border-emerald-200">
-          Totem Online
-        </span>
-      </div>
-    </header>
+# 2) imports e helpers
+rep("      onSnapshot\n    } from", "      onSnapshot,\n      runTransaction\n    } from")
 
-    <!-- MODO TOTEM -->
-    <main id="totemRootView" class="hidden space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-7 cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-xl font-extrabold text-stone-900">Escolha seu Lanche</h2>
-              <p class="text-xs sm:text-sm text-stone-600">Toque nos itens para montar seu pedido</p>
-            </div>
-            <div class="relative w-full sm:w-64">
-              <input id="totemSearchInput" oninput="onTotemSearchInput()" onkeydown="handleTotemSearchKeydown(event)" type="text" placeholder="Buscar produto... (Enter/Esc)" class="w-full rounded-xl border border-orange-300 pl-3.5 pr-9 py-2 text-sm bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button id="totemSearchClearBtn" type="button" onclick="clearTotemSearch()" title="Limpar busca (Esc)" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-900 text-xs font-extrabold flex items-center justify-center cursor-pointer">×</button>
-            </div>
-          </div>
-
-          <div id="totemCategoryBar" class="flex flex-wrap gap-1.5"></div>
-          <div id="totemProductGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
-        </div>
-
-        <div class="lg:col-span-5 space-y-5">
-          <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="text-lg font-extrabold text-stone-900">Seu Pedido</h2>
-              <span id="totemCartCount" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">0 itens</span>
-            </div>
-
-            <div id="totemCartItems" class="border-t border-b border-orange-200/80 py-3 space-y-2.5 max-h-60 overflow-y-auto scroll-thin text-sm">
-              <p class="text-stone-400 text-center py-8">Toque em um produto ao lado para começar</p>
-            </div>
-
-            <div class="space-y-3">
-              <label class="block text-xs font-extrabold uppercase tracking-wider text-orange-900">Como deseja pagar?</label>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button type="button" id="totemPayBtn-conta" onclick="selectTotemPaymentMode('conta')" class="p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left cursor-pointer transition">
-                  <div class="font-extrabold text-xs sm:text-sm text-emerald-950">Conta do Aluno</div>
-                  <div class="text-[11px] text-emerald-800">Código + PIN de 4 dígitos</div>
-                </button>
-                <button type="button" id="totemPayBtn-balcao" onclick="selectTotemPaymentMode('balcao')" class="p-3 rounded-2xl border border-orange-200 bg-[#fffdf9] text-left cursor-pointer transition">
-                  <div class="font-extrabold text-xs sm:text-sm text-stone-900">Pix / Dinheiro / Cartão</div>
-                  <div class="text-[11px] text-stone-600">Pagar na retirada no balcão</div>
-                </button>
-              </div>
-            </div>
-
-            <div id="totemStudentAuthBox" class="rounded-2xl bg-[#fff4e0] border border-orange-200 p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-orange-950">Acesso Privado do Aluno</span>
-                <span id="totemAuthStatusTag" class="text-[11px] font-bold text-stone-500">Bloqueado</span>
-              </div>
-
-              <div id="totemAuthFormArea" class="space-y-2.5">
-                <div class="grid grid-cols-2 gap-2">
-                  <div>
-                    <label class="block text-[11px] font-bold text-stone-700 mb-1">Código da Conta</label>
-                    <input id="totemAccountCode" type="text" autocomplete="off" placeholder="Ex: ALUNO01" class="w-full rounded-xl border border-orange-300 px-3 py-2 text-sm uppercase font-bold bg-white" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-bold text-stone-700 mb-1">PIN (4 dígitos)</label>
-                    <input id="totemAccountPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" class="w-full rounded-xl border border-orange-300 px-3 py-2 text-sm font-extrabold tracking-widest bg-white" />
-                  </div>
-                </div>
-
-                <div class="flex gap-2">
-                  <button type="button" onclick="verifyTotemStudentPin()" class="flex-1 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold cursor-pointer transition">
-                    Verificar Conta
-                  </button>
-                </div>
-                <p id="totemAuthErrorMsg" class="hidden text-xs font-bold text-rose-700"></p>
-              </div>
-
-              <div id="totemVerifiedStudentCard" class="hidden space-y-2.5 bg-emerald-50 border border-emerald-300 rounded-xl p-3">
-                <div class="flex items-center justify-between">
-                  <div>
-                    <div id="totemVerifiedStudentName" class="font-extrabold text-sm text-emerald-950"></div>
-                    <div id="totemVerifiedStudentBalance" class="text-xs font-bold text-emerald-800"></div>
-                  </div>
-                  <button type="button" onclick="logoutTotemStudent()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-[11px] font-extrabold text-stone-700 hover:bg-stone-100 cursor-pointer">
-                    Sair da Conta
-                  </button>
-                </div>
-
-                <div>
-                  <label class="block text-[11px] font-bold text-emerald-950 mb-1">Debitar em:</label>
-                  <select id="totemAccountChargeType" class="w-full rounded-xl border border-emerald-300 px-3 py-1.5 text-xs sm:text-sm font-bold bg-white text-stone-800">
-                    <option value="Saldo Pré-pago">Saldo Pré-pago</option>
-                    <option value="Fiado Mensal">Fiado Mensal (se autorizado)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div id="totemCounterPayBox" class="hidden rounded-2xl bg-[#fff4e0] border border-orange-200 p-4 space-y-2.5">
-              <div>
-                <label class="block text-[11px] font-bold text-orange-950 mb-1">Seu Nome (para chamar na retirada)</label>
-                <input id="totemGuestName" type="text" placeholder="Digite seu primeiro nome" class="w-full rounded-xl border border-orange-300 px-3 py-2 text-sm bg-white font-semibold" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-orange-950 mb-1">Forma de pagamento na retirada</label>
-                <select id="totemGuestMethod" onchange="renderTotemCart()" class="w-full rounded-xl border border-orange-300 px-3 py-2 text-sm bg-white font-semibold">
-                  <option value="Dinheiro (10% cashback)">Dinheiro (10% cashback)</option>
-                  <option value="Pix / Cartão">Pix / Cartão</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="space-y-1.5 text-sm pt-1">
-              <div class="flex justify-between text-stone-600">
-                <span>Subtotal</span>
-                <span id="totemSubtotal" class="font-bold text-stone-800">R$ 0,00</span>
-              </div>
-              <div id="totemCashbackRow" class="hidden flex justify-between text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg">
-                <span>Desconto Cashback (10%)</span>
-                <span id="totemCashback">- R$ 0,00</span>
-              </div>
-              <div class="flex justify-between text-xl font-extrabold text-stone-900 pt-2 border-t border-orange-200">
-                <span>Total</span>
-                <span id="totemTotal" class="text-emerald-700">R$ 0,00</span>
-              </div>
-            </div>
-
-            <div class="flex gap-2.5 pt-1">
-              <button type="button" onclick="clearTotemCart()" class="w-1/3 py-3 rounded-2xl border border-orange-300 bg-[#fffaf0] text-xs sm:text-sm font-bold text-orange-900 hover:bg-orange-100 cursor-pointer">
-                Limpar
-              </button>
-              <button type="button" onclick="submitTotemOrder()" class="w-2/3 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 text-white text-sm sm:text-base font-extrabold hover:from-emerald-700 hover:to-green-700 cursor-pointer shadow-md">
-                Confirmar Pedido
-              </button>
-            </div>
-
-            <div id="totemInlineSentNotice" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-500 p-3.5 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span id="totemInlineCheckEmoji" class="text-lg"></span>
-                  <span class="font-extrabold text-sm text-emerald-900">Pedido Enviado!</span>
-                </div>
-                <button type="button" onclick="resetTotemSession()" class="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
-                  Novo Pedido
-                </button>
-              </div>
-              <p id="totemInlineSentDetails" class="text-xs font-semibold text-emerald-950 leading-relaxed"></p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <!-- MODO CAIXA / ADMIN -->
-    <div id="adminRootView" class="space-y-5">
-
-      <section id="cashierLockScreen" class="cream-surface rounded-3xl border-2 border-orange-300 p-6 sm:p-8 shadow-md max-w-md mx-auto space-y-4">
-        <div class="space-y-1 text-center">
-          <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-orange-100 text-orange-950 uppercase tracking-wider">Acesso Restrito</span>
-          <h2 class="text-xl font-extrabold text-stone-900 pt-1">Desbloquear Modo Caixa</h2>
-          <p class="text-xs sm:text-sm text-stone-600">Digite a senha de administrador para acessar vendas, clientes e estoque.</p>
-        </div>
-
-        <form onsubmit="unlockCashier(event)" class="space-y-3.5">
-          <div>
-            <label class="block text-xs font-extrabold uppercase tracking-wider text-orange-900 mb-1">Senha do Administrador</label>
-            <input id="adminUnlockPassword" type="password" autocomplete="current-password" required placeholder="Digite a senha (padrão: 1234)" class="w-full rounded-xl border border-orange-300 px-3.5 py-2.5 text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-
-          <label class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-stone-800 cursor-pointer select-none bg-[#fff4e0] px-3.5 py-2.5 rounded-xl border border-orange-200">
-            <input id="rememberCashierDevice" type="checkbox" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
-            <span>Lembrar neste aparelho</span>
-          </label>
-
-          <p id="cashierLockError" class="hidden text-xs font-bold text-rose-700 text-center"></p>
-
-          <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white text-sm font-extrabold cursor-pointer shadow-sm transition">
-            Entrar no Caixa
-          </button>
-        </form>
-      </section>
-
-      <div id="cashierProtectedContent" class="hidden space-y-5">
-
-        <nav class="cream-surface flex flex-wrap items-center justify-between gap-2 p-2 rounded-2xl border border-orange-200/90 shadow-sm">
-          <div class="flex flex-wrap gap-1.5 sm:gap-2">
-            <button id="tab-pdv" onclick="switchTab('pdv')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm cursor-pointer transition">
-              Caixa / PDV
-            </button>
-            <button id="tab-reports" onclick="switchTab('reports')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-orange-100/80 hover:text-orange-900 cursor-pointer transition">
-              Relatório de Vendas
-            </button>
-            <button id="tab-customers" onclick="switchTab('customers')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-emerald-100/80 hover:text-emerald-900 cursor-pointer transition">
-              Clientes (Saldo / Fiado / PIN)
-            </button>
-            <button id="tab-products" onclick="switchTab('products')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-orange-100/80 hover:text-orange-900 cursor-pointer transition">
-              Produtos &amp; Estoque
-            </button>
-          </div>
-
-          <button id="soundToggleBtn" onclick="toggleSoundAlert()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer transition">
-            Alerta Sonoro: Ativo
-          </button>
-        </nav>
-
-        <section id="totemIncomingQueueSection" class="hidden cream-surface rounded-3xl border-2 border-emerald-500 p-4 sm:p-5 shadow-md totem-alert-pulse space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white uppercase tracking-wider">Novo Pedido Totem</span>
-              <h2 class="text-base sm:text-lg font-extrabold text-stone-900">Fila de Preparo &amp; Retirada</h2>
-            </div>
-            <span id="totemQueueCount" class="text-xs font-extrabold text-emerald-800">0 aguardando</span>
-          </div>
-          <div id="totemIncomingOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-        </section>
-
-        <!-- ABA 1: CAIXA / PDV -->
-        <section id="view-pdv" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div class="lg:col-span-8 cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 class="text-lg font-extrabold text-stone-900">Cardápio Rápido</h2>
-                <p class="text-xs text-stone-600">Busca sem acentos • <kbd class="px-1 py-0.5 rounded bg-orange-100 text-[10px] font-bold">Enter</kbd> lança o 1º item • <kbd class="px-1 py-0.5 rounded bg-orange-100 text-[10px] font-bold">Esc</kbd> limpa</p>
-              </div>
-              <div class="relative w-full sm:w-72">
-                <input id="productSearch" oninput="onProductSearchInput()" onkeydown="handleProductSearchKeydown(event)" type="text" placeholder="Buscar lanche, suco, pao..." class="w-full rounded-xl border border-orange-300 pl-3.5 pr-9 py-2 text-xs sm:text-sm bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-                <button id="productSearchClearBtn" type="button" onclick="clearProductSearch()" title="Limpar busca (Esc)" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-900 text-xs font-extrabold flex items-center justify-center cursor-pointer">×</button>
-              </div>
-            </div>
-
-            <div id="productCategoryBar" class="flex flex-wrap gap-1.5"></div>
-            <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-          </div>
-
-          <div class="lg:col-span-4 space-y-5">
-            <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
-              <div class="flex items-center justify-between">
-                <h2 class="text-lg font-extrabold text-stone-900">Comanda Atual</h2>
-                <span id="cartCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">0 itens</span>
-              </div>
-
-              <div class="grid grid-cols-1 gap-3">
-                <div>
-                  <label class="block text-[11px] font-extrabold uppercase tracking-wider text-orange-800 mb-1">Cliente</label>
-                  <select id="saleCustomerSelect" onchange="renderCustomerHelper()" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9] font-semibold text-stone-800">
-                    <option value="">Cliente avulso</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-[11px] font-extrabold uppercase tracking-wider text-orange-800 mb-1">Pagamento</label>
-                  <select id="salePaymentMethod" onchange="renderCart()" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9] font-semibold text-stone-800">
-                    <option value="Dinheiro (10% cashback)">Dinheiro (10% cashback)</option>
-                    <option value="Saldo Pré-pago">Saldo Pré-pago</option>
-                    <option value="Fiado Mensal">Fiado Mensal</option>
-                    <option value="Pix / Cartão">Pix / Cartão</option>
-                  </select>
-                </div>
-              </div>
-
-              <div id="selectedCustomerInfo" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 px-3.5 py-2 text-xs text-stone-800 flex items-center justify-between gap-2"></div>
-
-              <div id="cartItems" class="border-t border-b border-orange-200/80 py-3 space-y-2.5 max-h-60 overflow-y-auto scroll-thin text-sm">
-                <p class="text-stone-400 text-center py-8">Nenhum item na comanda</p>
-              </div>
-
-              <div class="space-y-1.5 text-sm">
-                <div class="flex justify-between text-stone-600">
-                  <span>Subtotal</span>
-                  <span id="cartSubtotal" class="font-bold text-stone-800">R$ 0,00</span>
-                </div>
-                <div id="cashbackRow" class="flex justify-between text-emerald-700 font-bold hidden bg-emerald-50/90 px-2.5 py-1 rounded-lg">
-                  <span>Cashback Dinheiro (10%)</span>
-                  <span id="cartCashback">- R$ 0,00</span>
-                </div>
-                <div class="flex justify-between text-lg font-extrabold text-stone-900 pt-2 border-t border-orange-200/70">
-                  <span>Total</span>
-                  <span id="cartTotal" class="text-emerald-700">R$ 0,00</span>
-                </div>
-              </div>
-
-              <div class="flex gap-2.5 pt-1">
-                <button onclick="clearCart()" class="w-1/3 py-2.5 rounded-xl border border-orange-300 bg-[#fffaf0] text-xs sm:text-sm font-bold text-orange-900 hover:bg-orange-100/70 cursor-pointer transition">
-                  Limpar
-                </button>
-                <button onclick="finalizeSale()" class="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 text-white text-xs sm:text-sm font-extrabold hover:from-emerald-700 hover:to-green-700 cursor-pointer shadow-sm transition">
-                  Finalizar Venda
-                </button>
-              </div>
-            </div>
-
-            <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-3">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <h3 class="text-sm font-extrabold uppercase tracking-wider text-orange-900">Recibo do Cliente</h3>
-                <div class="flex gap-2">
-                  <button onclick="copyReceipt()" class="text-xs px-3 py-1.5 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 font-bold cursor-pointer transition">
-                    Copiar
-                  </button>
-                  <button onclick="sendReceiptWhatsApp()" class="text-xs px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer transition">
-                    WhatsApp
-                  </button>
-                </div>
-              </div>
-              <pre id="receiptPreview" class="bg-[#16291e] text-[#fff8eb] border border-emerald-800/60 rounded-2xl p-3.5 text-xs whitespace-pre-wrap font-mono leading-relaxed min-h-[140px] max-h-72 overflow-y-auto scroll-thin">Nenhuma venda finalizada nesta sessão.</pre>
-            </div>
-          </div>
-        </section>
-
-        <!-- ABA 2: RELATÓRIO DE VENDAS -->
-        <section id="view-reports" class="hidden space-y-5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="cream-surface rounded-2xl border border-orange-200/90 p-4 shadow-sm">
-              <p class="text-xs font-extrabold uppercase tracking-wider text-orange-800">Faturamento Filtrado</p>
-              <p id="reportGrossTotal" class="text-2xl font-extrabold text-stone-900 mt-1">R$ 0,00</p>
-              <p id="reportSalesCount" class="text-xs text-stone-600 mt-1">0 vendas registradas</p>
-            </div>
-            <div class="cream-surface rounded-2xl border border-orange-200/90 p-4 shadow-sm">
-              <p class="text-xs font-extrabold uppercase tracking-wider text-orange-800">Ticket Médio</p>
-              <p id="reportAvgTicket" class="text-2xl font-extrabold text-orange-600 mt-1">R$ 0,00</p>
-              <p class="text-xs text-stone-600 mt-1">Por venda concluída</p>
-            </div>
-            <div class="cream-surface rounded-2xl border border-emerald-200/90 p-4 shadow-sm">
-              <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Cashback Concedido</p>
-              <p id="reportCashbackTotal" class="text-2xl font-extrabold text-emerald-700 mt-1">R$ 0,00</p>
-              <p class="text-xs text-stone-600 mt-1">Em pagamentos à vista</p>
-            </div>
-            <div class="cream-surface rounded-2xl border border-orange-200/90 p-4 shadow-sm">
-              <p class="text-xs font-extrabold uppercase tracking-wider text-orange-900">Fiado em Aberto</p>
-              <p id="reportOpenDebtTotal" class="text-2xl font-extrabold text-amber-700 mt-1">R$ 0,00</p>
-              <p class="text-xs text-stone-600 mt-1">Saldo devedor dos clientes</p>
-            </div>
-          </div>
-
-          <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 class="text-lg font-extrabold text-stone-900">Relatório Detalhado de Vendas</h2>
-                <p class="text-xs text-stone-600">Inclui vendas do balcão e pedidos feitos pelo Totem</p>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button onclick="exportSalesCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition">
-                  Exportar CSV
-                </button>
-                <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold cursor-pointer transition">
-                  Imprimir / PDF
-                </button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-[#fff4e0] p-3.5 rounded-2xl border border-orange-200">
-              <div>
-                <label class="block text-[11px] font-extrabold uppercase text-orange-900 mb-1">Período</label>
-                <select id="reportPeriod" onchange="renderReports()" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-xs sm:text-sm bg-[#fffdf9] font-semibold">
-                  <option value="today">Hoje</option>
-                  <option value="7d">Últimos 7 dias</option>
-                  <option value="30d">Últimos 30 dias</option>
-                  <option value="all" selected>Todo o histórico</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-extrabold uppercase text-orange-900 mb-1">Pagamento</label>
-                <select id="reportMethod" onchange="renderReports()" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-xs sm:text-sm bg-[#fffdf9] font-semibold">
-                  <option value="all">Todas as formas</option>
-                  <option value="Dinheiro (10% cashback)">Dinheiro (10% cashback)</option>
-                  <option value="Saldo Pré-pago">Saldo Pré-pago</option>
-                  <option value="Fiado Mensal">Fiado Mensal</option>
-                  <option value="Pix / Cartão">Pix / Cartão</option>
-                </select>
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-[11px] font-extrabold uppercase text-orange-900 mb-1">Buscar cliente ou produto</label>
-                <input id="reportSearch" oninput="renderReports()" type="text" placeholder="Ex: Cliente, Lanche, Suco..." class="w-full rounded-xl border border-orange-200 px-3 py-2 text-xs sm:text-sm bg-[#fffdf9]" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div class="rounded-2xl border border-orange-200/80 p-4 bg-[#fffdf9]">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-orange-900 mb-3">Resumo por Forma de Pagamento</h3>
-                <div id="reportByMethod" class="space-y-2 text-xs sm:text-sm"></div>
-              </div>
-              <div class="rounded-2xl border border-emerald-200/80 p-4 bg-[#fffdf9]">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 mb-3">Itens Mais Vendidos</h3>
-                <div id="reportTopProducts" class="space-y-2 text-xs sm:text-sm"></div>
-              </div>
-            </div>
-
-            <div class="overflow-x-auto rounded-2xl border border-orange-200/80 bg-[#fffdf9]">
-              <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead class="bg-orange-100/70 text-orange-950 border-b border-orange-200">
-                  <tr>
-                    <th class="py-3 px-3.5 font-extrabold">Data / Hora</th>
-                    <th class="py-3 px-3.5 font-extrabold">Origem</th>
-                    <th class="py-3 px-3.5 font-extrabold">Cliente</th>
-                    <th class="py-3 px-3.5 font-extrabold">Itens</th>
-                    <th class="py-3 px-3.5 font-extrabold">Pagamento</th>
-                    <th class="py-3 px-3.5 font-extrabold text-right">Total</th>
-                    <th class="py-3 px-3.5 font-extrabold text-center">Recibo</th>
-                  </tr>
-                </thead>
-                <tbody id="reportSalesTableBody" class="divide-y divide-orange-100"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- ABA 3: CLIENTES -->
-        <section id="view-customers" class="hidden space-y-5">
-          <div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-5">
-            <div>
-              <h2 class="text-lg font-extrabold text-stone-900">Clientes — Saldo, Fiado, Consumo &amp; PIN do Totem</h2>
-              <p class="text-xs text-stone-600">Cadastre, edite ou exclua clientes, gerencie saldo/fiado e consulte o relatório de consumo</p>
-            </div>
-
-            <form onsubmit="addCustomer(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
-              <input id="customerName" type="text" required placeholder="Nome do aluno / cliente" class="sm:col-span-2 rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-              <input id="customerCode" type="text" placeholder="Código Totem (ex: ALUNO01)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm uppercase font-bold bg-[#fffdf9]" />
-              <input id="customerPin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="PIN 4 dígitos" class="rounded-xl border border-orange-200 px-3 py-2 text-sm font-bold bg-[#fffdf9]" />
-              <input id="customerBalance" type="number" step="0.01" value="0" placeholder="Saldo inicial (R$)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-              <div class="flex gap-2">
-                <input id="customerPhone" type="text" placeholder="WhatsApp" class="w-24 rounded-xl border border-orange-200 px-2.5 py-2 text-sm bg-[#fffdf9]" />
-                <button type="submit" class="flex-1 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold px-3 py-2 hover:bg-emerald-700 cursor-pointer transition">
-                  + Salvar
-                </button>
-              </div>
-            </form>
-
-            <div id="customersList" class="divide-y divide-orange-200/70 text-sm"></div>
-          </div>
-
-          <div id="customerConsumptionPanel" class="hidden cream-surface rounded-3xl border border-emerald-300 p-5 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 uppercase">Relatório de Consumo</span>
-                <h3 id="consumptionCustomerTitle" class="text-lg font-extrabold text-stone-900 mt-1">Cliente</h3>
-                <p id="consumptionCustomerStats" class="text-xs text-stone-600"></p>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button onclick="copyCustomerConsumptionReport()" class="px-3 py-1.5 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-bold cursor-pointer transition">
-                  Copiar Resumo
-                </button>
-                <button onclick="sendCustomerConsumptionWhatsApp()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition">
-                  Enviar no WhatsApp
-                </button>
-                <button onclick="closeCustomerConsumption()" class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer transition">
-                  Fechar
-                </button>
-              </div>
-            </div>
-            <div id="consumptionHistoryList" class="divide-y divide-orange-100 bg-[#fffdf9] rounded-2xl border border-orange-200/80 p-3 text-xs sm:text-sm max-h-80 overflow-y-auto scroll-thin"></div>
-          </div>
-        </section>
-
-        <!-- ABA 4: PRODUTOS & ESTOQUE -->
-        <section id="view-products" class="hidden cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-5">
-          <div>
-            <h2 class="text-lg font-extrabold text-stone-900">Gerenciar Produtos &amp; Estoque</h2>
-            <p class="text-xs text-stone-600">As vendas do Caixa e do Totem dão baixa automática no estoque</p>
-          </div>
-
-          <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
-            <input id="productName" type="text" required placeholder="Nome do produto" class="sm:col-span-2 rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-            <select id="productCategory" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9] font-semibold text-stone-800">
-              <option value="Lanches">Lanches</option>
-              <option value="Salgados">Salgados</option>
-              <option value="Bebidas">Bebidas</option>
-              <option value="Doces">Doces</option>
-              <option value="Frutas">Frutas</option>
-              <option value="Outros">Outros</option>
-            </select>
-            <input id="productPrice" type="number" step="0.01" min="0.01" required placeholder="Preço (R$)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-            <input id="productStock" type="number" step="1" min="0" value="20" required placeholder="Estoque (un.)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-            <div class="flex gap-2">
-              <input id="productEmoji" type="text" placeholder="Emoji" class="w-16 rounded-xl border border-orange-200 px-2 py-2 text-sm bg-[#fffdf9]" />
-              <button type="submit" class="flex-1 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-sm font-extrabold px-3 py-2 hover:from-orange-600 hover:to-amber-600 cursor-pointer transition">
-                Salvar
-              </button>
-            </div>
-          </form>
-
-          <div id="productsManageList" class="divide-y divide-orange-200/70 text-sm"></div>
-        </section>
-
-        <!-- ABA NUVEM & CONFIG -->
-        <section id="view-config" class="hidden cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-lg font-extrabold text-stone-900">Nuvem Firestore, Totem &amp; Identidade Visual</h2>
-              <p class="text-xs sm:text-sm text-stone-600 mt-1">
-                Loja ativa: <strong id="cfgTenantId" class="font-mono text-orange-800">franque-food</strong> •
-                Projeto: <strong id="cfgProjectId" class="font-mono text-emerald-800">franquefood-b6cff</strong> •
-                Totem: <strong id="cfgTotemUrl" class="font-mono text-orange-800 select-all break-all"></strong>
-              </p>
-            </div>
-            <button onclick="switchTab('pdv')" class="px-3.5 py-2 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-extrabold cursor-pointer transition">
-              Voltar ao Caixa
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
-            <div>
-              <label class="block text-xs font-extrabold text-orange-900 mb-1">Nome da Cantina / Loja</label>
-              <input id="cfgStoreName" type="text" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-            </div>
-            <div>
-              <label class="block text-xs font-extrabold text-orange-900 mb-1">Subtítulo</label>
-              <input id="cfgStoreSubtitle" type="text" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-            </div>
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <label class="block text-xs font-extrabold text-orange-900">Logomarca (JPG do PC ou URL)</label>
-                <div class="flex items-center gap-1.5">
-                  <input id="cfgLogoFileInput" type="file" accept="image/jpeg,image/jpg,image/png,image/webp" class="hidden" onchange="handleLogoFileUpload(event)" />
-                  <button type="button" onclick="document.getElementById('cfgLogoFileInput').click()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer transition">
-                    Escolher JPG
-                  </button>
-                  <button type="button" onclick="clearLogoImage()" class="px-2 py-1 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-950 text-[11px] font-bold cursor-pointer transition">
-                    Limpar
-                  </button>
-                </div>
-              </div>
-              <input id="cfgLogoUrl" type="url" placeholder="https://... ou use Escolher JPG" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
-              <p id="cfgLogoStatus" class="text-[11px] text-stone-600 mt-1">Comprime automaticamente o JPG para caber na nuvem.</p>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-xs font-extrabold text-orange-900 mb-1">Cor Primária</label>
-                <input id="cfgPrimaryColor" type="color" value="#f97316" class="w-full h-10 rounded-xl border border-orange-200 bg-white cursor-pointer" />
-              </div>
-              <div>
-                <label class="block text-xs font-extrabold text-orange-900 mb-1">Cor Secundária</label>
-                <input id="cfgSecondaryColor" type="color" value="#059669" class="w-full h-10 rounded-xl border border-orange-200 bg-white cursor-pointer" />
-              </div>
-            </div>
-            <div class="sm:col-span-2 flex justify-end gap-2">
-              <button onclick="copyTotemLink()" class="px-4 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs sm:text-sm font-extrabold cursor-pointer transition">
-                Copiar Link do Totem
-              </button>
-              <button onclick="saveStoreSettings()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-extrabold cursor-pointer transition">
-                Salvar Identidade
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200 items-end">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-extrabold text-orange-900 mb-1">Nova Senha do Modo Caixa (Administrador)</label>
-              <input id="cfgNewAdminPassword" type="password" autocomplete="new-password" placeholder="Digite a nova senha (padrão atual: 1234)" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9] font-semibold" />
-            </div>
-            <button onclick="updateAdminPassword()" class="w-full px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-extrabold cursor-pointer transition">
-              Atualizar Senha do Caixa
-            </button>
-          </div>
-
-          <div class="flex flex-wrap gap-3">
-            <button onclick="connectCloud(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold hover:bg-emerald-700 cursor-pointer transition">
-              Reconectar Nuvem
-            </button>
-            <button onclick="syncLocalToCloud()" class="px-4 py-2.5 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-extrabold hover:bg-orange-700 cursor-pointer transition">
-              Enviar Dados Locais para a Nuvem
-            </button>
-          </div>
-
-          <pre id="cloudLog" class="bg-[#16291e] text-emerald-300 border border-emerald-800/60 rounded-2xl p-4 text-xs font-mono overflow-x-auto max-h-56 scroll-thin">Aguardando log de conexão...</pre>
-        </section>
-
-      </div>
-
-    </div>
-
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const MASTER_WHATSAPP = "5511954834951";
-    const SUPPORT_EMAIL = "osvaldo.rosati@hotmail.com";
-    const DEFAULT_LOJA_ID = "franque-food";
-
-    const URL_PARAMS = new URLSearchParams(window.location.search);
-    const IS_TOTEM_MODE = URL_PARAMS.get("modo") === "totem";
-    const TENANT_ID = (() => {
-      const raw = URL_PARAMS.get("loja") || DEFAULT_LOJA_ID;
-      const clean = raw.toLowerCase().trim().replace(/[^a-z0-9-]/g, "");
-      if (!clean || clean.startsWith("http") || clean.includes("githubio")) {
-        return DEFAULT_LOJA_ID;
-      }
-      return clean;
-    })();
-
-    const EMOJI_UNICODE = {
-      urso: "\uD83D\uDC3B",
-      maca: "\uD83C\uDF4E",
-      marcador: "\u2022",
-      grafico: "\uD83D\uDCCA",
-      cartao: "\uD83D\uDCB3",
-      calendario: "\uD83D\uDCC5",
-      usuario: "\uD83D\uDC64",
-      moneyBag: "\uD83D\uDCB0",
-      verificar: "\u2705",
-      coracao: "\u2764\uFE0F"
+HELPERS = r'''    class UserError extends Error {}
+    const DEFAULT_FIADO_LIMIT = 50;
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    const toC = (v) => Math.round(Number(v || 0) * 100);
+    const fromC = (c) => c / 100;
+    const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const csvCell = (v) => {
+      let s = String(v ?? "");
+      if (/^[=+\-@]/.test(s)) s = "'" + s;
+      return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     };
 
-    const PRODUCT_CATEGORIES = ["Todos", "Lanches", "Salgados", "Bebidas", "Doces", "Frutas", "Outros"];
-
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyCoqy2H_FbnsdYUCPVEqgYOUyfTUidT844",
-      authDomain: "franquefood-b6cff.firebaseapp.com",
-      projectId: "franquefood-b6cff",
-      storageBucket: "franquefood-b6cff.firebasestorage.app",
-      messagingSenderId: "161209821495",
-      appId: "1:161209821495:web:d32cd115f85c81045a12b2",
-      measurementId: "G-ED11T4SVK8"
-    };
-
-    const LOCAL_DATA_KEY = `franque_food_pdv_v8_${TENANT_ID}`;
-    const REMEMBER_CASHIER_KEY = `franque_food_remember_cashier_v1_${TENANT_ID}`;
-    const SESSION_CASHIER_KEY = `franque_food_session_cashier_v1_${TENANT_ID}`;
-    const DOC_REF_PATH = ["lojas", TENANT_ID, "pdv", "main"];
-
-    function sanitizeStoreName(rawName) {
-      const str = String(rawName || "").trim();
-      if (!str) return TENANT_ID === DEFAULT_LOJA_ID ? "Franque Food" : TENANT_ID;
-      const lower = str.toLowerCase().replace(/[^a-z0-9]/g, "");
-      if (
-        /^https?:\/\//i.test(str) ||
-        str.startsWith("data:image") ||
-        str.includes("github.io") ||
-        lower.includes("githubiofranquefoodpdv") ||
-        lower.includes("appv2html")
-      ) {
-        return TENANT_ID === DEFAULT_LOJA_ID ? "Franque Food" : TENANT_ID;
-      }
-      return str.slice(0, 60);
+    function summarize(items, isCash) {
+      const subC = items.reduce((a, i) => a + toC(i.price) * i.qty, 0);
+      const cbC = isCash ? Math.round(subC * 0.1) : 0;
+      return { subtotal: fromC(subC), cashback: fromC(cbC), total: fromC(subC - cbC), totalC: subC - cbC };
     }
 
-    function normalizeText(str) {
-      return String(str || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .trim();
-    }
-
-    function inferCategory(name) {
-      const n = normalizeText(name);
-      if (n.includes("suco") || n.includes("agua") || n.includes("refri") || n.includes("cafe") || n.includes("leite") || n.includes("cha") || n.includes("bebida")) return "Bebidas";
-      if (n.includes("salgado") || n.includes("coxinha") || n.includes("esfiha") || n.includes("pao de queijo") || n.includes("pastel") || n.includes("empada")) return "Salgados";
-      if (n.includes("bolo") || n.includes("doce") || n.includes("chocolate") || n.includes("brigadeiro") || n.includes("pudim") || n.includes("biscoito") || n.includes("acai")) return "Doces";
-      if (n.includes("fruta") || n.includes("maca") || n.includes("banana") || n.includes("uva") || n.includes("melancia")) return "Frutas";
-      if (n.includes("lanche") || n.includes("sanduiche") || n.includes("misto") || n.includes("hamburguer") || n.includes("pizza") || n.includes("wrap")) return "Lanches";
-      return "Outros";
-    }
-
-    function hashPin(pinStr) {
-      const clean = String(pinStr || "").trim();
-      if (!clean) return "";
-      let h = 2166136261;
-      const salted = `ff_pin_${clean}_cantina`;
-      for (let i = 0; i < salted.length; i++) {
-        h ^= salted.charCodeAt(i);
-        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
-      }
-      return "h_" + (h >>> 0).toString(16);
-    }
-
-    function buildFooterFromName(storeName) {
-      return `${sanitizeStoreName(storeName)} - Alimentação Escolar ${EMOJI_UNICODE.urso}${EMOJI_UNICODE.maca}`;
-    }
-
-    let state = {
-      settings: {
-        storeName: TENANT_ID === DEFAULT_LOJA_ID ? "Franque Food" : TENANT_ID,
-        storeSubtitle: "Alimentação escolar • Caixa, Totem, Saldo, Fiado & Estoque",
-        receiptFooter: `Franque Food - Alimentação Escolar ${EMOJI_UNICODE.urso}${EMOJI_UNICODE.maca}`,
-        adminPasswordHash: hashPin("1234"),
-        primaryColor: "#f97316",
-        secondaryColor: "#059669",
-        logoUrl: ""
-      },
-      subscription: {
-        status: "ativo",
-        expiresAt: ""
-      },
-      products: [
-        { id: "p1", name: "Lanche Natural", category: "Lanches", price: 8.5, stock: 25, emoji: "\uD83E\uDD6A" },
-        { id: "p2", name: "Suco Natural", category: "Bebidas", price: 5.0, stock: 30, emoji: "\uD83E\uDDC3" },
-        { id: "p3", name: "Salgado Assado", category: "Salgados", price: 6.5, stock: 20, emoji: "\uD83E\uDD50" },
-        { id: "p4", name: "Fruta da Hora", category: "Frutas", price: 4.0, stock: 35, emoji: "\uD83C\uDF4E" },
-        { id: "p5", name: "Bolo Caseiro", category: "Doces", price: 5.5, stock: 15, emoji: "\uD83C\uDF70" },
-        { id: "p6", name: "Água Mineral", category: "Bebidas", price: 3.0, stock: 40, emoji: "\uD83D\uDCA7" }
-      ],
-      customers: [],
-      sales: [],
-      totemOrders: []
-    };
-
-    let tenantLocked = false;
-    let cashierUnlocked = false;
-    let selectedProductCategory = "Todos";
-    let selectedTotemCategory = "Todos";
-
-    let cart = [];
-    let totemCart = [];
-    let totemPayMode = "conta";
-    let verifiedTotemCustomerId = null;
-    let totemFailedAttempts = 0;
-    let totemLockUntil = 0;
-
-    let editingCustomerId = null;
-
-    let soundAlertEnabled = true;
-    let knownPendingTotemIds = new Set();
-    let initialSnapshotLoaded = false;
-
-    let lastReceiptText = "";
-    let lastCustomerPhone = "";
-    let activeConsumptionCustomerId = null;
-    let activeConsumptionText = "";
-    let activeConsumptionPhone = "";
-    let db = null;
-    let unsubscribeSnapshot = null;
-
-    function formatBRL(value) {
-      return Number(value || 0).toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL"
+    function takeStock(d, lines) {
+      return lines.map((l) => {
+        const p = d.products.find((x) => x.id === l.id);
+        const q = Math.floor(Number(l.qty));
+        if (!p) throw new UserError("Produto não encontrado.");
+        if (!(q > 0) || q > Number(p.stock || 0)) throw new UserError(`"${p.name}" sem estoque suficiente.`);
+        p.stock = Number(p.stock) - q;
+        return { id: p.id, name: p.name, price: Number(p.price), emoji: p.emoji || "", qty: q };
       });
     }
 
-    function generateAccountCode(index) {
-      return `ALUNO${String(index + 1).padStart(2, "0")}`;
-    }
-
-    function applyTenantBranding() {
-      const root = document.documentElement;
-      const primary = state.settings.primaryColor || "#f97316";
-      const secondary = state.settings.secondaryColor || "#059669";
-
-      root.style.setProperty("--brand-primary", primary);
-      root.style.setProperty("--brand-secondary", secondary);
-
-      const tenantTag = document.getElementById("tenantIdTag");
-      if (tenantTag) tenantTag.textContent = TENANT_ID;
-
-      const logoImg = document.getElementById("headerLogoImg");
-      const iconBox = document.getElementById("headerIcon");
-      const badgeEl = document.getElementById("headerBadgeEmoji");
-      const hasLogo = Boolean(state.settings.logoUrl);
-      if (hasLogo && logoImg && iconBox) {
-        logoImg.src = state.settings.logoUrl;
-        logoImg.classList.remove("hidden");
-        iconBox.classList.add("hidden");
-        if (badgeEl) badgeEl.classList.add("hidden");
-      } else if (logoImg && iconBox) {
-        logoImg.classList.add("hidden");
-        iconBox.classList.remove("hidden");
-        if (badgeEl) badgeEl.classList.remove("hidden");
+    function chargeCustomer(d, customerId, method, totalC) {
+      const c = d.customers.find((x) => x.id === customerId);
+      if (!c) throw new UserError("Cliente não encontrado.");
+      if (method === "Saldo Pré-pago") {
+        if (toC(c.balance) < totalC) throw new UserError("Saldo insuficiente.");
+        c.balance = fromC(toC(c.balance) - totalC);
+      } else if (method === "Fiado Mensal") {
+        const limit = Number.isFinite(Number(c.fiadoLimit)) ? Number(c.fiadoLimit) : DEFAULT_FIADO_LIMIT;
+        if (toC(c.debt) + totalC > toC(limit)) throw new UserError(`Limite de fiado excedido (limite ${formatBRL(limit)}, em aberto ${formatBRL(c.debt || 0)}).`);
+        c.debt = fromC(toC(c.debt) + totalC);
       }
-
-      const cleanName = sanitizeStoreName(state.settings.storeName);
-      document.title = `${cleanName} • Caixa & Totem`;
+      return c;
     }
 
-    function checkSubscriptionLock() {
-      const sub = state.subscription || {};
-      const today = new Date().toISOString().slice(0, 10);
-      const isSuspended = sub.status === "suspenso" || sub.status === "bloqueado";
-      const isExpired = Boolean(sub.expiresAt && today > sub.expiresAt);
-
-      tenantLocked = isSuspended || isExpired;
-
-      const modal = document.getElementById("tenantLockModal");
-      if (!modal) return tenantLocked;
-
-      if (!tenantLocked) {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-        return false;
-      }
-
-      const title = document.getElementById("lockTitle");
-      const msg = document.getElementById("lockMessage");
-      const btn = document.getElementById("lockWhatsAppBtn");
-      const emailEl = document.getElementById("lockSupportEmail");
-
-      const storeName = sanitizeStoreName(state.settings.storeName);
-      if (title) title.textContent = isSuspended ? "Acesso Pausado" : "Mensalidade Vencida";
-      if (msg) {
-        msg.textContent = `A loja "${storeName}" (${TENANT_ID}) está com pendência de assinatura${sub.expiresAt ? ` (vencimento: ${sub.expiresAt})` : ""}.`;
-      }
-      if (btn) {
-        const text = encodeURIComponent(`Olá! Preciso regularizar a assinatura da loja "${storeName}" (código: ${TENANT_ID}).`);
-        btn.href = `https://wa.me/${MASTER_WHATSAPP}?text=${text}`;
-      }
-      if (emailEl) emailEl.textContent = SUPPORT_EMAIL;
-
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      return true;
+    function nextOrderNumber(d) {
+      const k = dayKey();
+      const n = d.sales.filter((s) => s.createdAt && dayKey(new Date(s.createdAt)) === k).length + 1;
+      return String(n).padStart(3, "0");
     }
 
-    function normalizeState(rawData) {
-      const baseProducts = Array.isArray(rawData && rawData.products)
-        ? rawData.products.map((p) => ({
-            ...p,
-            category: p.category || inferCategory(p.name),
-            price: Number(p.price || 0),
-            stock: Number.isFinite(Number(p.stock)) ? Math.max(0, Math.floor(Number(p.stock))) : 20
-          }))
-        : state.products;
-
-      const baseCustomers = Array.isArray(rawData && rawData.customers)
-        ? rawData.customers.map((c, idx) => ({
-            ...c,
-            accountCode: (c.accountCode || generateAccountCode(idx)).toUpperCase(),
-            pinHash: c.pinHash || "",
-            allowFiadoTotem: c.allowFiadoTotem !== false
-          }))
-        : state.customers;
-
-      const rawSettings = (rawData && rawData.settings) || {};
-      const rawSub = (rawData && rawData.subscription) || {};
-      const cleanName = sanitizeStoreName(rawSettings.storeName);
-
-      const merged = {
-        ...state,
-        ...(rawData || {}),
-        settings: {
-          ...state.settings,
-          ...rawSettings,
-          storeName: cleanName,
-          adminPasswordHash: rawSettings.adminPasswordHash || hashPin("1234"),
-          primaryColor: rawSettings.primaryColor || "#f97316",
-          secondaryColor: rawSettings.secondaryColor || "#059669",
-          logoUrl: rawSettings.logoUrl || ""
-        },
-        subscription: {
-          ...state.subscription,
-          ...rawSub
-        },
-        products: baseProducts,
-        customers: baseCustomers,
-        sales: Array.isArray(rawData && rawData.sales) ? rawData.sales : state.sales,
-        totemOrders: Array.isArray(rawData && rawData.totemOrders) ? rawData.totemOrders : state.totemOrders
-      };
-      merged.settings.receiptFooter = buildFooterFromName(merged.settings.storeName);
-      return merged;
+    function addLedger(d, entry) {
+      d.ledger = d.ledger || [];
+      d.ledger.unshift({ id: "l_" + Date.now(), at: new Date().toISOString(), ...entry });
+      d.ledger = d.ledger.slice(0, 500);
     }
 
-    function getFilteredCashierProducts() {
-      const query = normalizeText(document.getElementById("productSearch")?.value || "");
-      return state.products.filter((p) => {
-        const cat = p.category || inferCategory(p.name);
-        if (selectedProductCategory !== "Todos" && cat !== selectedProductCategory) return false;
-        if (!query) return true;
-        return normalizeText(p.name).includes(query) || normalizeText(cat).includes(query);
-      });
-    }
-
-    function getFilteredTotemProducts() {
-      const query = normalizeText(document.getElementById("totemSearchInput")?.value || "");
-      return state.products.filter((p) => {
-        if (Number(p.stock || 0) <= 0) return false;
-        const cat = p.category || inferCategory(p.name);
-        if (selectedTotemCategory !== "Todos" && cat !== selectedTotemCategory) return false;
-        if (!query) return true;
-        return normalizeText(p.name).includes(query) || normalizeText(cat).includes(query);
-      });
-    }
-
-    window.onProductSearchInput = function onProductSearchInput() {
-      const input = document.getElementById("productSearch");
-      const clearBtn = document.getElementById("productSearchClearBtn");
-      if (clearBtn) clearBtn.classList.toggle("hidden", !input || !input.value);
-      renderProducts();
-    };
-
-    window.clearProductSearch = function clearProductSearch() {
-      const input = document.getElementById("productSearch");
-      const clearBtn = document.getElementById("productSearchClearBtn");
-      if (input) { input.value = ""; input.focus(); }
-      if (clearBtn) clearBtn.classList.add("hidden");
-      renderProducts();
-    };
-
-    window.handleProductSearchKeydown = function handleProductSearchKeydown(event) {
-      if (event.key === "Escape") { event.preventDefault(); window.clearProductSearch(); }
-      else if (event.key === "Enter") {
-        event.preventDefault();
-        const matches = getFilteredCashierProducts().filter((p) => Number(p.stock || 0) > 0);
-        if (matches.length > 0) { addToCart(matches[0].id); window.clearProductSearch(); }
-      }
-    };
-
-    window.selectProductCategory = function selectProductCategory(category) {
-      selectedProductCategory = category;
-      renderCategoryBars();
-      renderProducts();
-    };
-
-    window.onTotemSearchInput = function onTotemSearchInput() {
-      const input = document.getElementById("totemSearchInput");
-      const clearBtn = document.getElementById("totemSearchClearBtn");
-      if (clearBtn) clearBtn.classList.toggle("hidden", !input || !input.value);
-      renderTotemProducts();
-    };
-
-    window.clearTotemSearch = function clearTotemSearch() {
-      const input = document.getElementById("totemSearchInput");
-      const clearBtn = document.getElementById("totemSearchClearBtn");
-      if (input) { input.value = ""; input.focus(); }
-      if (clearBtn) clearBtn.classList.add("hidden");
-      renderTotemProducts();
-    };
-
-    window.handleTotemSearchKeydown = function handleTotemSearchKeydown(event) {
-      if (event.key === "Escape") { event.preventDefault(); window.clearTotemSearch(); }
-      else if (event.key === "Enter") {
-        event.preventDefault();
-        const matches = getFilteredTotemProducts();
-        if (matches.length > 0) { window.addToTotemCart(matches[0].id); window.clearTotemSearch(); }
-      }
-    };
-
-    window.selectTotemCategory = function selectTotemCategory(category) {
-      selectedTotemCategory = category;
-      renderCategoryBars();
-      renderTotemProducts();
-    };
-
-    function renderCategoryBars() {
-      const cashierBar = document.getElementById("productCategoryBar");
-      if (cashierBar) {
-        cashierBar.innerHTML = PRODUCT_CATEGORIES.map((cat) => {
-          const active = selectedProductCategory === cat;
-          return `<button type="button" onclick="selectProductCategory('${cat}')" class="px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer transition border ${active ? "bg-orange-500 text-white border-orange-600 shadow-2xs" : "bg-[#fffdf9] text-stone-700 border-orange-200 hover:bg-orange-100"}">${cat}</button>`;
-        }).join("");
-      }
-      const totemBar = document.getElementById("totemCategoryBar");
-      if (totemBar) {
-        totemBar.innerHTML = PRODUCT_CATEGORIES.map((cat) => {
-          const active = selectedTotemCategory === cat;
-          return `<button type="button" onclick="selectTotemCategory('${cat}')" class="px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition border ${active ? "bg-emerald-600 text-white border-emerald-700 shadow-2xs" : "bg-[#fffdf9] text-stone-700 border-orange-200 hover:bg-emerald-50"}">${cat}</button>`;
-        }).join("");
-      }
-    }
-
-    function evaluateInitialCashierAuth() {
-      if (IS_TOTEM_MODE) { cashierUnlocked = false; return; }
-      const expectedHash = state.settings.adminPasswordHash || hashPin("1234");
-      const remembered = localStorage.getItem(REMEMBER_CASHIER_KEY);
-      const sessionAuth = sessionStorage.getItem(SESSION_CASHIER_KEY);
-      cashierUnlocked = (remembered === expectedHash || sessionAuth === expectedHash);
-    }
-
-    function applyCashierLockUI() {
-      if (IS_TOTEM_MODE) return;
-      const lockScreen = document.getElementById("cashierLockScreen");
-      const protectedContent = document.getElementById("cashierProtectedContent");
-      const lockBtn = document.getElementById("lockCashierBtn");
-      if (cashierUnlocked) {
-        lockScreen?.classList.add("hidden");
-        protectedContent?.classList.remove("hidden");
-        lockBtn?.classList.remove("hidden");
-      } else {
-        protectedContent?.classList.add("hidden");
-        lockBtn?.classList.add("hidden");
-        lockScreen?.classList.remove("hidden");
-      }
-    }
-
-    window.unlockCashier = function unlockCashier(event) {
-      if (event) event.preventDefault();
-      if (tenantLocked) return;
-      const input = document.getElementById("adminUnlockPassword");
-      const rememberCheck = document.getElementById("rememberCashierDevice");
-      const errEl = document.getElementById("cashierLockError");
-      const typed = (input ? input.value : "").trim();
-      const expectedHash = state.settings.adminPasswordHash || hashPin("1234");
-
-      if (!typed || hashPin(typed) !== expectedHash) {
-        if (errEl) { errEl.textContent = "Senha incorreta. Tente novamente."; errEl.classList.remove("hidden"); }
-        if (input) { input.value = ""; input.focus(); }
-        return;
-      }
-      if (errEl) errEl.classList.add("hidden");
-      if (input) input.value = "";
-      cashierUnlocked = true;
-      sessionStorage.setItem(SESSION_CASHIER_KEY, expectedHash);
-      if (rememberCheck && rememberCheck.checked) localStorage.setItem(REMEMBER_CASHIER_KEY, expectedHash);
-      else localStorage.removeItem(REMEMBER_CASHIER_KEY);
-      applyCashierLockUI();
-      renderAll();
-    };
-
-    window.lockCashier = function lockCashier() {
-      cashierUnlocked = false;
-      sessionStorage.removeItem(SESSION_CASHIER_KEY);
-      localStorage.removeItem(REMEMBER_CASHIER_KEY);
-      document.getElementById("cashierLockError")?.classList.add("hidden");
-      applyCashierLockUI();
-    };
-
-    window.updateAdminPassword = async function updateAdminPassword() {
-      if (tenantLocked) return;
-      const input = document.getElementById("cfgNewAdminPassword");
-      const newPass = (input ? input.value : "").trim();
-      if (newPass.length < 4) return alert("Digite uma nova senha com pelo menos 4 caracteres.");
-      const newHash = hashPin(newPass);
-      state.settings.adminPasswordHash = newHash;
-      if (localStorage.getItem(REMEMBER_CASHIER_KEY)) localStorage.setItem(REMEMBER_CASHIER_KEY, newHash);
-      sessionStorage.setItem(SESSION_CASHIER_KEY, newHash);
-      if (input) input.value = "";
-      await persistState(true);
-      alert("Senha do modo Caixa atualizada com sucesso!");
-    };
-
-    function playNewOrderChime() {
-      if (!soundAlertEnabled || IS_TOTEM_MODE) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        [587.33, 880].forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-          gain.gain.setValueAtTime(0.18, now + idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(now + idx * 0.16); osc.stop(now + idx * 0.16 + 0.36);
-        });
-      } catch (e) {}
-    }
-
-    window.toggleSoundAlert = function toggleSoundAlert() {
-      soundAlertEnabled = !soundAlertEnabled;
-      const btn = document.getElementById("soundToggleBtn");
-      if (btn) {
-        btn.textContent = soundAlertEnabled ? "Alerta Sonoro: Ativo" : "Alerta Sonoro: Mudo";
-        btn.className = "px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition " + (soundAlertEnabled ? "bg-emerald-100 text-emerald-900 hover:bg-emerald-200" : "bg-orange-100 text-orange-950 hover:bg-orange-200");
-      }
-      if (soundAlertEnabled) playNewOrderChime();
-    };
-
-    function checkNewTotemOrdersAlert() {
-      if (IS_TOTEM_MODE) return;
-      const pending = (state.totemOrders || []).filter((o) => o.status === "pending");
-      let hasBrandNew = false;
-      pending.forEach((o) => {
-        if (!knownPendingTotemIds.has(o.id)) {
-          if (initialSnapshotLoaded) hasBrandNew = true;
-          knownPendingTotemIds.add(o.id);
-        }
-      });
-      if (hasBrandNew) playNewOrderChime();
-    }
-
-    function logCloud(msg) {
-      const el = document.getElementById("cloudLog");
-      if (!el) return;
-      const time = new Date().toLocaleTimeString("pt-BR");
-      el.textContent = `[${time}] ${msg}\n` + el.textContent;
-    }
-
-    function setCloudBadge(status, type = "warn") {
-      const el = document.getElementById("cloudStatusBadge");
-      const totemEl = document.getElementById("totemCloudBadge");
-      if (totemEl) totemEl.textContent = type === "ok" ? "Totem Conectado" : status;
-      if (!el) return;
-      el.textContent = status;
-      el.className = "px-3 py-1.5 rounded-full text-xs font-extrabold border shadow-2xs ";
-      if (type === "ok") el.className += "bg-emerald-100 text-emerald-900 border-emerald-300";
-      else if (type === "err") el.className += "bg-orange-900 text-[#fffaf0] border-orange-700";
-      else el.className += "bg-[#fffaf0] text-orange-800 border-orange-200";
-    }
-
-    function saveLocal() { localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(state)); }
-
-    function loadLocal() {
-      try {
-        const raw = localStorage.getItem(LOCAL_DATA_KEY);
-        if (!raw) return;
-        state = normalizeState(JSON.parse(raw));
-      } catch (e) {}
-    }
-
-    async function persistState(pushToCloud = true) {
-      if (tenantLocked) { checkSubscriptionLock(); return; }
-      state.settings.storeName = sanitizeStoreName(state.settings.storeName);
-      state.settings.receiptFooter = buildFooterFromName(state.settings.storeName);
-      saveLocal();
-      renderAll();
-      if (!pushToCloud || !db) return;
-      try {
-        await setDoc(doc(db, ...DOC_REF_PATH), { ...state, updatedAt: new Date().toISOString() }, { merge: true });
-        logCloud(`Dados da loja "${TENANT_ID}" sincronizados com o Firestore.`);
-      } catch (err) {
-        logCloud(`Erro ao salvar na nuvem: ${err.message}`);
-        setCloudBadge("Erro ao salvar", "err");
-      }
-    }
-
-    window.connectCloud = async function connectCloud(force = false) {
-      try {
-        setCloudBadge("Conectando...", "warn");
-        if (force && typeof unsubscribeSnapshot === "function") { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
-        const app = initializeApp(DEFAULT_FIREBASE_CONFIG, force ? `pdv_${TENANT_ID}_${Date.now()}` : `pdv_${TENANT_ID}`);
-        db = getFirestore(app);
+    // Aplica uma alteração sobre o dado MAIS RECENTE da nuvem, de forma atômica.
+    async function mutate(fn) {
+      if (tenantLocked) { checkSubscriptionLock(); throw new UserError("Assinatura pendente."); }
+      let out;
+      if (db) {
         const ref = doc(db, ...DOC_REF_PATH);
-
-        const snap = await getDoc(ref);
-        if (snap.exists()) {
-          state = normalizeState(snap.data());
-          saveLocal();
-          evaluateInitialCashierAuth();
-          checkNewTotemOrdersAlert();
-          initialSnapshotLoaded = true;
-          renderAll();
-          logCloud(`Loja "${TENANT_ID}" carregada do Firestore.`);
-        } else {
-          await setDoc(ref, { ...state, updatedAt: new Date().toISOString() });
-          initialSnapshotLoaded = true;
-          logCloud(`Documento inicial criado para "${TENANT_ID}".`);
+        try {
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(ref);
+            const draft = normalizeState(snap.exists() ? snap.data() : state);
+            fn(draft);
+            draft.updatedAt = new Date().toISOString();
+            tx.set(ref, draft);
+            out = draft;
+          });
+        } catch (err) {
+          if (err instanceof UserError) throw err;
+          logCloud(`Erro na transação: ${err.message}`);
+          setCloudBadge("Erro ao salvar", "err");
+          throw new UserError("Sem conexão com a nuvem. Tente novamente.");
         }
-
-        setCloudBadge("Nuvem Conectada", "ok");
-        unsubscribeSnapshot = onSnapshot(ref, (docSnap) => {
-          if (!docSnap.exists()) return;
-          state = normalizeState(docSnap.data());
-          saveLocal();
-          evaluateInitialCashierAuth();
-          checkNewTotemOrdersAlert();
-          initialSnapshotLoaded = true;
-          renderAll();
-          setCloudBadge("Nuvem Conectada", "ok");
-        }, (err) => {
-          logCloud(`Erro de conexão Firestore: ${err.message}`);
-          setCloudBadge("Sem conexão nuvem", "err");
-        });
-      } catch (err) {
-        logCloud(`Falha ao inicializar Firebase: ${err.message}`);
-        setCloudBadge("Offline / Local", "err");
-      }
-    };
-
-    window.syncLocalToCloud = async function syncLocalToCloud() {
-      if (!db) await window.connectCloud(true);
-      await persistState(true);
-    };
-
-    function getTotemUrl() {
-      const url = new URL(window.location.href);
-      url.searchParams.set("loja", TENANT_ID);
-      url.searchParams.set("modo", "totem");
-      return url.toString();
-    }
-
-    window.openTotemWindow = function openTotemWindow() { window.open(getTotemUrl(), "_blank", "noopener,noreferrer"); };
-
-    window.copyTotemLink = async function copyTotemLink() {
-      try { await navigator.clipboard.writeText(getTotemUrl()); alert("Link do Totem copiado!"); }
-      catch { alert("Link do Totem: " + getTotemUrl()); }
-    };
-
-    function compressImageFileToDataUrl(file, maxSize = 360, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("Falha ao ler arquivo."));
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => reject(new Error("Imagem inválida."));
-          img.onload = () => {
-            const ratio = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(img.width * ratio));
-            canvas.height = Math.max(1, Math.round(img.height * ratio));
-            const ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    window.handleLogoFileUpload = async function handleLogoFileUpload(event) {
-      const file = event?.target?.files?.[0];
-      if (!file) return;
-      const statusEl = document.getElementById("cfgLogoStatus");
-      try {
-        if (statusEl) statusEl.textContent = "Comprimindo JPG...";
-        const compressed = await compressImageFileToDataUrl(file, 360, 0.78);
-        if (compressed.length > 550000) {
-          throw new Error("Imagem muito grande mesmo após compressão. Escolha um JPG menor.");
-        }
-        state.settings.logoUrl = compressed;
-        const logoInput = document.getElementById("cfgLogoUrl");
-        if (logoInput) logoInput.value = compressed;
-        applyTenantBranding();
-        await persistState(true);
-        if (statusEl) statusEl.textContent = `JPG "${file.name}" aplicado e salvo no PDV.`;
-      } catch (err) {
-        if (statusEl) statusEl.textContent = err.message;
-        alert(err.message);
-      } finally {
-        event.target.value = "";
-      }
-    };
-
-    window.clearLogoImage = async function clearLogoImage() {
-      state.settings.logoUrl = "";
-      const logoInput = document.getElementById("cfgLogoUrl");
-      if (logoInput) logoInput.value = "";
-      const statusEl = document.getElementById("cfgLogoStatus");
-      if (statusEl) statusEl.textContent = "Logo removida (usando ícone padrão).";
-      applyTenantBranding();
-      await persistState(true);
-    };
-
-    window.saveStoreSettings = async function saveStoreSettings() {
-      if (tenantLocked) return;
-      const nameInput = sanitizeStoreName(document.getElementById("cfgStoreName")?.value || "");
-      const subInput = (document.getElementById("cfgStoreSubtitle")?.value || "").trim();
-      const rawLogo = (document.getElementById("cfgLogoUrl")?.value || "").trim();
-      const primInput = document.getElementById("cfgPrimaryColor")?.value;
-      const secInput = document.getElementById("cfgSecondaryColor")?.value;
-
-      const validLogo = (rawLogo.startsWith("data:image/") || /^https?:\/\//i.test(rawLogo))
-        ? rawLogo
-        : (state.settings.logoUrl || "");
-
-      state.settings.storeName = nameInput;
-      if (subInput) state.settings.storeSubtitle = subInput;
-      state.settings.logoUrl = validLogo;
-      if (primInput) state.settings.primaryColor = primInput;
-      if (secInput) state.settings.secondaryColor = secInput;
-      state.settings.receiptFooter = buildFooterFromName(state.settings.storeName);
-
-      await persistState(true);
-      alert("Identidade visual salva com sucesso!");
-    };
-
-    window.switchTab = function switchTab(tabName) {
-      if (!IS_TOTEM_MODE && !cashierUnlocked) { applyCashierLockUI(); return; }
-      const views = ["pdv", "reports", "customers", "products", "config"];
-      views.forEach((v) => {
-        const viewEl = document.getElementById(`view-${v}`);
-        const btnEl = document.getElementById(`tab-${v}`);
-        if (viewEl) viewEl.classList.toggle("hidden", v !== tabName);
-        if (btnEl) {
-          btnEl.className = "tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer transition " + (
-            v === tabName ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white font-extrabold shadow-sm" : "text-stone-700 font-bold hover:bg-orange-100/80 hover:text-orange-900"
-          );
-        }
-      });
-      if (tabName === "reports") renderReports();
-    };
-
-    window.selectTotemPaymentMode = function selectTotemPaymentMode(mode) {
-      totemPayMode = mode;
-      const btnConta = document.getElementById("totemPayBtn-conta");
-      const btnBalcao = document.getElementById("totemPayBtn-balcao");
-      const studentBox = document.getElementById("totemStudentAuthBox");
-      const counterBox = document.getElementById("totemCounterPayBox");
-      if (mode === "conta") {
-        btnConta.className = "p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left cursor-pointer transition";
-        btnBalcao.className = "p-3 rounded-2xl border border-orange-200 bg-[#fffdf9] text-left cursor-pointer transition";
-        studentBox.classList.remove("hidden"); counterBox.classList.add("hidden");
       } else {
-        btnBalcao.className = "p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left cursor-pointer transition";
-        btnConta.className = "p-3 rounded-2xl border border-orange-200 bg-[#fffdf9] text-left cursor-pointer transition";
-        counterBox.classList.remove("hidden"); studentBox.classList.add("hidden");
+        out = normalizeState(JSON.parse(JSON.stringify(state)));
+        fn(out);
       }
-      renderTotemCart();
-    };
+      state = out; saveLocal(); renderAll();
+    }
 
-    window.verifyTotemStudentPin = function verifyTotemStudentPin() {
-      const errEl = document.getElementById("totemAuthErrorMsg");
-      const now = Date.now();
-      if (now < totemLockUntil) {
-        errEl.textContent = `Muitas tentativas. Aguarde ${Math.ceil((totemLockUntil - now) / 1000)}s.`;
-        errEl.classList.remove("hidden"); return;
-      }
-      const codeInput = (document.getElementById("totemAccountCode").value || "").trim().toUpperCase();
-      const pinInput = (document.getElementById("totemAccountPin").value || "").trim();
-      if (!codeInput || pinInput.length !== 4) {
-        errEl.textContent = "Informe o Código da Conta e o PIN de 4 dígitos.";
-        errEl.classList.remove("hidden"); return;
-      }
-      const candidate = state.customers.find((c) => (c.accountCode || "").toUpperCase() === codeInput);
-      if (!candidate || !candidate.pinHash || candidate.pinHash !== hashPin(pinInput)) {
-        totemFailedAttempts += 1;
-        document.getElementById("totemAccountPin").value = "";
-        if (totemFailedAttempts >= 3) { totemLockUntil = Date.now() + 30000; totemFailedAttempts = 0; errEl.textContent = "Bloqueado por 30s."; }
-        else errEl.textContent = "Código ou PIN incorreto.";
-        errEl.classList.remove("hidden"); return;
-      }
-      totemFailedAttempts = 0; errEl.classList.add("hidden");
-      verifiedTotemCustomerId = candidate.id;
-      document.getElementById("totemAccountPin").value = "";
-      document.getElementById("totemAuthFormArea").classList.add("hidden");
-      document.getElementById("totemVerifiedStudentCard").classList.remove("hidden");
-      document.getElementById("totemAuthStatusTag").textContent = "Conta Verificada";
-      document.getElementById("totemAuthStatusTag").className = "text-[11px] font-extrabold text-emerald-700";
-      document.getElementById("totemVerifiedStudentName").textContent = `${EMOJI_UNICODE.usuario} ${candidate.name} (${candidate.accountCode})`;
-      document.getElementById("totemVerifiedStudentBalance").textContent = `Saldo disponível: ${formatBRL(candidate.balance)}`;
-    };
+'''
+rep("    function generateAccountCode(index) {", HELPERS + "    function generateAccountCode(index) {")
 
-    window.logoutTotemStudent = function logoutTotemStudent() {
-      verifiedTotemCustomerId = null;
-      document.getElementById("totemAccountCode").value = "";
-      document.getElementById("totemAccountPin").value = "";
-      document.getElementById("totemAuthErrorMsg").classList.add("hidden");
-      document.getElementById("totemAuthFormArea").classList.remove("hidden");
-      document.getElementById("totemVerifiedStudentCard").classList.add("hidden");
-      document.getElementById("totemAuthStatusTag").textContent = "Bloqueado";
-      document.getElementById("totemAuthStatusTag").className = "text-[11px] font-bold text-stone-500";
-    };
+# 3) normalizeState, fuso horário, placeholders
+rep('allowFiadoTotem: c.allowFiadoTotem !== false',
+    'allowFiadoTotem: c.allowFiadoTotem !== false,\n            fiadoLimit: (c.fiadoLimit !== null && c.fiadoLimit !== "" && Number.isFinite(Number(c.fiadoLimit))) ? Number(c.fiadoLimit) : DEFAULT_FIADO_LIMIT')
+rep('rawData.totemOrders : state.totemOrders',
+    'rawData.totemOrders : state.totemOrders,\n        ledger: Array.isArray(rawData && rawData.ledger) ? rawData.ledger : []')
+rep("const today = new Date().toISOString().slice(0, 10);", "const today = dayKey();")
+rep('placeholder="Digite a senha (padrão: 1234)"', 'placeholder="Digite a senha"')
+rep('placeholder="Digite a nova senha (padrão atual: 1234)"', 'placeholder="Digite a nova senha"')
 
-    window.addToTotemCart = function addToTotemCart(productId) {
-      const prod = state.products.find((p) => p.id === productId);
-      if (!prod || Number(prod.stock || 0) <= 0) return;
-      const existing = totemCart.find((i) => i.id === productId);
-      if ((existing ? existing.qty : 0) + 1 > Number(prod.stock || 0)) return alert("Quantidade máxima atingida.");
-      if (existing) existing.qty += 1;
-      else totemCart.push({ id: prod.id, name: prod.name, price: Number(prod.price), emoji: prod.emoji || "", qty: 1 });
-      renderTotemCart();
-    };
-
-    window.changeTotemCartQty = function changeTotemCartQty(productId, delta) {
-      const item = totemCart.find((i) => i.id === productId);
-      const prod = state.products.find((p) => p.id === productId);
-      if (!item) return;
-      if (delta > 0 && prod && item.qty + delta > Number(prod.stock || 0)) return;
-      item.qty += delta;
-      if (item.qty <= 0) totemCart = totemCart.filter((i) => i.id !== productId);
-      renderTotemCart();
-    };
-
-    window.clearTotemCart = function clearTotemCart() { totemCart = []; renderTotemCart(); };
-
-    function getTotemSummary() {
-      const subtotal = totemCart.reduce((acc, i) => acc + i.price * i.qty, 0);
+# 4) resumos em centavos
+rep_re(r"    function getTotemSummary\(\) \{.*?\n    \}\n", r'''    function getTotemSummary() {
       const guestMethod = document.getElementById("totemGuestMethod")?.value || "";
-      const isCash = totemPayMode === "balcao" && guestMethod.includes("Dinheiro");
-      const cashback = isCash ? Number((subtotal * 0.1).toFixed(2)) : 0;
-      return { subtotal, cashback, total: Number((subtotal - cashback).toFixed(2)) };
+      const s = summarize(totemCart, totemPayMode === "balcao" && guestMethod.includes("Dinheiro"));
+      return { subtotal: s.subtotal, cashback: s.cashback, total: s.total };
     }
-
-    function renderTotemCart() {
-      const container = document.getElementById("totemCartItems");
-      const badge = document.getElementById("totemCartCount");
-      if (!container) return;
-      const totalQty = totemCart.reduce((acc, i) => acc + i.qty, 0);
-      badge.textContent = `${totalQty} ${totalQty === 1 ? "item" : "itens"}`;
-      container.innerHTML = totemCart.length === 0
-        ? `<p class="text-stone-400 text-center py-8">Toque em um produto ao lado para começar</p>`
-        : totemCart.map((item) => `
-            <div class="flex items-center justify-between gap-2 bg-[#fffaf0] px-3 py-2.5 rounded-xl border border-orange-200/80">
-              <div><span class="font-bold text-stone-900">${item.emoji ? item.emoji + " " : ""}${item.name}</span><div class="text-xs text-stone-600">${item.qty}x ${formatBRL(item.price)}</div></div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="changeTotemCartQty('${item.id}', -1)" class="w-8 h-8 rounded-xl bg-orange-100 border border-orange-200 font-extrabold text-orange-950 hover:bg-orange-200 cursor-pointer">-</button>
-                <span class="w-5 text-center font-extrabold text-stone-900">${item.qty}</span>
-                <button type="button" onclick="changeTotemCartQty('${item.id}', 1)" class="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 font-extrabold text-emerald-900 hover:bg-emerald-200 cursor-pointer">+</button>
-              </div>
-            </div>
-          `).join("");
-      const { subtotal, cashback, total } = getTotemSummary();
-      document.getElementById("totemSubtotal").textContent = formatBRL(subtotal);
-      const cbRow = document.getElementById("totemCashbackRow");
-      if (cashback > 0) { cbRow.classList.remove("hidden"); document.getElementById("totemCashback").textContent = `- ${formatBRL(cashback)}`; }
-      else cbRow.classList.add("hidden");
-      document.getElementById("totemTotal").textContent = formatBRL(total);
-    }
-
-    function renderTotemProducts() {
-      const grid = document.getElementById("totemProductGrid");
-      if (!grid) return;
-      const available = getFilteredTotemProducts();
-      grid.innerHTML = available.length === 0
-        ? `<p class="col-span-full text-center text-stone-400 py-10">Nenhum item encontrado.</p>`
-        : available.map((p) => `
-            <button type="button" onclick="addToTotemCart('${p.id}')" class="group text-left p-4 rounded-2xl border border-orange-200/90 bg-[#fffdf9] hover:border-emerald-500 hover:bg-emerald-50/40 hover:shadow-md active:scale-98 transition cursor-pointer">
-              <div class="w-12 h-12 rounded-2xl bg-orange-100/90 group-hover:bg-emerald-100 flex items-center justify-center text-3xl mb-2.5 transition">${p.emoji || EMOJI_UNICODE.maca}</div>
-              <div class="font-extrabold text-stone-900 text-sm sm:text-base leading-snug">${p.name}</div>
-              <div class="text-base font-extrabold text-emerald-700 mt-1">${formatBRL(p.price)}</div>
-            </button>
-          `).join("");
-    }
-
-    window.submitTotemOrder = async function submitTotemOrder() {
-      if (tenantLocked) return checkSubscriptionLock();
-      if (totemCart.length === 0) return alert("Escolha pelo menos um item.");
-      for (const item of totemCart) {
-        const prod = state.products.find((p) => p.id === item.id);
-        if (!prod || item.qty > Number(prod.stock || 0)) return alert(`"${item.name}" esgotou.`);
-      }
-      const { subtotal, cashback, total } = getTotemSummary();
-      let customer = null, customerName = "", method = "", paidOnline = false;
-      if (totemPayMode === "conta") {
-        if (!verifiedTotemCustomerId) return alert("Verifique Código e PIN.");
-        customer = state.customers.find((c) => c.id === verifiedTotemCustomerId);
-        if (!customer) return alert("Conta não encontrada.");
-        method = document.getElementById("totemAccountChargeType").value;
-        customerName = customer.name;
-        if (method === "Saldo Pré-pago") {
-          if (Number(customer.balance || 0) < total) return alert("Saldo insuficiente.");
-          customer.balance = Number((Number(customer.balance) - total).toFixed(2));
-        } else {
-          customer.debt = Number(((Number(customer.debt) || 0) + total).toFixed(2));
-        }
-        paidOnline = true;
-      } else {
-        const guest = (document.getElementById("totemGuestName").value || "").trim();
-        if (!guest) return alert("Informe seu nome.");
-        customerName = guest; method = document.getElementById("totemGuestMethod").value; paidOnline = false;
-      }
-      totemCart.forEach((item) => {
-        const prod = state.products.find((p) => p.id === item.id);
-        if (prod) prod.stock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 0));
-      });
-      const nowIso = new Date().toISOString();
-      const orderNumber = String((state.sales.length + state.totemOrders.length + 1)).padStart(3, "0");
-      const saleRecord = { id: "s_" + Date.now(), orderNumber, origin: "Totem", createdAt: nowIso, dateStr: new Date(nowIso).toLocaleString("pt-BR"), customerId: customer ? customer.id : "", customerName, method, items: totemCart.map((i) => ({ ...i })), subtotal, cashback, total };
-      const totemTicket = { id: "t_" + Date.now(), saleId: saleRecord.id, orderNumber, status: "pending", createdAt: nowIso, timeStr: new Date(nowIso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), customerId: customer ? customer.id : "", customerName, method, paidOnline, items: totemCart.map((i) => ({ ...i })), total };
-      state.sales.unshift(saleRecord); state.totemOrders.unshift(totemTicket);
-      totemCart = []; window.logoutTotemStudent(); document.getElementById("totemGuestName").value = ""; renderTotemCart();
-      const inlineNotice = document.getElementById("totemInlineSentNotice");
-      document.getElementById("totemInlineCheckEmoji").textContent = EMOJI_UNICODE.verificar;
-      document.getElementById("totemInlineSentDetails").textContent = `Senha #${orderNumber} • ${customerName} • Total: ${formatBRL(total)}`;
-      inlineNotice.classList.remove("hidden");
-      await persistState(true);
-    };
-
-    window.resetTotemSession = function resetTotemSession() {
-      document.getElementById("totemInlineSentNotice")?.classList.add("hidden");
-      window.logoutTotemStudent();
-    };
-
-    function renderTotemQueueInCashier() {
-      if (IS_TOTEM_MODE) return;
-      const section = document.getElementById("totemIncomingQueueSection");
-      const grid = document.getElementById("totemIncomingOrdersGrid");
-      const countEl = document.getElementById("totemQueueCount");
-      if (!section || !grid) return;
-      const pending = (state.totemOrders || []).filter((o) => o.status === "pending");
-      if (pending.length === 0) { section.classList.add("hidden"); return; }
-      section.classList.remove("hidden");
-      countEl.textContent = `${pending.length} aguardando`;
-      grid.innerHTML = pending.map((order) => `
-        <div class="rounded-2xl bg-[#fffdf9] border border-emerald-300 p-3.5 shadow-xs space-y-2">
-          <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-sm text-stone-900">Senha #${order.orderNumber || "---"} • ${order.customerName}</span><span class="text-xs font-bold text-stone-500">${order.timeStr || ""}</span></div>
-          <p class="text-xs text-stone-700 font-medium">${(order.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ")}</p>
-          <div class="flex items-center justify-between pt-1 border-t border-orange-100">
-            <strong class="text-sm font-extrabold text-emerald-700">${formatBRL(order.total)}</strong>
-            <div class="flex gap-1.5">
-              <button onclick="sendTotemOrderReceiptWhatsApp('${order.saleId}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-950 text-xs font-extrabold cursor-pointer">Recibo</button>
-              <button onclick="completeTotemOrder('${order.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">Entregue</button>
-            </div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    window.sendTotemOrderReceiptWhatsApp = function sendTotemOrderReceiptWhatsApp(saleId) {
-      const sale = state.sales.find((s) => s.id === saleId);
-      if (!sale) return;
-      const customer = state.customers.find((c) => c.id === sale.customerId);
-      const phone = customer && customer.phone ? customer.phone.replace(/\D/g, "") : "";
-      const receiptText = buildReceiptText(sale);
-      lastCustomerPhone = phone; lastReceiptText = receiptText;
-      document.getElementById("receiptPreview").textContent = receiptText;
-      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(receiptText)}` : `https://wa.me/?text=${encodeURIComponent(receiptText)}`, "_blank", "noopener,noreferrer");
-    };
-
-    window.completeTotemOrder = async function completeTotemOrder(orderId) {
-      const target = (state.totemOrders || []).find((o) => o.id === orderId);
-      if (!target) return;
-      target.status = "delivered"; target.deliveredAt = new Date().toISOString();
-      await persistState(true);
-    };
-
-    function addToCart(productId) {
-      const prod = state.products.find((p) => p.id === productId);
-      if (!prod || Number(prod.stock || 0) <= 0) return alert("Sem estoque.");
-      const existing = cart.find((item) => item.id === productId);
-      if ((existing ? existing.qty : 0) + 1 > Number(prod.stock || 0)) return alert("Estoque máximo atingido.");
-      if (existing) existing.qty += 1;
-      else cart.push({ id: prod.id, name: prod.name, price: Number(prod.price), emoji: prod.emoji || "", qty: 1 });
-      renderCart();
-    }
-    window.addToCart = addToCart;
-
-    window.changeCartQty = function changeCartQty(productId, delta) {
-      const item = cart.find((i) => i.id === productId);
-      const prod = state.products.find((p) => p.id === productId);
-      if (!item) return;
-      if (delta > 0 && prod && item.qty + delta > Number(prod.stock || 0)) return alert("Estoque máximo atingido.");
-      item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter((i) => i.id !== productId);
-      renderCart();
-    };
-
-    window.clearCart = function clearCart() { cart = []; renderCart(); };
-
-    function getCartSummary() {
-      const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+''')
+rep_re(r"    function getCartSummary\(\) \{.*?\n    \}\n", r'''    function getCartSummary() {
       const method = document.getElementById("salePaymentMethod")?.value || "";
-      const cashback = method.includes("Dinheiro") ? Number((subtotal * 0.1).toFixed(2)) : 0;
-      return { subtotal, cashback, total: Number((subtotal - cashback).toFixed(2)), method };
+      const s = summarize(cart, method.includes("Dinheiro"));
+      return { subtotal: s.subtotal, cashback: s.cashback, total: s.total, method };
     }
+''')
 
-    window.renderCustomerHelper = function renderCustomerHelper() {
-      const box = document.getElementById("selectedCustomerInfo");
-      const custId = document.getElementById("saleCustomerSelect")?.value;
-      if (!box) return;
-      if (!custId) { box.classList.add("hidden"); return; }
-      const cust = state.customers.find((c) => c.id === custId);
-      if (!cust) return box.classList.add("hidden");
-      box.classList.remove("hidden");
-      box.innerHTML = `<span><strong>${cust.name}</strong> (${cust.accountCode})</span><span>Saldo: <strong class="text-emerald-700">${formatBRL(cust.balance)}</strong> • Fiado: <strong class="text-orange-800">${formatBRL(cust.debt || 0)}</strong></span>`;
-    };
-
-    function renderCart() {
-      const container = document.getElementById("cartItems");
-      const badge = document.getElementById("cartCountBadge");
-      if (!container) return;
-      const totalQty = cart.reduce((acc, i) => acc + i.qty, 0);
-      if (badge) badge.textContent = `${totalQty} ${totalQty === 1 ? "item" : "itens"}`;
-      container.innerHTML = cart.length === 0
-        ? `<p class="text-stone-400 text-center py-8">Nenhum item na comanda</p>`
-        : cart.map((item) => `
-            <div class="flex items-center justify-between gap-2 bg-[#fffaf0] px-3 py-2 rounded-xl border border-orange-200/70">
-              <div><span class="font-bold text-stone-900">${item.emoji ? item.emoji + " " : ""}${item.name}</span><div class="text-xs text-stone-600">${item.qty}x ${formatBRL(item.price)}</div></div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-orange-100 font-extrabold cursor-pointer">-</button>
-                <span class="w-5 text-center font-extrabold">${item.qty}</span>
-                <button onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-100 font-extrabold cursor-pointer">+</button>
-              </div>
-            </div>
-          `).join("");
-      const { subtotal, cashback, total } = getCartSummary();
-      document.getElementById("cartSubtotal").textContent = formatBRL(subtotal);
-      const cbRow = document.getElementById("cashbackRow");
-      if (cashback > 0) { cbRow.classList.remove("hidden"); document.getElementById("cartCashback").textContent = `- ${formatBRL(cashback)}`; }
-      else cbRow.classList.add("hidden");
-      document.getElementById("cartTotal").textContent = formatBRL(total);
-    }
-
-    function buildReceiptText(sale) {
-      const customer = state.customers.find((c) => c.id === sale.customerId);
-      const storeName = sanitizeStoreName(state.settings.storeName);
-      const lines = [
-        `${EMOJI_UNICODE.urso} *${storeName}* ${EMOJI_UNICODE.maca}`,
-        `${EMOJI_UNICODE.calendario} ${sale.dateStr}`,
-        `${EMOJI_UNICODE.usuario} Cliente: ${customer ? customer.name : (sale.customerName || "Avulso")}`,
-        `${EMOJI_UNICODE.cartao} Pagamento: ${sale.method}`,
-        "--------------------------------",
-        ...sale.items.map((i) => `${EMOJI_UNICODE.marcador} ${i.qty}x ${i.name} - ${formatBRL(i.price * i.qty)}`),
-        "--------------------------------",
-        `${EMOJI_UNICODE.verificar} *Total: ${formatBRL(sale.total)}*`
-      ];
-      return lines.join("\n");
-    }
-
-    window.finalizeSale = async function finalizeSale() {
+# 5) venda no caixa, pedido do totem e entrega (transações)
+rep_re(r"    window\.finalizeSale = .*?\n    \};\n", r'''    window.finalizeSale = async function finalizeSale() {
       if (tenantLocked) return checkSubscriptionLock();
       if (cart.length === 0) return alert("Adicione ao menos um item.");
       const customerId = document.getElementById("saleCustomerSelect").value;
-      const { subtotal, cashback, total, method } = getCartSummary();
-      const customer = state.customers.find((c) => c.id === customerId) || null;
-      if (method === "Saldo Pré-pago") {
-        if (!customer) return alert("Selecione um cliente.");
-        if (Number(customer.balance || 0) < total) return alert("Saldo insuficiente.");
-        customer.balance = Number((Number(customer.balance) - total).toFixed(2));
-      } else if (method === "Fiado Mensal") {
-        if (!customer) return alert("Selecione um cliente.");
-        customer.debt = Number(((Number(customer.debt) || 0) + total).toFixed(2));
-      }
-      cart.forEach((item) => {
-        const prod = state.products.find((p) => p.id === item.id);
-        if (prod) prod.stock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 0));
-      });
-      const nowIso = new Date().toISOString();
-      const sale = { id: "s_" + Date.now(), origin: "Caixa", createdAt: nowIso, dateStr: new Date(nowIso).toLocaleString("pt-BR"), customerId: customer ? customer.id : "", customerName: customer ? customer.name : "Avulso", method, items: cart.map((i) => ({ ...i })), subtotal, cashback, total };
-      state.sales.unshift(sale);
-      lastCustomerPhone = customer && customer.phone ? customer.phone.replace(/\D/g, "") : "";
+      const method = document.getElementById("salePaymentMethod").value;
+      const lines = cart.map((i) => ({ id: i.id, qty: i.qty }));
+      let sale = null;
+      try {
+        await mutate((d) => {
+          const items = takeStock(d, lines);
+          const s = summarize(items, method.includes("Dinheiro"));
+          let customer = null;
+          if (method === "Saldo Pré-pago" || method === "Fiado Mensal") {
+            if (!customerId) throw new UserError("Selecione um cliente.");
+            customer = chargeCustomer(d, customerId, method, s.totalC);
+          } else {
+            customer = d.customers.find((c) => c.id === customerId) || null;
+          }
+          const nowIso = new Date().toISOString();
+          sale = { id: "s_" + Date.now(), orderNumber: nextOrderNumber(d), origin: "Caixa", createdAt: nowIso, dateStr: new Date(nowIso).toLocaleString("pt-BR"), customerId: customer ? customer.id : "", customerName: customer ? customer.name : "Avulso", method, items, subtotal: s.subtotal, cashback: s.cashback, total: s.total };
+          d.sales.unshift(sale);
+        });
+      } catch (e) { return alert(e.message); }
+      const cust = state.customers.find((c) => c.id === sale.customerId);
+      lastCustomerPhone = cust && cust.phone ? cust.phone.replace(/\D/g, "") : "";
       lastReceiptText = buildReceiptText(sale);
       document.getElementById("receiptPreview").textContent = lastReceiptText;
       cart = []; renderCart();
-      await persistState(true);
     };
+''')
 
-    window.reopenSaleReceipt = function reopenSaleReceipt(saleId) {
-      const sale = state.sales.find((s) => s.id === saleId);
-      if (!sale) return;
-      lastReceiptText = buildReceiptText(sale);
-      document.getElementById("receiptPreview").textContent = lastReceiptText;
-      switchTab("pdv");
-    };
-
-    window.copyReceipt = async function copyReceipt() {
-      if (!lastReceiptText) return;
-      try { await navigator.clipboard.writeText(lastReceiptText); alert("Recibo copiado."); } catch {}
-    };
-
-    window.sendReceiptWhatsApp = function sendReceiptWhatsApp() {
-      if (!lastReceiptText) return;
-      window.open(lastCustomerPhone ? `https://wa.me/${lastCustomerPhone}?text=${encodeURIComponent(lastReceiptText)}` : `https://wa.me/?text=${encodeURIComponent(lastReceiptText)}`, "_blank", "noopener,noreferrer");
-    };
-
-    window.addCustomer = async function addCustomer(event) {
-      event.preventDefault();
+rep_re(r"    window\.submitTotemOrder = .*?\n    \};\n", r'''    window.submitTotemOrder = async function submitTotemOrder() {
       if (tenantLocked) return checkSubscriptionLock();
-      const name = document.getElementById("customerName").value.trim();
-      const rawCode = document.getElementById("customerCode").value.trim().toUpperCase();
-      const pin = document.getElementById("customerPin").value.trim();
-      const phone = document.getElementById("customerPhone").value.trim();
-      const balance = parseFloat(document.getElementById("customerBalance").value || "0") || 0;
-      if (!name || !/^\d{4}$/.test(pin)) return alert("PIN de 4 dígitos obrigatório.");
-      const accountCode = rawCode || generateAccountCode(state.customers.length);
-      state.customers.push({ id: "c_" + Date.now(), name, accountCode, pinHash: hashPin(pin), phone, balance: Number(balance.toFixed(2)), debt: 0 });
-      event.target.reset();
-      await persistState(true);
+      if (totemCart.length === 0) return alert("Escolha pelo menos um item.");
+      const mode = totemPayMode;
+      const lines = totemCart.map((i) => ({ id: i.id, qty: i.qty }));
+      let custId = "", method = "", guest = "";
+      if (mode === "conta") {
+        if (!verifiedTotemCustomerId) return alert("Verifique Código e PIN.");
+        custId = verifiedTotemCustomerId;
+        method = document.getElementById("totemAccountChargeType").value;
+      } else {
+        guest = (document.getElementById("totemGuestName").value || "").trim().slice(0, 30);
+        if (!guest) return alert("Informe seu nome.");
+        method = document.getElementById("totemGuestMethod").value;
+      }
+      let orderNumber = "", customerName = "", total = 0;
+      try {
+        await mutate((d) => {
+          const items = takeStock(d, lines);
+          const s = summarize(items, mode === "balcao" && method.includes("Dinheiro"));
+          let customer = null;
+          if (mode === "conta") {
+            const c0 = d.customers.find((c) => c.id === custId);
+            if (!c0) throw new UserError("Conta não encontrada.");
+            if (method === "Fiado Mensal" && c0.allowFiadoTotem === false) throw new UserError("Fiado não autorizado para esta conta.");
+            customer = chargeCustomer(d, custId, method, s.totalC);
+          }
+          orderNumber = nextOrderNumber(d);
+          customerName = customer ? customer.name : guest;
+          total = s.total;
+          const nowIso = new Date().toISOString();
+          const sale = { id: "s_" + Date.now(), orderNumber, origin: "Totem", createdAt: nowIso, dateStr: new Date(nowIso).toLocaleString("pt-BR"), customerId: customer ? customer.id : "", customerName, method, items, subtotal: s.subtotal, cashback: s.cashback, total: s.total };
+          const ticket = { id: "t_" + Date.now(), saleId: sale.id, orderNumber, status: "pending", createdAt: nowIso, timeStr: new Date(nowIso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), customerId: sale.customerId, customerName, method, paidOnline: mode === "conta", items, total: s.total };
+          d.sales.unshift(sale); d.totemOrders.unshift(ticket);
+        });
+      } catch (e) { return alert(e.message); }
+      totemCart = []; window.logoutTotemStudent(); document.getElementById("totemGuestName").value = ""; renderTotemCart();
+      document.getElementById("totemInlineCheckEmoji").textContent = EMOJI_UNICODE.verificar;
+      document.getElementById("totemInlineSentDetails").textContent = `Senha #${orderNumber} • ${customerName} • Total: ${formatBRL(total)}`;
+      document.getElementById("totemInlineSentNotice").classList.remove("hidden");
     };
+''')
 
-    window.startEditCustomer = function startEditCustomer(id) { editingCustomerId = id; renderCustomers(); };
-    window.cancelEditCustomer = function cancelEditCustomer() { editingCustomerId = null; renderCustomers(); };
-    window.saveEditCustomer = async function saveEditCustomer(id) {
-      const cust = state.customers.find((c) => c.id === id);
-      if (!cust) return;
-      cust.name = (document.getElementById(`editName-${id}`)?.value || cust.name).trim();
-      cust.accountCode = (document.getElementById(`editCode-${id}`)?.value || cust.accountCode).trim().toUpperCase();
-      cust.phone = (document.getElementById(`editPhone-${id}`)?.value || cust.phone).trim();
-      editingCustomerId = null;
-      await persistState(true);
+rep_re(r"    window\.completeTotemOrder = .*?\n    \};\n", r'''    window.completeTotemOrder = async function completeTotemOrder(orderId) {
+      try {
+        await mutate((d) => {
+          const t = (d.totemOrders || []).find((o) => o.id === orderId);
+          if (!t) throw new UserError("Pedido não encontrado.");
+          t.status = "delivered"; t.deliveredAt = new Date().toISOString();
+        });
+      } catch (e) { alert(e.message); }
     };
-    window.deleteCustomer = async function deleteCustomer(id) {
-      if (!window.confirm("Excluir cliente?")) return;
-      state.customers = state.customers.filter((c) => c.id !== id);
-      await persistState(true);
+''')
+
+# 6) clientes: código único, edição, saldo, fiado, histórico
+rep("      const accountCode = rawCode || generateAccountCode(state.customers.length);",
+    '''      let accountCode = rawCode || generateAccountCode(state.customers.length);
+      let n = state.customers.length;
+      while (!rawCode && state.customers.some((c) => c.accountCode === accountCode)) accountCode = generateAccountCode(++n);
+      if (state.customers.some((c) => c.accountCode === accountCode)) return alert("Esse código já está em uso.");''')
+rep("balance: Number(balance.toFixed(2)), debt: 0 });",
+    "balance: Number(balance.toFixed(2)), debt: 0, fiadoLimit: DEFAULT_FIADO_LIMIT, allowFiadoTotem: true });")
+
+rep_re(r"    window\.saveEditCustomer = .*?(?=    window\.deleteCustomer)", r'''    window.saveEditCustomer = async function saveEditCustomer(id) {
+      const g = (k) => document.getElementById(`${k}-${id}`);
+      const name = (g("editName")?.value || "").trim().slice(0, 60);
+      const code = (g("editCode")?.value || "").trim().toUpperCase();
+      if (!name || !code) return alert("Nome e código são obrigatórios.");
+      const phone = (g("editPhone")?.value || "").trim();
+      const lim = parseFloat(g("editLimit")?.value);
+      const allow = Boolean(g("editAllowFiado")?.checked);
+      try {
+        await mutate((d) => {
+          const c = d.customers.find((x) => x.id === id);
+          if (!c) throw new UserError("Cliente não encontrado.");
+          if (d.customers.some((x) => x.id !== id && x.accountCode === code)) throw new UserError("Esse código já está em uso.");
+          c.name = name; c.accountCode = code; c.phone = phone; c.allowFiadoTotem = allow;
+          if (Number.isFinite(lim) && lim >= 0) c.fiadoLimit = lim;
+        });
+        editingCustomerId = null; renderAll();
+      } catch (e) { alert(e.message); }
     };
-    window.updateCustomerTotemPin = async function updateCustomerTotemPin(id) {
-      const cust = state.customers.find((c) => c.id === id);
-      const pin = (document.getElementById(`newPinInput-${id}`)?.value || "").trim();
-      if (!cust || !/^\d{4}$/.test(pin)) return alert("PIN de 4 dígitos.");
-      cust.pinHash = hashPin(pin);
-      await persistState(true);
-    };
-    window.adjustCustomerBalance = async function adjustCustomerBalance(id, delta) {
-      const cust = state.customers.find((c) => c.id === id);
-      if (!cust) return;
-      cust.balance = Number(((Number(cust.balance) || 0) + Number(delta)).toFixed(2));
-      await persistState(true);
+''')
+
+rep_re(r"    window\.adjustCustomerBalance = .*?(?=    window\.openCustomerConsumption)", r'''    window.adjustCustomerBalance = async function adjustCustomerBalance(id, delta) {
+      try {
+        await mutate((d) => {
+          const c = d.customers.find((x) => x.id === id);
+          if (!c) throw new UserError("Cliente não encontrado.");
+          const nb = toC(c.balance) + toC(delta);
+          if (nb < 0) throw new UserError("O saldo não pode ficar negativo.");
+          c.balance = fromC(nb);
+          addLedger(d, { customerId: id, customerName: c.name, type: delta > 0 ? "Recarga de saldo" : "Retirada de saldo", amount: Math.abs(delta) });
+        });
+      } catch (e) { alert(e.message); }
     };
     window.applyCustomBalanceAdjustment = async function applyCustomBalanceAdjustment(id, dir) {
       const val = parseFloat(document.getElementById(`customBalanceInput-${id}`)?.value || "0");
@@ -1772,180 +278,94 @@
       await window.adjustCustomerBalance(id, dir === "remove" ? -val : val);
     };
     window.settleCustomerDebt = async function settleCustomerDebt(id) {
-      const cust = state.customers.find((c) => c.id === id);
-      if (!cust) return;
-      cust.debt = 0;
+      if (!window.confirm("Confirmar quitação total do fiado deste cliente?")) return;
+      try {
+        await mutate((d) => {
+          const c = d.customers.find((x) => x.id === id);
+          if (!c) throw new UserError("Cliente não encontrado.");
+          const amount = Number(c.debt || 0);
+          c.debt = 0;
+          addLedger(d, { customerId: id, customerName: c.name, type: "Quitação de fiado", amount });
+        });
+      } catch (e) { alert(e.message); }
+    };
+''')
+
+# 7) produtos
+rep('window.removeProduct = async function removeProduct(id) {',
+    '''window.setProductPrice = async function setProductPrice(id) {
+      const v = parseFloat(document.getElementById(`priceInput-${id}`)?.value || "0");
+      if (!(v > 0)) return alert("Preço inválido.");
+      const p = state.products.find((x) => x.id === id);
+      if (!p) return;
+      p.price = Number(v.toFixed(2));
       await persistState(true);
     };
-    window.openCustomerConsumption = function openCustomerConsumption(id) {
-      const cust = state.customers.find((c) => c.id === id);
-      if (!cust) return;
-      activeConsumptionCustomerId = id;
-      const sales = state.sales.filter((s) => s.customerId === id);
-      const total = sales.reduce((a, s) => a + Number(s.total || 0), 0);
-      document.getElementById("customerConsumptionPanel").classList.remove("hidden");
-      document.getElementById("consumptionCustomerTitle").textContent = `${cust.name} (${cust.accountCode})`;
-      document.getElementById("consumptionCustomerStats").textContent = `Total: ${formatBRL(total)} • Saldo: ${formatBRL(cust.balance)} • Fiado: ${formatBRL(cust.debt || 0)}`;
-      document.getElementById("consumptionHistoryList").innerHTML = sales.map((s) => `<div class="py-2 flex justify-between"><span>${s.dateStr} • ${s.method}</span><strong>${formatBRL(s.total)}</strong></div>`).join("") || `<p class="text-stone-400 py-4 text-center">Sem compras.</p>`;
-      activeConsumptionText = `Consumo ${cust.name}: ${formatBRL(total)} | Saldo: ${formatBRL(cust.balance)} | Fiado: ${formatBRL(cust.debt || 0)}`;
-      activeConsumptionPhone = (cust.phone || "").replace(/\D/g, "");
-    };
-    window.closeCustomerConsumption = function closeCustomerConsumption() { activeConsumptionCustomerId = null; document.getElementById("customerConsumptionPanel")?.classList.add("hidden"); };
-    window.copyCustomerConsumptionReport = async function copyCustomerConsumptionReport() { if (activeConsumptionText) await navigator.clipboard.writeText(activeConsumptionText); };
-    window.sendCustomerConsumptionWhatsApp = function sendCustomerConsumptionWhatsApp() { if (activeConsumptionText) window.open(`https://wa.me/${activeConsumptionPhone}?text=${encodeURIComponent(activeConsumptionText)}`, "_blank", "noopener,noreferrer"); };
+    window.removeProduct = async function removeProduct(id) {
+      if (!window.confirm("Excluir este produto?")) return;''')
 
-    window.addProduct = async function addProduct(event) {
-      event.preventDefault();
-      if (tenantLocked) return checkSubscriptionLock();
-      const name = document.getElementById("productName").value.trim();
-      const category = document.getElementById("productCategory").value;
-      const price = parseFloat(document.getElementById("productPrice").value || "0");
-      const stock = Math.max(0, parseInt(document.getElementById("productStock").value || "0", 10) || 0);
-      const emoji = document.getElementById("productEmoji").value.trim();
-      state.products.push({ id: "p_" + Date.now(), name, category, price: Number(price.toFixed(2)), stock, emoji });
-      event.target.reset();
-      await persistState(true);
-    };
-    window.adjustProductStock = async function adjustProductStock(id, delta) {
-      const prod = state.products.find((p) => p.id === id);
-      if (!prod) return;
-      prod.stock = Math.max(0, Number(prod.stock || 0) + Number(delta));
-      await persistState(true);
-    };
-    window.setCustomProductStock = async function setCustomProductStock(id) {
-      const prod = state.products.find((p) => p.id === id);
-      const val = parseInt(document.getElementById(`stockInput-${id}`)?.value || "-1", 10);
-      if (!prod || val < 0) return;
-      prod.stock = val;
-      await persistState(true);
-    };
-    window.removeProduct = async function removeProduct(id) { state.products = state.products.filter((p) => p.id !== id); await persistState(true); };
+rep_re(r"      if \(manageList\) manageList\.innerHTML = [^\n]*\n", r'''      if (manageList) manageList.innerHTML = state.products.map((p) => `<div class="py-3 flex flex-wrap items-center justify-between gap-2"><div><strong>${esc(p.name)}</strong> • Est: ${p.stock}</div><div class="flex flex-wrap items-center gap-1.5"><input id="priceInput-${p.id}" type="number" step="0.01" min="0.01" value="${Number(p.price).toFixed(2)}" class="w-20 rounded border border-orange-200 px-1.5 py-1 text-xs" /><button onclick="setProductPrice('${p.id}')" class="px-2 py-1 rounded bg-orange-100 text-xs font-bold cursor-pointer">Preço</button><input id="stockInput-${p.id}" type="number" min="0" placeholder="Qtd" class="w-16 rounded border border-orange-200 px-1.5 py-1 text-xs" /><button onclick="setCustomProductStock('${p.id}')" class="px-2 py-1 rounded bg-emerald-100 text-xs font-bold cursor-pointer">Definir</button><button onclick="adjustProductStock('${p.id}',-1)" class="px-2 py-1 rounded bg-orange-100 text-xs font-bold cursor-pointer">-1</button><button onclick="adjustProductStock('${p.id}',1)" class="px-2 py-1 rounded bg-emerald-100 text-xs font-bold cursor-pointer">+1</button><button onclick="removeProduct('${p.id}')" class="px-2 py-1 rounded bg-rose-100 text-xs font-bold cursor-pointer">Excluir</button></div></div>`).join("");
+''')
 
-    function getFilteredSales() {
-      const period = document.getElementById("reportPeriod")?.value || "all";
-      const method = document.getElementById("reportMethod")?.value || "all";
-      const query = normalizeText(document.getElementById("reportSearch")?.value || "");
-      const now = new Date();
-      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      return state.sales.filter((s) => {
-        const t = s.createdAt ? new Date(s.createdAt).getTime() : now.getTime();
-        if (period === "today" && t < startOfToday) return false;
-        if (period === "7d" && t < now.getTime() - 7 * 86400000) return false;
-        if (period === "30d" && t < now.getTime() - 30 * 86400000) return false;
-        if (method !== "all" && s.method !== method) return false;
-        if (query && !normalizeText(s.customerName || "").includes(query)) return false;
-        return true;
-      });
-    }
-
-    function renderReports() {
-      const filtered = getFilteredSales();
-      const gross = filtered.reduce((a, s) => a + Number(s.total || 0), 0);
-      const cb = filtered.reduce((a, s) => a + Number(s.cashback || 0), 0);
-      const debt = state.customers.reduce((a, c) => a + Number(c.debt || 0), 0);
-      document.getElementById("reportGrossTotal").textContent = formatBRL(gross);
-      document.getElementById("reportSalesCount").textContent = `${filtered.length} vendas`;
-      document.getElementById("reportAvgTicket").textContent = formatBRL(filtered.length ? gross / filtered.length : 0);
-      document.getElementById("reportCashbackTotal").textContent = formatBRL(cb);
-      document.getElementById("reportOpenDebtTotal").textContent = formatBRL(debt);
-      document.getElementById("reportSalesTableBody").innerHTML = filtered.map((s) => `<tr><td class="py-2.5 px-3">${s.dateStr}</td><td class="py-2.5 px-3">${s.origin}</td><td class="py-2.5 px-3 font-bold">${s.customerName}</td><td class="py-2.5 px-3">${(s.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ")}</td><td class="py-2.5 px-3">${s.method}</td><td class="py-2.5 px-3 text-right font-extrabold">${formatBRL(s.total)}</td><td class="py-2.5 px-3 text-center"><button onclick="reopenSaleReceipt('${s.id}')" class="px-2 py-1 rounded bg-orange-100 text-xs font-bold cursor-pointer">Recibo</button></td></tr>`).join("") || `<tr><td colspan="7" class="py-6 text-center text-stone-400">Sem vendas.</td></tr>`;
-    }
-
-    window.exportSalesCSV = function exportSalesCSV() {
-      const rows = [["ID", "Origem", "Data", "Cliente", "Pagamento", "Total"], ...getFilteredSales().map((s) => [s.id, s.origin, s.dateStr, s.customerName, s.method, s.total])];
-      const blob = new Blob(["\uFEFF" + rows.map((r) => r.join(";")).join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${TENANT_ID}-vendas.csv`; a.click();
-    };
-
-    function renderProducts() {
-      const grid = document.getElementById("productGrid");
-      const manageList = document.getElementById("productsManageList");
-      const filtered = getFilteredCashierProducts();
-      if (grid) grid.innerHTML = filtered.map((p) => `<button onclick="addToCart('${p.id}')" class="text-left p-3.5 rounded-2xl border border-orange-200 bg-[#fffdf9] hover:border-emerald-500 transition cursor-pointer"><div class="flex justify-between mb-2"><span class="text-2xl">${p.emoji || EMOJI_UNICODE.maca}</span><span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900">Est: ${p.stock}</span></div><div class="font-bold text-sm">${p.name}</div><div class="text-sm font-extrabold text-emerald-700 mt-1">${formatBRL(p.price)}</div></button>`).join("") || `<p class="col-span-full text-center text-stone-400 py-8">Nenhum produto.</p>`;
-      if (manageList) manageList.innerHTML = state.products.map((p) => `<div class="py-3 flex flex-wrap items-center justify-between gap-2"><div><strong>${p.name}</strong> • ${formatBRL(p.price)} • Est: ${p.stock}</div><div class="flex gap-1.5"><button onclick="adjustProductStock('${p.id}',-1)" class="px-2 py-1 rounded bg-orange-100 text-xs font-bold cursor-pointer">-1</button><button onclick="adjustProductStock('${p.id}',1)" class="px-2 py-1 rounded bg-emerald-100 text-xs font-bold cursor-pointer">+1</button><button onclick="removeProduct('${p.id}')" class="px-2 py-1 rounded bg-rose-100 text-xs font-bold cursor-pointer">Excluir</button></div></div>`).join("");
-    }
-
-    function renderCustomers() {
+# 8) lista de clientes com edição e painel de movimentações
+rep_re(r"    function renderCustomers\(\) \{.*?\n    \}\n", r'''    function renderCustomers() {
       const select = document.getElementById("saleCustomerSelect");
       const list = document.getElementById("customersList");
       if (select) {
         const cur = select.value;
-        select.innerHTML = `<option value="">Cliente avulso</option>` + state.customers.map((c) => `<option value="${c.id}">${c.name} (${c.accountCode}) • Saldo: ${formatBRL(c.balance)}</option>`).join("");
+        select.innerHTML = `<option value="">Cliente avulso</option>` + state.customers.map((c) => `<option value="${c.id}">${esc(c.name)} (${esc(c.accountCode)}) • Saldo: ${formatBRL(c.balance)}</option>`).join("");
         select.value = cur; renderCustomerHelper();
       }
       if (list) {
-        list.innerHTML = state.customers.map((c) => `<div class="py-3 flex flex-wrap items-center justify-between gap-2"><div><strong>${c.name}</strong> <span class="font-mono text-xs bg-orange-100 px-1.5 py-0.5 rounded">${c.accountCode}</span> • Saldo: <strong class="text-emerald-700">${formatBRL(c.balance)}</strong> • Fiado: <strong>${formatBRL(c.debt || 0)}</strong></div><div class="flex flex-wrap gap-1.5"><button onclick="adjustCustomerBalance('${c.id}',10)" class="px-2 py-1 rounded bg-emerald-100 text-xs font-bold cursor-pointer">+R$10</button><button onclick="settleCustomerDebt('${c.id}')" class="px-2 py-1 rounded bg-orange-100 text-xs font-bold cursor-pointer">Quitar Fiado</button><button onclick="openCustomerConsumption('${c.id}')" class="px-2 py-1 rounded bg-orange-500 text-white text-xs font-bold cursor-pointer">Consumo</button><button onclick="deleteCustomer('${c.id}')" class="px-2 py-1 rounded bg-rose-100 text-xs font-bold cursor-pointer">Excluir</button></div></div>`).join("") || `<p class="text-stone-400 py-6 text-center">Nenhum cliente.</p>`;
+        const inp = "rounded border border-orange-200 px-2 py-1 text-xs bg-white";
+        list.innerHTML = state.customers.map((c) => {
+          const lim = Number.isFinite(Number(c.fiadoLimit)) ? Number(c.fiadoLimit) : DEFAULT_FIADO_LIMIT;
+          const head = `<div><strong>${esc(c.name)}</strong> <span class="font-mono text-xs bg-orange-100 px-1.5 py-0.5 rounded">${esc(c.accountCode)}</span> • Saldo: <strong class="text-emerald-700">${formatBRL(c.balance)}</strong> • Fiado: <strong>${formatBRL(c.debt || 0)}</strong> <span class="text-xs text-stone-500">/ limite ${formatBRL(lim)}</span></div>`;
+          if (editingCustomerId === c.id) {
+            return `<div class="py-3 space-y-2">${head}<div class="flex flex-wrap gap-2 items-center"><input id="editName-${c.id}" value="${esc(c.name)}" class="${inp}" /><input id="editCode-${c.id}" value="${esc(c.accountCode)}" class="${inp} uppercase w-28" /><input id="editPhone-${c.id}" value="${esc(c.phone || "")}" placeholder="WhatsApp" class="${inp} w-28" /><label class="text-xs">Limite fiado R$ <input id="editLimit-${c.id}" type="number" min="0" step="0.01" value="${lim}" class="${inp} w-20" /></label><label class="text-xs"><input id="editAllowFiado-${c.id}" type="checkbox" ${c.allowFiadoTotem !== false ? "checked" : ""} /> Fiado no totem</label></div><div class="flex flex-wrap gap-2 items-center"><input id="newPinInput-${c.id}" maxlength="4" inputmode="numeric" placeholder="Novo PIN" class="${inp} w-24" /><button onclick="updateCustomerTotemPin('${c.id}')" class="px-2 py-1 rounded bg-orange-100 text-xs font-bold cursor-pointer">Trocar PIN</button><button onclick="saveEditCustomer('${c.id}')" class="px-2 py-1 rounded bg-emerald-600 text-white text-xs font-bold cursor-pointer">Salvar</button><button onclick="cancelEditCustomer()" class="px-2 py-1 rounded bg-stone-200 text-xs font-bold cursor-pointer">Cancelar</button></div></div>`;
+          }
+          return `<div class="py-3 flex flex-wrap items-center justify-between gap-2">${head}<div class="flex flex-wrap items-center gap-1.5"><input id="customBalanceInput-${c.id}" type="number" min="0" step="0.01" placeholder="R$" class="${inp} w-20" /><button onclick="applyCustomBalanceAdjustment('${c.id}','add')" class="px-2 py-1 rounded bg-emerald-100 text-xs font-bold cursor-pointer">Creditar</button><button onclick="applyCustomBalanceAdjustment('${c.id}','remove')" class="px-2 py-1 rounded bg-orange-100 text-xs font-bold cursor-pointer">Debitar</button><button onclick="settleCustomerDebt('${c.id}')" class="px-2 py-1 rounded bg-orange-100 text-xs font-bold cursor-pointer">Quitar Fiado</button><button onclick="startEditCustomer('${c.id}')" class="px-2 py-1 rounded bg-amber-100 text-xs font-bold cursor-pointer">Editar</button><button onclick="openCustomerConsumption('${c.id}')" class="px-2 py-1 rounded bg-orange-500 text-white text-xs font-bold cursor-pointer">Consumo</button><button onclick="deleteCustomer('${c.id}')" class="px-2 py-1 rounded bg-rose-100 text-xs font-bold cursor-pointer">Excluir</button></div></div>`;
+        }).join("") || `<p class="text-stone-400 py-6 text-center">Nenhum cliente.</p>`;
       }
+      const lp = document.getElementById("ledgerList");
+      if (lp) lp.innerHTML = (state.ledger || []).slice(0, 15).map((e) => `<div class="py-1.5 flex justify-between gap-2"><span>${esc(new Date(e.at).toLocaleString("pt-BR"))} • ${esc(e.customerName)} • ${esc(e.type)}</span><strong>${formatBRL(e.amount)}</strong></div>`).join("") || `<p class="text-stone-400 py-3 text-center">Sem movimentações.</p>`;
     }
+''')
+rep('<div id="customerConsumptionPanel" class="hidden',
+    '<div class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-2"><h3 class="text-sm font-extrabold uppercase tracking-wider text-orange-900">Últimas movimentações (recargas, ajustes e quitações)</h3><div id="ledgerList" class="divide-y divide-orange-100 text-xs sm:text-sm"></div></div>\n\n          <div id="customerConsumptionPanel" class="hidden')
 
-    function updateHeaderTodaySummary() {
-      const now = new Date();
-      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const total = state.sales.filter((s) => (s.createdAt ? new Date(s.createdAt).getTime() : start) >= start).reduce((a, s) => a + Number(s.total || 0), 0);
-      const el = document.getElementById("headerTodayTotal");
-      if (el) el.textContent = formatBRL(total);
-    }
+# 9) relatórios e CSV
+rep('if (query && !normalizeText(s.customerName || "").includes(query)) return false;',
+    'if (query && !normalizeText((s.customerName || "") + " " + (s.items || []).map((i) => i.name).join(" ")).includes(query)) return false;')
+rep('      document.getElementById("reportSalesTableBody").innerHTML = ',
+    r'''      const byM = {};
+      filtered.forEach((s) => { const k = s.method || "?"; byM[k] = byM[k] || { n: 0, t: 0 }; byM[k].n++; byM[k].t += toC(s.total); });
+      document.getElementById("reportByMethod").innerHTML = Object.entries(byM).map(([k, v]) => `<div class="flex justify-between"><span>${esc(k)} <span class="text-stone-500">(${v.n})</span></span><strong>${formatBRL(v.t / 100)}</strong></div>`).join("") || `<p class="text-stone-400">Sem dados.</p>`;
+      const top = {};
+      filtered.forEach((s) => (s.items || []).forEach((i) => { top[i.name] = (top[i.name] || 0) + Number(i.qty || 0); }));
+      document.getElementById("reportTopProducts").innerHTML = Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, q]) => `<div class="flex justify-between"><span>${esc(k)}</span><strong>${q} un.</strong></div>`).join("") || `<p class="text-stone-400">Sem dados.</p>`;
+      document.getElementById("reportSalesTableBody").innerHTML = ''')
+rep('rows.map((r) => r.join(";"))', 'rows.map((r) => r.map(csvCell).join(";"))')
 
-    function applyModeLayout() {
-      const adminRoot = document.getElementById("adminRootView");
-      const totemRoot = document.getElementById("totemRootView");
-      const adminHeader = document.getElementById("adminHeaderControls");
-      const totemHeaderBadge = document.getElementById("totemHeaderBadge");
-      const modeTag = document.getElementById("modeHeaderTag");
-      if (IS_TOTEM_MODE) {
-        adminRoot.classList.add("hidden"); adminHeader.classList.add("hidden");
-        totemRoot.classList.remove("hidden"); totemHeaderBadge.classList.remove("hidden"); totemHeaderBadge.classList.add("flex");
-        modeTag.textContent = "Totem Autoatendimento";
-      } else {
-        totemRoot.classList.add("hidden"); totemHeaderBadge.classList.add("hidden");
-        adminRoot.classList.remove("hidden"); adminHeader.classList.remove("hidden");
-        modeTag.textContent = "Cantina • Caixa";
-        applyCashierLockUI();
-      }
+# 10) logout do totem por inatividade (60 s)
+rep("    loadLocal();\n    evaluateInitialCashierAuth();\n    applyModeLayout();",
+    r'''    let idleTimer = null;
+    function resetIdle() {
+      if (!IS_TOTEM_MODE) return;
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        if (verifiedTotemCustomerId || totemCart.length) {
+          window.logoutTotemStudent(); totemCart = []; renderTotemCart();
+          document.getElementById("totemInlineSentNotice")?.classList.add("hidden");
+        }
+      }, 60000);
     }
-
-    function renderAll() {
-      applyTenantBranding();
-      checkSubscriptionLock();
-      const cleanName = sanitizeStoreName(state.settings.storeName);
-      const badgeEl = document.getElementById("headerBadgeEmoji");
-      document.getElementById("headerIcon").textContent = EMOJI_UNICODE.urso;
-      if (badgeEl) {
-        badgeEl.textContent = EMOJI_UNICODE.maca;
-        badgeEl.classList.toggle("hidden", Boolean(state.settings.logoUrl));
-      }
-      document.getElementById("storeTitle").textContent = IS_TOTEM_MODE ? `${cleanName} • Autoatendimento` : `${cleanName} PDV`;
-      document.getElementById("storeSubtitle").textContent = IS_TOTEM_MODE ? "Faça seu pedido aqui e retire no balcão" : state.settings.storeSubtitle;
-      renderCategoryBars();
-      if (IS_TOTEM_MODE) { renderTotemProducts(); renderTotemCart(); return; }
-      applyCashierLockUI();
-      if (!cashierUnlocked) return;
-      document.getElementById("cfgTenantId").textContent = TENANT_ID;
-      document.getElementById("cfgProjectId").textContent = DEFAULT_FIREBASE_CONFIG.projectId;
-      document.getElementById("cfgTotemUrl").textContent = getTotemUrl();
-      const nameCfg = document.getElementById("cfgStoreName");
-      const subCfg = document.getElementById("cfgStoreSubtitle");
-      const logoCfg = document.getElementById("cfgLogoUrl");
-      const primCfg = document.getElementById("cfgPrimaryColor");
-      const secCfg = document.getElementById("cfgSecondaryColor");
-      if (nameCfg && document.activeElement !== nameCfg) nameCfg.value = cleanName;
-      if (subCfg && document.activeElement !== subCfg) subCfg.value = state.settings.storeSubtitle;
-      if (logoCfg && document.activeElement !== logoCfg) logoCfg.value = state.settings.logoUrl || "";
-      if (primCfg && document.activeElement !== primCfg) primCfg.value = state.settings.primaryColor || "#f97316";
-      if (secCfg && document.activeElement !== secCfg) secCfg.value = state.settings.secondaryColor || "#059669";
-      updateHeaderTodaySummary();
-      renderTotemQueueInCashier();
-      renderProducts();
-      renderCustomers();
-      renderCart();
-      if (!document.getElementById("view-reports")?.classList.contains("hidden")) renderReports();
-    }
+    ["click", "touchstart", "keydown"].forEach((ev) => document.addEventListener(ev, resetIdle, { passive: true }));
+    resetIdle();
 
     loadLocal();
     evaluateInitialCashierAuth();
-    applyModeLayout();
-    renderAll();
-    window.connectCloud(false);
-  </script>
-</body>
-</html>
+    applyModeLayout();''')
+
+out.write_text(h, encoding="utf-8")
+print("OK! Arquivo gerado:", out)
