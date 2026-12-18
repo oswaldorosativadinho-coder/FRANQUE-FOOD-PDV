@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Franque Food • Painel Master da Rede</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .brand-header {
+      background: linear-gradient(90deg, #1c1917 0%, #7c2d12 50%, #064e3b 100%);
+    }
+    .cream-surface {
+      background: linear-gradient(180deg, #fffdf9 0%, #fff7ea 100%);
+    }
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #fdba74; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-[#fff7ea] via-[#fef3dc] to-[#eef8f0] text-stone-900 min-h-screen">
+
+  <!-- Tela de Bloqueio Master -->
+  <div id="masterLockScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/90 p-4 backdrop-blur-xs">
+    <div class="max-w-sm w-full rounded-3xl bg-white p-6 space-y-4 shadow-2xl border-2 border-orange-300">
+      <div class="text-center space-y-1">
+        <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-orange-100 text-orange-950 uppercase tracking-wider">Acesso Master</span>
+        <h1 class="text-xl font-extrabold text-stone-900 pt-1">Franque Food • Rede</h1>
+        <p class="text-xs text-stone-600">Informe a senha do administrador para gerenciar as cantinas e assinaturas.</p>
+      </div>
+      <form onsubmit="unlockMaster(event)" class="space-y-3">
+        <input id="masterPasswordInput" type="password" autocomplete="current-password" required placeholder="Senha Master (padrão: 1234)" class="w-full rounded-xl border border-orange-300 px-3.5 py-2.5 text-sm font-bold bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <p id="masterLockError" class="hidden text-xs font-bold text-rose-700 text-center"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white text-sm font-extrabold cursor-pointer transition">
+          Entrar no Painel Master
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="masterApp" class="hidden max-w-7xl mx-auto p-3 sm:p-5 lg:p-6 space-y-5">
+
+    <!-- Cabeçalho -->
+    <header class="brand-header rounded-3xl text-white shadow-lg p-5 flex flex-wrap items-center justify-between gap-4 border border-orange-300/30">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="w-14 h-14 rounded-2xl bg-[#fffaf0] text-orange-700 flex items-center justify-center text-2xl font-extrabold shadow-md border-2 border-emerald-300 shrink-0">
+          FF
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight truncate">Painel Master da Rede</h1>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/25 text-emerald-100 border border-emerald-300/40 uppercase tracking-wider">Multi-Cantina</span>
+          </div>
+          <p class="text-xs sm:text-sm text-orange-100/90">Provisionamento, assinaturas, links de Caixa/Totem e resumo consolidado</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span id="cloudBadge" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#fffaf0] text-orange-900 border border-orange-200">
+          Conectando...
+        </span>
+        <button onclick="refreshAllStores()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition shadow-sm">
+          Atualizar Rede
+        </button>
+        <button onclick="lockMaster()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-stone-900/80 hover:bg-stone-900 text-white border border-white/20 cursor-pointer transition">
+          Bloquear
+        </button>
+      </div>
+    </header>
+
+    <!-- KPIs Consolidados da Rede -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="cream-surface rounded-2xl border border-orange-200/90 p-4 shadow-sm">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-orange-800">Cantinas Ativas</p>
+        <p id="kpiActiveStores" class="text-2xl font-extrabold text-stone-900 mt-1">0 / 0</p>
+        <p id="kpiBlockedStores" class="text-xs text-stone-600 mt-1">0 pausadas ou vencidas</p>
+      </div>
+      <div class="cream-surface rounded-2xl border border-emerald-200/90 p-4 shadow-sm">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Vendas Hoje (Rede)</p>
+        <p id="kpiTodayRevenue" class="text-2xl font-extrabold text-emerald-700 mt-1">R$ 0,00</p>
+        <p id="kpiTotalRevenue" class="text-xs text-stone-600 mt-1">Acumulado: R$ 0,00</p>
+      </div>
+      <div class="cream-surface rounded-2xl border border-orange-200/90 p-4 shadow-sm">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-orange-900">Fiado em Aberto</p>
+        <p id="kpiTotalDebt" class="text-2xl font-extrabold text-amber-700 mt-1">R$ 0,00</p>
+        <p class="text-xs text-stone-600 mt-1">Soma das cantinas listadas</p>
+      </div>
+      <div class="cream-surface rounded-2xl border border-orange-200/90 p-4 shadow-sm">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-stone-700">Fila Totem &amp; Estoque</p>
+        <p id="kpiPendingOrders" class="text-2xl font-extrabold text-orange-600 mt-1">0</p>
+        <p id="kpiLowStock" class="text-xs text-stone-600 mt-1">0 itens com estoque zerado</p>
+      </div>
+    </section>
+
+    <!-- Cadastrar / Provisionar Nova Cantina -->
+    <section class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-stone-900">Nova Cantina / Provisionar Unidade</h2>
+          <p class="text-xs text-stone-600">Cria ou atualiza a configuração de assinatura em <code class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-950 font-mono">lojas/{lojaId}/pdv/main</code> sem apagar vendas existentes.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-[11px] font-extrabold text-stone-600 uppercase">Arquivo do PDV:</label>
+          <input id="pdvBaseFileInput" type="text" value="app-v2-v2_2.html" oninput="savePdvBaseFile()" class="w-40 rounded-lg border border-orange-200 px-2.5 py-1 text-xs font-mono bg-white" />
+        </div>
+      </div>
+
+      <form onsubmit="createOrUpdateStore(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-[#fff4e0] p-4 rounded-2xl border border-orange-200">
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase text-orange-900 mb-1">Slug (lojaId) *</label>
+          <input id="newLojaId" type="text" required placeholder="cantina-sul" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-xs sm:text-sm font-mono bg-white" />
+        </div>
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-extrabold uppercase text-orange-900 mb-1">Nome da Cantina *</label>
+          <input id="newStoreName" type="text" required placeholder="Cantina Colégio Sul" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-xs sm:text-sm bg-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase text-orange-900 mb-1">WhatsApp</label>
+          <input id="newStorePhone" type="text" placeholder="11999999999" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-xs sm:text-sm bg-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase text-orange-900 mb-1">Vencimento</label>
+          <input id="newExpiresAt" type="date" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-xs sm:text-sm bg-white font-semibold" />
+        </div>
+        <div class="flex flex-col justify-end">
+          <button type="submit" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold cursor-pointer transition">
+            + Salvar Cantina
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Tabela de Cantinas da Rede -->
+    <section class="cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold text-stone-900">Unidades Cadastradas</h2>
+        <div class="flex items-center gap-2">
+          <input id="quickAddSlug" type="text" placeholder="Adicionar slug existente..." class="rounded-xl border border-orange-200 px-3 py-1.5 text-xs font-mono bg-white" />
+          <button onclick="addExistingSlug()" class="px-3 py-1.5 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-extrabold cursor-pointer transition">
+            Monitorar
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-orange-200/80 bg-[#fffdf9]">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead class="bg-orange-100/70 text-orange-950 border-b border-orange-200">
+            <tr>
+              <th class="py-3 px-3.5 font-extrabold">Cantina / Slug</th>
+              <th class="py-3 px-3.5 font-extrabold">Status / Vencimento</th>
+              <th class="py-3 px-3.5 font-extrabold text-right">Hoje</th>
+              <th class="py-3 px-3.5 font-extrabold text-right">Acumulado</th>
+              <th class="py-3 px-3.5 font-extrabold text-right">Fiado</th>
+              <th class="py-3 px-3.5 font-extrabold text-center">Totem / Est. 0</th>
+              <th class="py-3 px-3.5 font-extrabold text-center">Links</th>
+              <th class="py-3 px-3.5 font-extrabold text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="storesTableBody" class="divide-y divide-orange-100">
+            <tr><td colspan="8" class="py-8 text-center text-stone-400">Carregando unidades...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Log -->
+    <section class="cream-surface rounded-3xl border border-orange-200/90 p-4 shadow-sm space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-stone-600">Log de Operações Master</span>
+        <button onclick="document.getElementById('masterLog').textContent=''" class="text-[11px] font-bold text-orange-800 hover:underline cursor-pointer">Limpar log</button>
+      </div>
+      <pre id="masterLog" class="bg-[#16291e] text-emerald-300 border border-emerald-800/60 rounded-2xl p-3 text-xs font-mono overflow-x-auto max-h-40 scroll-thin">Aguardando inicialização...</pre>
+    </section>
+
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCoqy2H_FbnsdYUCPVEqgYOUyfTUidT844",
+      authDomain: "franquefood-b6cff.firebaseapp.com",
+      projectId: "franquefood-b6cff",
+      storageBucket: "franquefood-b6cff.firebasestorage.app",
+      messagingSenderId: "161209821495",
+      appId: "1:161209821495:web:d32cd115f85c81045a12b2",
+      measurementId: "G-ED11T4SVK8"
+    };
+
+    const MASTER_PASSWORD_HASH = hashPin("1234");
+    const SESSION_MASTER_KEY = "franque_food_master_auth_v1";
+    const REGISTRY_LOCAL_KEY = "franque_food_master_registry_v1";
+    const PDV_FILE_KEY = "franque_food_master_pdv_file_v1";
+    const MASTER_DOC_PATH = ["master", "registry"];
+
+    let db = null;
+    let storeSlugs = ["franque-food"];
+    let storeSnapshots = {}; // slug -> data | null
+
+    function hashPin(pinStr) {
+      const clean = String(pinStr || "").trim();
+      if (!clean) return "";
+      let h = 2166136261;
+      const salted = `ff_pin_${clean}_cantina`;
+      for (let i = 0; i < salted.length; i++) {
+        h ^= salted.charCodeAt(i);
+        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+      }
+      return "h_" + (h >>> 0).toString(16);
+    }
+
+    function sanitizeSlug(raw) {
+      return String(raw || "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9-]/g, "");
+    }
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function addDaysToIsoDate(baseIso, days) {
+      const d = baseIso ? new Date(baseIso + "T12:00:00") : new Date();
+      if (isNaN(d.getTime())) return new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function logMsg(msg) {
+      const el = document.getElementById("masterLog");
+      if (!el) return;
+      const t = new Date().toLocaleTimeString("pt-BR");
+      el.textContent = `[${t}] ${msg}
+` + el.textContent;
+    }
+
+    function getPdvBaseUrl() {
+      const file = (document.getElementById("pdvBaseFileInput")?.value || "app-v2-v2_2.html").trim();
+      const base = new URL(file, window.location.href);
+      return base;
+    }
+
+    window.savePdvBaseFile = function savePdvBaseFile() {
+      const val = (document.getElementById("pdvBaseFileInput")?.value || "app-v2-v2_2.html").trim();
+      localStorage.setItem(PDV_FILE_KEY, val);
+    };
+
+    function getStoreUrl(slug, mode) {
+      const url = getPdvBaseUrl();
+      url.searchParams.set("loja", slug);
+      if (mode === "totem") url.searchParams.set("modo", "totem");
+      return url.toString();
+    }
+
+    window.copyStoreLink = async function copyStoreLink(slug, mode) {
+      const url = getStoreUrl(slug, mode);
+      try {
+        await navigator.clipboard.writeText(url);
+        logMsg(`Link (${mode}) da loja "${slug}" copiado.`);
+        alert(`Link ${mode === "totem" ? "do Totem" : "do Caixa"} copiado!`);
+      } catch {
+        prompt("Copie o link:", url);
+      }
+    };
+
+    window.unlockMaster = function unlockMaster(e) {
+      e.preventDefault();
+      const typed = (document.getElementById("masterPasswordInput")?.value || "").trim();
+      const errEl = document.getElementById("masterLockError");
+      if (hashPin(typed) !== MASTER_PASSWORD_HASH) {
+        if (errEl) {
+          errEl.textContent = "Senha incorreta.";
+          errEl.classList.remove("hidden");
+        }
+        return;
+      }
+      sessionStorage.setItem(SESSION_MASTER_KEY, "1");
+      document.getElementById("masterLockScreen").classList.add("hidden");
+      document.getElementById("masterApp").classList.remove("hidden");
+      initMaster();
+    };
+
+    window.lockMaster = function lockMaster() {
+      sessionStorage.removeItem(SESSION_MASTER_KEY);
+      document.getElementById("masterApp").classList.add("hidden");
+      document.getElementById("masterLockScreen").classList.remove("hidden");
+      document.getElementById("masterPasswordInput").value = "";
+    };
+
+    async function loadRegistry() {
+      try {
+        const local = JSON.parse(localStorage.getItem(REGISTRY_LOCAL_KEY) || "null");
+        if (Array.isArray(local) && local.length) storeSlugs = [...new Set(local.map(sanitizeSlug).filter(Boolean))];
+      } catch {}
+
+      if (!db) return;
+      try {
+        const snap = await getDoc(doc(db, ...MASTER_DOC_PATH));
+        if (snap.exists() && Array.isArray(snap.data().stores)) {
+          const remote = snap.data().stores.map(sanitizeSlug).filter(Boolean);
+          storeSlugs = [...new Set([...remote, ...storeSlugs])];
+          localStorage.setItem(REGISTRY_LOCAL_KEY, JSON.stringify(storeSlugs));
+        }
+      } catch (err) {
+        logMsg(`Aviso ao ler registro master: ${err.message}`);
+      }
+    }
+
+    async function saveRegistry() {
+      storeSlugs = [...new Set(storeSlugs.map(sanitizeSlug).filter(Boolean))];
+      localStorage.setItem(REGISTRY_LOCAL_KEY, JSON.stringify(storeSlugs));
+      if (!db) return;
+      try {
+        await setDoc(doc(db, ...MASTER_DOC_PATH), {
+          stores: storeSlugs,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (err) {
+        logMsg(`Erro ao salvar registro master: ${err.message}`);
+      }
+    }
+
+    window.refreshAllStores = async function refreshAllStores() {
+      if (!db) return;
+      logMsg(`Lendo dados de ${storeSlugs.length} cantina(s)...`);
+      const results = await Promise.all(
+        storeSlugs.map(async (slug) => {
+          try {
+            const snap = await getDoc(doc(db, "lojas", slug, "pdv", "main"));
+            return [slug, snap.exists() ? snap.data() : null];
+          } catch (err) {
+            logMsg(`Erro ao ler "${slug}": ${err.message}`);
+            return [slug, null];
+          }
+        })
+      );
+      storeSnapshots = Object.fromEntries(results);
+      renderNetwork();
+      logMsg("Rede atualizada.");
+    };
+
+    window.createOrUpdateStore = async function createOrUpdateStore(e) {
+      e.preventDefault();
+      if (!db) return alert("Sem conexão com o Firestore.");
+      const slug = sanitizeSlug(document.getElementById("newLojaId").value);
+      const name = document.getElementById("newStoreName").value.trim();
+      const phone = document.getElementById("newStorePhone").value.trim();
+      const expiresAt = document.getElementById("newExpiresAt").value || addDaysToIsoDate("", 30);
+
+      if (!slug || !name) return alert("Informe o slug e o nome da cantina.");
+
+      try {
+        const ref = doc(db, "lojas", slug, "pdv", "main");
+        await setDoc(ref, {
+          settings: {
+            storeName: name,
+            supportPhone: phone
+          },
+          subscription: {
+            status: "ativo",
+            expiresAt
+          },
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+
+        if (!storeSlugs.includes(slug)) storeSlugs.push(slug);
+        await saveRegistry();
+        e.target.reset();
+        document.getElementById("newExpiresAt").value = addDaysToIsoDate("", 30);
+        logMsg(`Cantina "${slug}" (${name}) salva com vencimento em ${expiresAt}.`);
+        await window.refreshAllStores();
+      } catch (err) {
+        logMsg(`Erro ao salvar "${slug}": ${err.message}`);
+        alert("Erro ao salvar no Firestore: " + err.message);
+      }
+    };
+
+    window.addExistingSlug = async function addExistingSlug() {
+      const slug = sanitizeSlug(document.getElementById("quickAddSlug").value);
+      if (!slug) return;
+      if (!storeSlugs.includes(slug)) {
+        storeSlugs.push(slug);
+        await saveRegistry();
+      }
+      document.getElementById("quickAddSlug").value = "";
+      await window.refreshAllStores();
+    };
+
+    window.toggleStoreStatus = async function toggleStoreStatus(slug) {
+      if (!db) return;
+      const data = storeSnapshots[slug] || {};
+      const current = data.subscription?.status || "ativo";
+      const next = (current === "suspenso" || current === "bloqueado") ? "ativo" : "suspenso";
+      try {
+        await setDoc(doc(db, "lojas", slug, "pdv", "main"), {
+          subscription: {
+            ...(data.subscription || {}),
+            status: next
+          },
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        logMsg(`Status de "${slug}" alterado para: ${next}.`);
+        await window.refreshAllStores();
+      } catch (err) {
+        logMsg(`Erro ao alterar status de "${slug}": ${err.message}`);
+      }
+    };
+
+    window.renewStore30Days = async function renewStore30Days(slug) {
+      if (!db) return;
+      const data = storeSnapshots[slug] || {};
+      const currentExp = data.subscription?.expiresAt || "";
+      const today = new Date().toISOString().slice(0, 10);
+      const base = (currentExp && currentExp > today) ? currentExp : today;
+      const nextExp = addDaysToIsoDate(base, 30);
+      try {
+        await setDoc(doc(db, "lojas", slug, "pdv", "main"), {
+          subscription: {
+            ...(data.subscription || {}),
+            status: "ativo",
+            expiresAt: nextExp
+          },
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        logMsg(`Assinatura de "${slug}" renovada até ${nextExp}.`);
+        await window.refreshAllStores();
+      } catch (err) {
+        logMsg(`Erro ao renovar "${slug}": ${err.message}`);
+      }
+    };
+
+    window.removeStoreFromList = async function removeStoreFromList(slug) {
+      if (!confirm(`Remover "${slug}" apenas da lista do painel Master? (Os dados no Firestore NÃO serão apagados.)`)) return;
+      storeSlugs = storeSlugs.filter((s) => s !== slug);
+      delete storeSnapshots[slug];
+      await saveRegistry();
+      renderNetwork();
+    };
+
+    function renderNetwork() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const startOfToday = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime();
+
+      let activeCount = 0;
+      let blockedCount = 0;
+      let sumToday = 0;
+      let sumTotal = 0;
+      let sumDebt = 0;
+      let sumPending = 0;
+      let sumZeroStock = 0;
+
+      const rowsHtml = storeSlugs.map((slug) => {
+        const data = storeSnapshots[slug];
+        if (!data) {
+          return `
+            <tr class="hover:bg-orange-50/40">
+              <td class="py-3 px-3.5">
+                <div class="font-extrabold text-stone-900">${slug}</div>
+                <div class="text-[11px] font-mono text-stone-500">Sem documento no Firestore</div>
+              </td>
+              <td class="py-3 px-3.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-200 text-stone-700">Não iniciada</span></td>
+              <td class="py-3 px-3.5 text-right text-stone-400">—</td>
+              <td class="py-3 px-3.5 text-right text-stone-400">—</td>
+              <td class="py-3 px-3.5 text-right text-stone-400">—</td>
+              <td class="py-3 px-3.5 text-center text-stone-400">—</td>
+              <td class="py-3 px-3.5 text-center">
+                <div class="flex justify-center gap-1">
+                  <button onclick="copyStoreLink('${slug}','caixa')" class="px-2 py-1 rounded-lg bg-orange-100 text-orange-950 text-[11px] font-bold cursor-pointer">Caixa</button>
+                  <button onclick="copyStoreLink('${slug}','totem')" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-950 text-[11px] font-bold cursor-pointer">Totem</button>
+                </div>
+              </td>
+              <td class="py-3 px-3.5 text-right">
+                <button onclick="removeStoreFromList('${slug}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-800 text-[11px] font-bold cursor-pointer">Remover</button>
+              </td>
+            </tr>
+          `;
+        }
+
+        const name = data.settings?.storeName || slug;
+        const sub = data.subscription || {};
+        const status = sub.status || "ativo";
+        const expiresAt = sub.expiresAt || "";
+        const isSuspended = status === "suspenso" || status === "bloqueado";
+        const isExpired = Boolean(expiresAt && todayStr > expiresAt);
+        const isBlocked = isSuspended || isExpired;
+
+        if (isBlocked) blockedCount++;
+        else activeCount++;
+
+        const sales = Array.isArray(data.sales) ? data.sales : [];
+        const todayRev = sales
+          .filter((s) => s.createdAt && new Date(s.createdAt).getTime() >= startOfToday)
+          .reduce((a, s) => a + Number(s.total || 0), 0);
+        const totalRev = sales.reduce((a, s) => a + Number(s.total || 0), 0);
+
+        const customers = Array.isArray(data.customers) ? data.customers : [];
+        const debt = customers.reduce((a, c) => a + Number(c.debt || 0), 0);
+
+        const pending = (Array.isArray(data.totemOrders) ? data.totemOrders : [])
+          .filter((o) => o.status === "pending").length;
+        const zeroStock = (Array.isArray(data.products) ? data.products : [])
+          .filter((p) => Number(p.stock || 0) <= 0).length;
+
+        sumToday += todayRev;
+        sumTotal += totalRev;
+        sumDebt += debt;
+        sumPending += pending;
+        sumZeroStock += zeroStock;
+
+        const approxKb = Math.round((JSON.stringify(data).length / 1024));
+        const sizeWarn = approxKb >= 700
+          ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-extrabold">${approxKb} KB!</span>`
+          : `<span class="text-[10px] text-stone-400 ml-1">${approxKb} KB</span>`;
+
+        const badgeClass = isBlocked
+          ? "bg-rose-100 text-rose-800 border-rose-200"
+          : "bg-emerald-100 text-emerald-900 border-emerald-200";
+        const badgeText = isSuspended ? "Pausada" : (isExpired ? "Vencida" : "Ativa");
+
+        return `
+          <tr class="hover:bg-orange-50/40 transition">
+            <td class="py-3 px-3.5">
+              <div class="font-extrabold text-stone-900">${name}</div>
+              <div class="text-[11px] font-mono text-stone-500">${slug}${sizeWarn}</div>
+            </td>
+            <td class="py-3 px-3.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${badgeClass}">${badgeText}</span>
+              <div class="text-[11px] text-stone-500 mt-0.5">${expiresAt ? `Vence: ${expiresAt}` : "Sem vencimento"}</div>
+            </td>
+            <td class="py-3 px-3.5 text-right font-extrabold text-emerald-700">${formatBRL(todayRev)}</td>
+            <td class="py-3 px-3.5 text-right font-semibold text-stone-700">${formatBRL(totalRev)}</td>
+            <td class="py-3 px-3.5 text-right font-bold text-amber-700">${formatBRL(debt)}</td>
+            <td class="py-3 px-3.5 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${pending > 0 ? "bg-emerald-600 text-white" : "bg-stone-100 text-stone-600"}">${pending}</span>
+              <span class="mx-1 text-stone-300">/</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${zeroStock > 0 ? "bg-amber-100 text-amber-900" : "bg-stone-100 text-stone-600"}">${zeroStock}</span>
+            </td>
+            <td class="py-3 px-3.5 text-center">
+              <div class="flex justify-center gap-1">
+                <button onclick="copyStoreLink('${slug}','caixa')" class="px-2 py-1 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-950 text-[11px] font-bold cursor-pointer">Caixa</button>
+                <button onclick="copyStoreLink('${slug}','totem')" class="px-2 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-[11px] font-bold cursor-pointer">Totem</button>
+              </div>
+            </td>
+            <td class="py-3 px-3.5 text-right">
+              <div class="flex justify-end gap-1 flex-wrap">
+                <button onclick="renewStore30Days('${slug}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">+30d</button>
+                <button onclick="toggleStoreStatus('${slug}')" class="px-2 py-1 rounded-lg bg-stone-800 hover:bg-stone-900 text-white text-[11px] font-bold cursor-pointer">${isBlocked ? "Ativar" : "Pausar"}</button>
+                <button onclick="removeStoreFromList('${slug}')" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-bold cursor-pointer">×</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("storesTableBody").innerHTML = rowsHtml || `<tr><td colspan="8" class="py-8 text-center text-stone-400">Nenhuma cantina cadastrada.</td></tr>`;
+      document.getElementById("kpiActiveStores").textContent = `${activeCount} / ${storeSlugs.length}`;
+      document.getElementById("kpiBlockedStores").textContent = `${blockedCount} pausada(s) ou vencida(s)`;
+      document.getElementById("kpiTodayRevenue").textContent = formatBRL(sumToday);
+      document.getElementById("kpiTotalRevenue").textContent = `Acumulado: ${formatBRL(sumTotal)}`;
+      document.getElementById("kpiTotalDebt").textContent = formatBRL(sumDebt);
+      document.getElementById("kpiPendingOrders").textContent = String(sumPending);
+      document.getElementById("kpiLowStock").textContent = `${sumZeroStock} item(ns) com estoque zerado`;
+    }
+
+    async function initMaster() {
+      const savedFile = localStorage.getItem(PDV_FILE_KEY);
+      if (savedFile) document.getElementById("pdvBaseFileInput").value = savedFile;
+      document.getElementById("newExpiresAt").value = addDaysToIsoDate("", 30);
+
+      try {
+        const app = initializeApp(DEFAULT_FIREBASE_CONFIG, "franque_food_master_panel");
+        db = getFirestore(app);
+        const badge = document.getElementById("cloudBadge");
+        badge.textContent = "Nuvem Conectada";
+        badge.className = "px-3 py-1.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300";
+        await loadRegistry();
+        await window.refreshAllStores();
+      } catch (err) {
+        logMsg(`Erro ao conectar no Firebase: ${err.message}`);
+        const badge = document.getElementById("cloudBadge");
+        badge.textContent = "Erro de conexão";
+        badge.className = "px-3 py-1.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-900 border border-rose-300";
+      }
+    }
+
+    if (sessionStorage.getItem(SESSION_MASTER_KEY) === "1") {
+      document.getElementById("masterLockScreen").classList.add("hidden");
+      document.getElementById("masterApp").classList.remove("hidden");
+      initMaster();
+    }
+  </script>
+</body>
+</html>
