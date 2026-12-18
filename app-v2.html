@@ -64,7 +64,7 @@
       <div class="flex items-center gap-3.5 min-w-0 flex-1">
         <div class="relative shrink-0">
           <div id="headerIcon" class="w-14 h-14 rounded-2xl bg-[#fffaf0] text-orange-600 shadow-md flex items-center justify-center text-3xl select-none border-2 border-emerald-200 overflow-hidden"></div>
-          <img id="headerLogoImg" src="" alt="Logo da Loja" class="hidden w-14 h-14 rounded-2xl object-cover bg-white shadow-md border-2 border-emerald-200" />
+          <img id="headerLogoImg" src="" alt="Logo da Loja" class="hidden w-16 h-16 rounded-2xl object-contain p-0.5 bg-white shadow-md border-2 border-emerald-200" />
           <span id="headerBadgeEmoji" class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-100 border-2 border-white shadow-sm flex items-center justify-center text-xs"></span>
         </div>
         <div class="min-w-0 flex-1">
@@ -851,13 +851,17 @@
 
       const logoImg = document.getElementById("headerLogoImg");
       const iconBox = document.getElementById("headerIcon");
-      if (state.settings.logoUrl && logoImg && iconBox) {
+      const badgeEl = document.getElementById("headerBadgeEmoji");
+      const hasLogo = Boolean(state.settings.logoUrl);
+      if (hasLogo && logoImg && iconBox) {
         logoImg.src = state.settings.logoUrl;
         logoImg.classList.remove("hidden");
         iconBox.classList.add("hidden");
+        if (badgeEl) badgeEl.classList.add("hidden");
       } else if (logoImg && iconBox) {
         logoImg.classList.add("hidden");
         iconBox.classList.remove("hidden");
+        if (badgeEl) badgeEl.classList.remove("hidden");
       }
 
       const cleanName = sanitizeStoreName(state.settings.storeName);
@@ -1904,8 +1908,12 @@
       applyTenantBranding();
       checkSubscriptionLock();
       const cleanName = sanitizeStoreName(state.settings.storeName);
+      const badgeEl = document.getElementById("headerBadgeEmoji");
       document.getElementById("headerIcon").textContent = EMOJI_UNICODE.urso;
-      document.getElementById("headerBadgeEmoji").textContent = EMOJI_UNICODE.maca;
+      if (badgeEl) {
+        badgeEl.textContent = EMOJI_UNICODE.maca;
+        badgeEl.classList.toggle("hidden", Boolean(state.settings.logoUrl));
+      }
       document.getElementById("storeTitle").textContent = IS_TOTEM_MODE ? `${cleanName} • Autoatendimento` : `${cleanName} PDV`;
       document.getElementById("storeSubtitle").textContent = IS_TOTEM_MODE ? "Faça seu pedido aqui e retire no balcão" : state.settings.storeSubtitle;
       renderCategoryBars();
