@@ -606,8 +606,20 @@
               <input id="cfgStoreSubtitle" type="text" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
             </div>
             <div>
-              <label class="block text-xs font-extrabold text-orange-900 mb-1">URL da Logomarca (opcional)</label>
-              <input id="cfgLogoUrl" type="url" placeholder="https://..." class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="block text-xs font-extrabold text-orange-900">Logomarca (JPG do PC ou URL)</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="cfgLogoFileInput" type="file" accept="image/jpeg,image/jpg,image/png,image/webp" class="hidden" onchange="handleLogoFileUpload(event)" />
+                  <button type="button" onclick="document.getElementById('cfgLogoFileInput').click()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer transition">
+                    Escolher JPG
+                  </button>
+                  <button type="button" onclick="clearLogoImage()" class="px-2 py-1 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-950 text-[11px] font-bold cursor-pointer transition">
+                    Limpar
+                  </button>
+                </div>
+              </div>
+              <input id="cfgLogoUrl" type="url" placeholder="https://... ou use Escolher JPG" class="w-full rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
+              <p id="cfgLogoStatus" class="text-[11px] text-stone-600 mt-1">Comprime automaticamente o JPG para caber na nuvem.</p>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
@@ -718,6 +730,7 @@
       const lower = str.toLowerCase().replace(/[^a-z0-9]/g, "");
       if (
         /^https?:\/\//i.test(str) ||
+        str.startsWith("data:image") ||
         str.includes("github.io") ||
         lower.includes("githubiofranquefoodpdv") ||
         lower.includes("appv2html")
@@ -1255,17 +1268,79 @@
       catch { alert("Link do Totem: " + getTotemUrl()); }
     };
 
+    function compressImageFileToDataUrl(file, maxSize = 360, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Falha ao ler arquivo."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Imagem inválida."));
+          img.onload = () => {
+            const ratio = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * ratio));
+            canvas.height = Math.max(1, Math.round(img.height * ratio));
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleLogoFileUpload = async function handleLogoFileUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const statusEl = document.getElementById("cfgLogoStatus");
+      try {
+        if (statusEl) statusEl.textContent = "Comprimindo JPG...";
+        const compressed = await compressImageFileToDataUrl(file, 360, 0.78);
+        if (compressed.length > 550000) {
+          throw new Error("Imagem muito grande mesmo após compressão. Escolha um JPG menor.");
+        }
+        state.settings.logoUrl = compressed;
+        const logoInput = document.getElementById("cfgLogoUrl");
+        if (logoInput) logoInput.value = compressed;
+        applyTenantBranding();
+        await persistState(true);
+        if (statusEl) statusEl.textContent = `JPG "${file.name}" aplicado e salvo no PDV.`;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = err.message;
+        alert(err.message);
+      } finally {
+        event.target.value = "";
+      }
+    };
+
+    window.clearLogoImage = async function clearLogoImage() {
+      state.settings.logoUrl = "";
+      const logoInput = document.getElementById("cfgLogoUrl");
+      if (logoInput) logoInput.value = "";
+      const statusEl = document.getElementById("cfgLogoStatus");
+      if (statusEl) statusEl.textContent = "Logo removida (usando ícone padrão).";
+      applyTenantBranding();
+      await persistState(true);
+    };
+
     window.saveStoreSettings = async function saveStoreSettings() {
       if (tenantLocked) return;
       const nameInput = sanitizeStoreName(document.getElementById("cfgStoreName")?.value || "");
       const subInput = (document.getElementById("cfgStoreSubtitle")?.value || "").trim();
-      const logoInput = (document.getElementById("cfgLogoUrl")?.value || "").trim();
+      const rawLogo = (document.getElementById("cfgLogoUrl")?.value || "").trim();
       const primInput = document.getElementById("cfgPrimaryColor")?.value;
       const secInput = document.getElementById("cfgSecondaryColor")?.value;
 
+      const validLogo = (rawLogo.startsWith("data:image/") || /^https?:\/\//i.test(rawLogo))
+        ? rawLogo
+        : (state.settings.logoUrl || "");
+
       state.settings.storeName = nameInput;
       if (subInput) state.settings.storeSubtitle = subInput;
-      state.settings.logoUrl = logoInput;
+      state.settings.logoUrl = validLogo;
       if (primInput) state.settings.primaryColor = primInput;
       if (secInput) state.settings.secondaryColor = secInput;
       state.settings.receiptFooter = buildFooterFromName(state.settings.storeName);
