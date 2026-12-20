@@ -244,13 +244,13 @@
     }
 
     function getPdvBaseUrl() {
-      const file = (document.getElementById("pdvBaseFileInput")?.value || "app-v2-v2_2.html").trim();
+      const file = (document.getElementById("pdvBaseFileInput")?.value || "app-v2.html").trim();
       const base = new URL(file, window.location.href);
       return base;
     }
 
     window.savePdvBaseFile = function savePdvBaseFile() {
-      const val = (document.getElementById("pdvBaseFileInput")?.value || "app-v2-v2_2.html").trim();
+      const val = (document.getElementById("pdvBaseFileInput")?.value || "app-v2.html").trim();
       localStorage.setItem(PDV_FILE_KEY, val);
     };
 
