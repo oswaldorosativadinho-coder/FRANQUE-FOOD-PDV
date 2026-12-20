@@ -297,7 +297,7 @@
         }];
         saveRegistry();
       }
-      const savedFile = localStorage.getItem(APP_FILE_KEY) || "app-v2-v2_2.html";
+      const savedFile = localStorage.getItem(APP_FILE_KEY) || "app-v2.html";
       const fileInput = document.getElementById("fAppFile");
       if (fileInput) fileInput.value = savedFile;
     }
@@ -307,13 +307,13 @@
     }
 
     window.saveAppFilePref = function saveAppFilePref() {
-      const val = (document.getElementById("fAppFile")?.value || "app-v2-v2_2.html").trim();
+      const val = (document.getElementById("fAppFile")?.value || "app-v2.html").trim();
       localStorage.setItem(APP_FILE_KEY, val);
       renderStores();
     };
 
     function getAppUrl(lojaId, mode = "") {
-      const file = (document.getElementById("fAppFile")?.value || "app-v2-v2_2.html").trim();
+      const file = (document.getElementById("fAppFile")?.value || "app-v2.html").trim();
       const base = new URL(file, window.location.href);
       base.searchParams.set("loja", lojaId);
       if (mode) base.searchParams.set("modo", mode);
