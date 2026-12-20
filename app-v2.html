@@ -105,7 +105,7 @@
       </div>
     </header>
 
-    <!-- MODO TOTEM -->
+    <!-- MODO TOTEM (?modo=totem) -->
     <main id="totemRootView" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div class="lg:col-span-7 cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
@@ -613,7 +613,7 @@
                   <button type="button" onclick="document.getElementById('cfgLogoFileInput').click()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer transition">
                     Escolher JPG
                   </button>
-                  <button type="button" onclick="clearLogoImage()" class="px-2 py-1 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-950 text-[11px] font-bold cursor-pointer transition">
+                  <button type="button" onclick="clearLogoImage()" class="px-2.5 py-1 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-950 text-[11px] font-bold cursor-pointer transition">
                     Limpar
                   </button>
                 </div>
@@ -1078,7 +1078,7 @@
 
     window.unlockCashier = function unlockCashier(event) {
       if (event) event.preventDefault();
-      if (tenantLocked) return;
+      if (tenantLocked) { checkSubscriptionLock(); return; }
       const input = document.getElementById("adminUnlockPassword");
       const rememberCheck = document.getElementById("rememberCashierDevice");
       const errEl = document.getElementById("cashierLockError");
@@ -1109,7 +1109,7 @@
     };
 
     window.updateAdminPassword = async function updateAdminPassword() {
-      if (tenantLocked) return;
+      if (tenantLocked) { checkSubscriptionLock(); return; }
       const input = document.getElementById("cfgNewAdminPassword");
       const newPass = (input ? input.value : "").trim();
       if (newPass.length < 4) return alert("Digite uma nova senha com pelo menos 4 caracteres.");
@@ -1297,6 +1297,7 @@
     }
 
     window.handleLogoFileUpload = async function handleLogoFileUpload(event) {
+      if (tenantLocked) { checkSubscriptionLock(); return; }
       const file = event?.target?.files?.[0];
       if (!file) return;
       const statusEl = document.getElementById("cfgLogoStatus");
@@ -1321,6 +1322,7 @@
     };
 
     window.clearLogoImage = async function clearLogoImage() {
+      if (tenantLocked) { checkSubscriptionLock(); return; }
       state.settings.logoUrl = "";
       const logoInput = document.getElementById("cfgLogoUrl");
       if (logoInput) logoInput.value = "";
@@ -1331,7 +1333,7 @@
     };
 
     window.saveStoreSettings = async function saveStoreSettings() {
-      if (tenantLocked) return;
+      if (tenantLocked) { checkSubscriptionLock(); return; }
       const nameInput = sanitizeStoreName(document.getElementById("cfgStoreName")?.value || "");
       const subInput = (document.getElementById("cfgStoreSubtitle")?.value || "").trim();
       const rawLogo = (document.getElementById("cfgLogoUrl")?.value || "").trim();
@@ -1404,8 +1406,8 @@
       if (!candidate || !candidate.pinHash || candidate.pinHash !== hashPin(pinInput)) {
         totemFailedAttempts += 1;
         document.getElementById("totemAccountPin").value = "";
-        if (totemFailedAttempts >= 3) { totemLockUntil = Date.now() + 30000; totemFailedAttempts = 0; errEl.textContent = "Bloqueado por 30s."; }
-        else errEl.textContent = "Código ou PIN incorreto.";
+        if (totemFailedAttempts >= 3) { totemLockUntil = Date.now() + 30000; totemFailedAttempts = 0; errEl.textContent = "3 tentativas incorretas. Bloqueado por 30s."; }
+        else errEl.textContent = "Código ou PIN incorreto. Tente novamente.";
         errEl.classList.remove("hidden"); return;
       }
       totemFailedAttempts = 0; errEl.classList.add("hidden");
@@ -1491,7 +1493,7 @@
       if (!grid) return;
       const available = getFilteredTotemProducts();
       grid.innerHTML = available.length === 0
-        ? `<p class="col-span-full text-center text-stone-400 py-10">Nenhum item encontrado.</p>`
+        ? `<p class="col-span-full text-center text-stone-400 py-10">Nenhum item encontrado para essa busca ou categoria.</p>`
         : available.map((p) => `
             <button type="button" onclick="addToTotemCart('${p.id}')" class="group text-left p-4 rounded-2xl border border-orange-200/90 bg-[#fffdf9] hover:border-emerald-500 hover:bg-emerald-50/40 hover:shadow-md active:scale-98 transition cursor-pointer">
               <div class="w-12 h-12 rounded-2xl bg-orange-100/90 group-hover:bg-emerald-100 flex items-center justify-center text-3xl mb-2.5 transition">${p.emoji || EMOJI_UNICODE.maca}</div>
@@ -1503,21 +1505,21 @@
 
     window.submitTotemOrder = async function submitTotemOrder() {
       if (tenantLocked) return checkSubscriptionLock();
-      if (totemCart.length === 0) return alert("Escolha pelo menos um item.");
+      if (totemCart.length === 0) return alert("Escolha pelo menos um item antes de confirmar o pedido.");
       for (const item of totemCart) {
         const prod = state.products.find((p) => p.id === item.id);
-        if (!prod || item.qty > Number(prod.stock || 0)) return alert(`"${item.name}" esgotou.`);
+        if (!prod || item.qty > Number(prod.stock || 0)) return alert(`O item "${item.name}" acabou de esgotar no estoque.`);
       }
       const { subtotal, cashback, total } = getTotemSummary();
       let customer = null, customerName = "", method = "", paidOnline = false;
       if (totemPayMode === "conta") {
-        if (!verifiedTotemCustomerId) return alert("Verifique Código e PIN.");
+        if (!verifiedTotemCustomerId) return alert("Digite seu Código da Conta e PIN de 4 dígitos e clique em Verificar Conta.");
         customer = state.customers.find((c) => c.id === verifiedTotemCustomerId);
         if (!customer) return alert("Conta não encontrada.");
         method = document.getElementById("totemAccountChargeType").value;
         customerName = customer.name;
         if (method === "Saldo Pré-pago") {
-          if (Number(customer.balance || 0) < total) return alert("Saldo insuficiente.");
+          if (Number(customer.balance || 0) < total) return alert("Saldo pré-pago insuficiente. Procure o balcão para recarregar.");
           customer.balance = Number((Number(customer.balance) - total).toFixed(2));
         } else {
           customer.debt = Number(((Number(customer.debt) || 0) + total).toFixed(2));
@@ -1525,7 +1527,7 @@
         paidOnline = true;
       } else {
         const guest = (document.getElementById("totemGuestName").value || "").trim();
-        if (!guest) return alert("Informe seu nome.");
+        if (!guest) return alert("Informe seu primeiro nome para chamarmos na retirada.");
         customerName = guest; method = document.getElementById("totemGuestMethod").value; paidOnline = false;
       }
       totemCart.forEach((item) => {
@@ -1540,8 +1542,9 @@
       totemCart = []; window.logoutTotemStudent(); document.getElementById("totemGuestName").value = ""; renderTotemCart();
       const inlineNotice = document.getElementById("totemInlineSentNotice");
       document.getElementById("totemInlineCheckEmoji").textContent = EMOJI_UNICODE.verificar;
-      document.getElementById("totemInlineSentDetails").textContent = `Senha #${orderNumber} • ${customerName} • Total: ${formatBRL(total)}`;
+      document.getElementById("totemInlineSentDetails").textContent = `Senha #${orderNumber} • ${customerName} • ${paidOnline ? "Pago via " + method : "Pagar na retirada (" + method + ")"} • Total: ${formatBRL(total)}`;
       inlineNotice.classList.remove("hidden");
+      inlineNotice.scrollIntoView({ behavior: "smooth", block: "nearest" });
       await persistState(true);
     };
 
@@ -1559,25 +1562,32 @@
       const pending = (state.totemOrders || []).filter((o) => o.status === "pending");
       if (pending.length === 0) { section.classList.add("hidden"); return; }
       section.classList.remove("hidden");
-      countEl.textContent = `${pending.length} aguardando`;
-      grid.innerHTML = pending.map((order) => `
-        <div class="rounded-2xl bg-[#fffdf9] border border-emerald-300 p-3.5 shadow-xs space-y-2">
-          <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-sm text-stone-900">Senha #${order.orderNumber || "---"} • ${order.customerName}</span><span class="text-xs font-bold text-stone-500">${order.timeStr || ""}</span></div>
-          <p class="text-xs text-stone-700 font-medium">${(order.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ")}</p>
-          <div class="flex items-center justify-between pt-1 border-t border-orange-100">
-            <strong class="text-sm font-extrabold text-emerald-700">${formatBRL(order.total)}</strong>
-            <div class="flex gap-1.5">
-              <button onclick="sendTotemOrderReceiptWhatsApp('${order.saleId}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-950 text-xs font-extrabold cursor-pointer">Recibo</button>
-              <button onclick="completeTotemOrder('${order.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold cursor-pointer">Entregue</button>
+      countEl.textContent = `${pending.length} ${pending.length === 1 ? "pedido aguardando" : "pedidos aguardando"}`;
+      grid.innerHTML = pending.map((order) => {
+        const itemsText = (order.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ");
+        const payBadge = order.paidOnline
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900">PAGO (${order.method})</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-200 text-orange-950">COBRAR NO BALCÃO (${order.method})</span>`;
+        return `
+          <div class="rounded-2xl bg-[#fffdf9] border border-emerald-300 p-3.5 shadow-xs space-y-2">
+            <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-sm text-stone-900">Senha #${order.orderNumber || "---"} • ${order.customerName}</span><span class="text-xs font-bold text-stone-500">${order.timeStr || ""}</span></div>
+            <div>${payBadge}</div>
+            <p class="text-xs text-stone-700 font-medium">${itemsText}</p>
+            <div class="flex items-center justify-between pt-1 border-t border-orange-100">
+              <strong class="text-sm font-extrabold text-emerald-700">${formatBRL(order.total)}</strong>
+              <div class="flex gap-1.5">
+                <button onclick="sendTotemOrderReceiptWhatsApp('${order.saleId}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-extrabold cursor-pointer">Recibo</button>
+                <button onclick="completeTotemOrder('${order.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">Entregue</button>
+              </div>
             </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     window.sendTotemOrderReceiptWhatsApp = function sendTotemOrderReceiptWhatsApp(saleId) {
       const sale = state.sales.find((s) => s.id === saleId);
-      if (!sale) return;
+      if (!sale) return alert("Recibo não encontrado para este pedido.");
       const customer = state.customers.find((c) => c.id === sale.customerId);
       const phone = customer && customer.phone ? customer.phone.replace(/\D/g, "") : "";
       const receiptText = buildReceiptText(sale);
@@ -1595,9 +1605,11 @@
 
     function addToCart(productId) {
       const prod = state.products.find((p) => p.id === productId);
-      if (!prod || Number(prod.stock || 0) <= 0) return alert("Sem estoque.");
+      if (!prod) return;
+      const stock = Number(prod.stock || 0);
+      if (stock <= 0) return alert(`Produto "${prod.name}" está sem estoque disponível.`);
       const existing = cart.find((item) => item.id === productId);
-      if ((existing ? existing.qty : 0) + 1 > Number(prod.stock || 0)) return alert("Estoque máximo atingido.");
+      if ((existing ? existing.qty : 0) + 1 > stock) return alert(`Estoque disponível de "${prod.name}": ${stock} un.`);
       if (existing) existing.qty += 1;
       else cart.push({ id: prod.id, name: prod.name, price: Number(prod.price), emoji: prod.emoji || "", qty: 1 });
       renderCart();
@@ -1608,7 +1620,7 @@
       const item = cart.find((i) => i.id === productId);
       const prod = state.products.find((p) => p.id === productId);
       if (!item) return;
-      if (delta > 0 && prod && item.qty + delta > Number(prod.stock || 0)) return alert("Estoque máximo atingido.");
+      if (delta > 0 && prod && item.qty + delta > Number(prod.stock || 0)) return alert(`Estoque máximo de "${prod.name}": ${prod.stock} un.`);
       item.qty += delta;
       if (item.qty <= 0) cart = cart.filter((i) => i.id !== productId);
       renderCart();
@@ -1627,7 +1639,7 @@
       const box = document.getElementById("selectedCustomerInfo");
       const custId = document.getElementById("saleCustomerSelect")?.value;
       if (!box) return;
-      if (!custId) { box.classList.add("hidden"); return; }
+      if (!custId) { box.classList.add("hidden"); box.innerHTML = ""; return; }
       const cust = state.customers.find((c) => c.id === custId);
       if (!cust) return box.classList.add("hidden");
       box.classList.remove("hidden");
@@ -1646,9 +1658,9 @@
             <div class="flex items-center justify-between gap-2 bg-[#fffaf0] px-3 py-2 rounded-xl border border-orange-200/70">
               <div><span class="font-bold text-stone-900">${item.emoji ? item.emoji + " " : ""}${item.name}</span><div class="text-xs text-stone-600">${item.qty}x ${formatBRL(item.price)}</div></div>
               <div class="flex items-center gap-1.5">
-                <button onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-orange-100 font-extrabold cursor-pointer">-</button>
-                <span class="w-5 text-center font-extrabold">${item.qty}</span>
-                <button onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-100 font-extrabold cursor-pointer">+</button>
+                <button onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-orange-100 border border-orange-200 font-extrabold text-orange-950 hover:bg-orange-200 cursor-pointer">-</button>
+                <span class="w-5 text-center font-extrabold text-stone-900">${item.qty}</span>
+                <button onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-100 border border-emerald-200 font-extrabold text-emerald-900 hover:bg-emerald-200 cursor-pointer">+</button>
               </div>
             </div>
           `).join("");
@@ -1665,29 +1677,41 @@
       const storeName = sanitizeStoreName(state.settings.storeName);
       const lines = [
         `${EMOJI_UNICODE.urso} *${storeName}* ${EMOJI_UNICODE.maca}`,
-        `${EMOJI_UNICODE.calendario} ${sale.dateStr}`,
+        `${EMOJI_UNICODE.calendario} ${sale.dateStr}${sale.origin === "Totem" ? " (Totem #" + (sale.orderNumber || "") + ")" : ""}`,
         `${EMOJI_UNICODE.usuario} Cliente: ${customer ? customer.name : (sale.customerName || "Avulso")}`,
         `${EMOJI_UNICODE.cartao} Pagamento: ${sale.method}`,
         "--------------------------------",
         ...sale.items.map((i) => `${EMOJI_UNICODE.marcador} ${i.qty}x ${i.name} - ${formatBRL(i.price * i.qty)}`),
         "--------------------------------",
-        `${EMOJI_UNICODE.verificar} *Total: ${formatBRL(sale.total)}*`
+        `${EMOJI_UNICODE.grafico} Subtotal: ${formatBRL(sale.subtotal)}`
       ];
+      if (sale.cashback > 0) lines.push(`${EMOJI_UNICODE.moneyBag} Cashback (10%): -${formatBRL(sale.cashback)}`);
+      lines.push(`${EMOJI_UNICODE.verificar} *Total: ${formatBRL(sale.total)}*`);
+      if (customer) {
+        lines.push(`${EMOJI_UNICODE.moneyBag} Saldo atual: ${formatBRL(customer.balance)}`);
+        lines.push(`Fiado em aberto: ${formatBRL(customer.debt || 0)}`);
+      }
+      lines.push("", buildFooterFromName(storeName));
       return lines.join("\n");
     }
 
     window.finalizeSale = async function finalizeSale() {
       if (tenantLocked) return checkSubscriptionLock();
-      if (cart.length === 0) return alert("Adicione ao menos um item.");
+      if (cart.length === 0) return alert("Adicione ao menos um item na comanda antes de finalizar.");
+      for (const item of cart) {
+        const prod = state.products.find((p) => p.id === item.id);
+        const available = prod ? Number(prod.stock || 0) : 0;
+        if (prod && item.qty > available) return alert(`Estoque insuficiente para "${prod.name}" (disponível: ${available} un.).`);
+      }
       const customerId = document.getElementById("saleCustomerSelect").value;
       const { subtotal, cashback, total, method } = getCartSummary();
       const customer = state.customers.find((c) => c.id === customerId) || null;
       if (method === "Saldo Pré-pago") {
-        if (!customer) return alert("Selecione um cliente.");
-        if (Number(customer.balance || 0) < total) return alert("Saldo insuficiente.");
+        if (!customer) return alert("Selecione um cliente para pagar com Saldo Pré-pago.");
+        if (Number(customer.balance || 0) < total) return alert("Saldo pré-pago insuficiente para este cliente.");
         customer.balance = Number((Number(customer.balance) - total).toFixed(2));
       } else if (method === "Fiado Mensal") {
-        if (!customer) return alert("Selecione um cliente.");
+        if (!customer) return alert("Selecione um cliente para lançar no Fiado Mensal.");
         customer.debt = Number(((Number(customer.debt) || 0) + total).toFixed(2));
       }
       cart.forEach((item) => {
@@ -1702,11 +1726,16 @@
       document.getElementById("receiptPreview").textContent = lastReceiptText;
       cart = []; renderCart();
       await persistState(true);
+      if (activeConsumptionCustomerId && activeConsumptionCustomerId === (customer ? customer.id : null)) {
+        openCustomerConsumption(activeConsumptionCustomerId);
+      }
     };
 
     window.reopenSaleReceipt = function reopenSaleReceipt(saleId) {
       const sale = state.sales.find((s) => s.id === saleId);
       if (!sale) return;
+      const customer = state.customers.find((c) => c.id === sale.customerId);
+      lastCustomerPhone = customer && customer.phone ? customer.phone.replace(/\D/g, "") : "";
       lastReceiptText = buildReceiptText(sale);
       document.getElementById("receiptPreview").textContent = lastReceiptText;
       switchTab("pdv");
@@ -1714,7 +1743,8 @@
 
     window.copyReceipt = async function copyReceipt() {
       if (!lastReceiptText) return;
-      try { await navigator.clipboard.writeText(lastReceiptText); alert("Recibo copiado."); } catch {}
+      try { await navigator.clipboard.writeText(lastReceiptText); alert("Recibo copiado para a área de transferência."); }
+      catch { alert("Não foi possível copiar automaticamente."); }
     };
 
     window.sendReceiptWhatsApp = function sendReceiptWhatsApp() {
@@ -1730,8 +1760,12 @@
       const pin = document.getElementById("customerPin").value.trim();
       const phone = document.getElementById("customerPhone").value.trim();
       const balance = parseFloat(document.getElementById("customerBalance").value || "0") || 0;
-      if (!name || !/^\d{4}$/.test(pin)) return alert("PIN de 4 dígitos obrigatório.");
+      if (!name) return;
+      if (!/^\d{4}$/.test(pin)) return alert("Defina um PIN numérico de exatamente 4 dígitos para o aluno usar no Totem.");
       const accountCode = rawCode || generateAccountCode(state.customers.length);
+      if (state.customers.some((c) => (c.accountCode || "").toUpperCase() === accountCode)) {
+        return alert(`O código "${accountCode}" já está em uso por outro cliente. Escolha outro.`);
+      }
       state.customers.push({ id: "c_" + Date.now(), name, accountCode, pinHash: hashPin(pin), phone, balance: Number(balance.toFixed(2)), debt: 0 });
       event.target.reset();
       await persistState(true);
@@ -1739,87 +1773,159 @@
 
     window.startEditCustomer = function startEditCustomer(id) { editingCustomerId = id; renderCustomers(); };
     window.cancelEditCustomer = function cancelEditCustomer() { editingCustomerId = null; renderCustomers(); };
-    window.saveEditCustomer = async function saveEditCustomer(id) {
-      const cust = state.customers.find((c) => c.id === id);
+
+    window.saveEditCustomer = async function saveEditCustomer(customerId) {
+      if (tenantLocked) return checkSubscriptionLock();
+      const cust = state.customers.find((c) => c.id === customerId);
       if (!cust) return;
-      cust.name = (document.getElementById(`editName-${id}`)?.value || cust.name).trim();
-      cust.accountCode = (document.getElementById(`editCode-${id}`)?.value || cust.accountCode).trim().toUpperCase();
-      cust.phone = (document.getElementById(`editPhone-${id}`)?.value || cust.phone).trim();
+      const newName = (document.getElementById(`editName-${customerId}`)?.value || "").trim();
+      const newCode = (document.getElementById(`editCode-${customerId}`)?.value || "").trim().toUpperCase() || cust.accountCode;
+      const newPhone = (document.getElementById(`editPhone-${customerId}`)?.value || "").trim();
+      if (!newName) return alert("O nome do cliente não pode ficar vazio.");
+      if (state.customers.some((c) => c.id !== customerId && (c.accountCode || "").toUpperCase() === newCode)) {
+        return alert(`O código "${newCode}" já está sendo usado por outro cliente.`);
+      }
+      cust.name = newName; cust.accountCode = newCode; cust.phone = newPhone;
       editingCustomerId = null;
       await persistState(true);
+      if (activeConsumptionCustomerId === customerId) openCustomerConsumption(customerId);
     };
-    window.deleteCustomer = async function deleteCustomer(id) {
-      if (!window.confirm("Excluir cliente?")) return;
-      state.customers = state.customers.filter((c) => c.id !== id);
-      await persistState(true);
-    };
-    window.updateCustomerTotemPin = async function updateCustomerTotemPin(id) {
-      const cust = state.customers.find((c) => c.id === id);
-      const pin = (document.getElementById(`newPinInput-${id}`)?.value || "").trim();
-      if (!cust || !/^\d{4}$/.test(pin)) return alert("PIN de 4 dígitos.");
-      cust.pinHash = hashPin(pin);
-      await persistState(true);
-    };
-    window.adjustCustomerBalance = async function adjustCustomerBalance(id, delta) {
-      const cust = state.customers.find((c) => c.id === id);
+
+    window.deleteCustomer = async function deleteCustomer(customerId) {
+      if (tenantLocked) return checkSubscriptionLock();
+      const cust = state.customers.find((c) => c.id === customerId);
       if (!cust) return;
-      cust.balance = Number(((Number(cust.balance) || 0) + Number(delta)).toFixed(2));
+      if (!window.confirm(`Excluir Cliente?\n\nNome: ${cust.name}\nCódigo: ${cust.accountCode}\n\nDeseja realmente excluir este cliente?`)) return;
+      state.customers = state.customers.filter((c) => c.id !== customerId);
+      if (editingCustomerId === customerId) editingCustomerId = null;
+      if (activeConsumptionCustomerId === customerId) window.closeCustomerConsumption();
+      if (verifiedTotemCustomerId === customerId) window.logoutTotemStudent();
       await persistState(true);
     };
-    window.applyCustomBalanceAdjustment = async function applyCustomBalanceAdjustment(id, dir) {
-      const val = parseFloat(document.getElementById(`customBalanceInput-${id}`)?.value || "0");
-      if (!val || val <= 0) return;
-      await window.adjustCustomerBalance(id, dir === "remove" ? -val : val);
+
+    window.updateCustomerTotemPin = async function updateCustomerTotemPin(customerId) {
+      if (tenantLocked) return checkSubscriptionLock();
+      const cust = state.customers.find((c) => c.id === customerId);
+      const input = document.getElementById(`newPinInput-${customerId}`);
+      if (!cust || !input) return;
+      const newPin = input.value.trim();
+      if (!/^\d{4}$/.test(newPin)) return alert("Digite um novo PIN de 4 dígitos numéricos.");
+      cust.pinHash = hashPin(newPin);
+      input.value = "";
+      await persistState(true);
+      alert(`PIN do Totem atualizado para ${cust.name} (${cust.accountCode}).`);
     };
-    window.settleCustomerDebt = async function settleCustomerDebt(id) {
-      const cust = state.customers.find((c) => c.id === id);
+
+    window.adjustCustomerBalance = async function adjustCustomerBalance(customerId, amount) {
+      if (tenantLocked) return checkSubscriptionLock();
+      const cust = state.customers.find((c) => c.id === customerId);
+      if (!cust) return;
+      const parsed = Number(amount);
+      if (!Number.isFinite(parsed) || parsed === 0) return;
+      cust.balance = Number(((Number(cust.balance) || 0) + parsed).toFixed(2));
+      await persistState(true);
+      if (activeConsumptionCustomerId === customerId) openCustomerConsumption(customerId);
+    };
+
+    window.applyCustomBalanceAdjustment = async function applyCustomBalanceAdjustment(customerId, direction) {
+      const input = document.getElementById(`customBalanceInput-${customerId}`);
+      if (!input) return;
+      const rawVal = parseFloat(input.value);
+      if (!Number.isFinite(rawVal) || rawVal <= 0) return alert("Digite um valor maior que zero para adicionar ou remover saldo.");
+      input.value = "";
+      await window.adjustCustomerBalance(customerId, direction === "remove" ? -rawVal : rawVal);
+    };
+
+    window.settleCustomerDebt = async function settleCustomerDebt(customerId) {
+      if (tenantLocked) return checkSubscriptionLock();
+      const cust = state.customers.find((c) => c.id === customerId);
       if (!cust) return;
       cust.debt = 0;
       await persistState(true);
+      if (activeConsumptionCustomerId === customerId) openCustomerConsumption(customerId);
     };
-    window.openCustomerConsumption = function openCustomerConsumption(id) {
-      const cust = state.customers.find((c) => c.id === id);
+
+    window.openCustomerConsumption = function openCustomerConsumption(customerId) {
+      const cust = state.customers.find((c) => c.id === customerId);
       if (!cust) return;
-      activeConsumptionCustomerId = id;
-      const sales = state.sales.filter((s) => s.customerId === id);
-      const total = sales.reduce((a, s) => a + Number(s.total || 0), 0);
-      document.getElementById("customerConsumptionPanel").classList.remove("hidden");
-      document.getElementById("consumptionCustomerTitle").textContent = `${cust.name} (${cust.accountCode})`;
-      document.getElementById("consumptionCustomerStats").textContent = `Total: ${formatBRL(total)} • Saldo: ${formatBRL(cust.balance)} • Fiado: ${formatBRL(cust.debt || 0)}`;
-      document.getElementById("consumptionHistoryList").innerHTML = sales.map((s) => `<div class="py-2 flex justify-between"><span>${s.dateStr} • ${s.method}</span><strong>${formatBRL(s.total)}</strong></div>`).join("") || `<p class="text-stone-400 py-4 text-center">Sem compras.</p>`;
-      activeConsumptionText = `Consumo ${cust.name}: ${formatBRL(total)} | Saldo: ${formatBRL(cust.balance)} | Fiado: ${formatBRL(cust.debt || 0)}`;
-      activeConsumptionPhone = (cust.phone || "").replace(/\D/g, "");
+      activeConsumptionCustomerId = customerId;
+      const customerSales = state.sales.filter((s) => s.customerId === customerId || (!s.customerId && s.customerName === cust.name));
+      const totalSpent = customerSales.reduce((acc, s) => acc + Number(s.total || 0), 0);
+      const panel = document.getElementById("customerConsumptionPanel");
+      panel.classList.remove("hidden");
+      document.getElementById("consumptionCustomerTitle").textContent = `${EMOJI_UNICODE.usuario} ${cust.name} (${cust.accountCode})`;
+      document.getElementById("consumptionCustomerStats").textContent = `Total consumido: ${formatBRL(totalSpent)} (${customerSales.length} compras) • Saldo atual: ${formatBRL(cust.balance)} • Fiado: ${formatBRL(cust.debt || 0)}`;
+      const listEl = document.getElementById("consumptionHistoryList");
+      listEl.innerHTML = customerSales.length === 0
+        ? `<p class="text-stone-400 text-center py-6">Nenhuma compra registrada para este cliente ainda.</p>`
+        : customerSales.map((s) => {
+            const itemsLine = (s.items || []).map((i) => `${i.qty}x ${i.name} (${formatBRL(i.price * i.qty)})`).join(", ");
+            return `<div class="py-2.5 px-2 flex flex-wrap items-center justify-between gap-2"><div><div class="font-bold text-stone-900">${s.dateStr || "-"} • <span class="text-emerald-800">${s.method}</span> ${s.origin === "Totem" ? "• Totem" : ""}</div><div class="text-xs text-stone-600">${itemsLine}</div></div><div class="font-extrabold text-stone-900">${formatBRL(s.total)}</div></div>`;
+          }).join("");
+      const storeName = sanitizeStoreName(state.settings.storeName);
+      activeConsumptionText = [
+        `${EMOJI_UNICODE.urso} *Relatório de Consumo — ${cust.name}* ${EMOJI_UNICODE.maca}`,
+        `Compras: ${customerSales.length} | Total gasto: ${formatBRL(totalSpent)}`,
+        `Saldo pré-pago: ${formatBRL(cust.balance)} | Fiado aberto: ${formatBRL(cust.debt || 0)}`,
+        "--------------------------------",
+        ...customerSales.slice(0, 15).map((s) => `${EMOJI_UNICODE.marcador} ${s.dateStr}: ${(s.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ")} — *${formatBRL(s.total)}*`),
+        "",
+        buildFooterFromName(storeName)
+      ].join("\n");
+      activeConsumptionPhone = cust.phone ? cust.phone.replace(/\D/g, "") : "";
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
+
     window.closeCustomerConsumption = function closeCustomerConsumption() { activeConsumptionCustomerId = null; document.getElementById("customerConsumptionPanel")?.classList.add("hidden"); };
-    window.copyCustomerConsumptionReport = async function copyCustomerConsumptionReport() { if (activeConsumptionText) await navigator.clipboard.writeText(activeConsumptionText); };
-    window.sendCustomerConsumptionWhatsApp = function sendCustomerConsumptionWhatsApp() { if (activeConsumptionText) window.open(`https://wa.me/${activeConsumptionPhone}?text=${encodeURIComponent(activeConsumptionText)}`, "_blank", "noopener,noreferrer"); };
+    window.copyCustomerConsumptionReport = async function copyCustomerConsumptionReport() {
+      if (!activeConsumptionText) return;
+      try { await navigator.clipboard.writeText(activeConsumptionText); alert("Relatório de consumo copiado."); }
+      catch { alert("Não foi possível copiar automaticamente."); }
+    };
+    window.sendCustomerConsumptionWhatsApp = function sendCustomerConsumptionWhatsApp() {
+      if (!activeConsumptionText) return;
+      window.open(activeConsumptionPhone ? `https://wa.me/${activeConsumptionPhone}?text=${encodeURIComponent(activeConsumptionText)}` : `https://wa.me/?text=${encodeURIComponent(activeConsumptionText)}`, "_blank", "noopener,noreferrer");
+    };
 
     window.addProduct = async function addProduct(event) {
       event.preventDefault();
       if (tenantLocked) return checkSubscriptionLock();
       const name = document.getElementById("productName").value.trim();
-      const category = document.getElementById("productCategory").value;
+      const category = document.getElementById("productCategory").value || inferCategory(name);
       const price = parseFloat(document.getElementById("productPrice").value || "0");
       const stock = Math.max(0, parseInt(document.getElementById("productStock").value || "0", 10) || 0);
       const emoji = document.getElementById("productEmoji").value.trim();
+      if (!name || price <= 0) return;
       state.products.push({ id: "p_" + Date.now(), name, category, price: Number(price.toFixed(2)), stock, emoji });
       event.target.reset();
+      document.getElementById("productStock").value = "20";
       await persistState(true);
     };
-    window.adjustProductStock = async function adjustProductStock(id, delta) {
-      const prod = state.products.find((p) => p.id === id);
+
+    window.adjustProductStock = async function adjustProductStock(productId, delta) {
+      if (tenantLocked) return checkSubscriptionLock();
+      const prod = state.products.find((p) => p.id === productId);
       if (!prod) return;
-      prod.stock = Math.max(0, Number(prod.stock || 0) + Number(delta));
+      prod.stock = Math.max(0, Number(prod.stock || 0) + Number(delta || 0));
       await persistState(true);
     };
-    window.setCustomProductStock = async function setCustomProductStock(id) {
-      const prod = state.products.find((p) => p.id === id);
-      const val = parseInt(document.getElementById(`stockInput-${id}`)?.value || "-1", 10);
-      if (!prod || val < 0) return;
-      prod.stock = val;
+
+    window.setCustomProductStock = async function setCustomProductStock(productId) {
+      if (tenantLocked) return checkSubscriptionLock();
+      const input = document.getElementById(`stockInput-${productId}`);
+      const prod = state.products.find((p) => p.id === productId);
+      if (!input || !prod) return;
+      const val = parseInt(input.value, 10);
+      if (!Number.isFinite(val) || val < 0) return alert("Digite uma quantidade de estoque válida (0 ou maior).");
+      prod.stock = val; input.value = "";
       await persistState(true);
     };
-    window.removeProduct = async function removeProduct(id) { state.products = state.products.filter((p) => p.id !== id); await persistState(true); };
+
+    window.removeProduct = async function removeProduct(productId) {
+      if (tenantLocked) return checkSubscriptionLock();
+      state.products = state.products.filter((p) => p.id !== productId);
+      await persistState(true);
+    };
 
     function getFilteredSales() {
       const period = document.getElementById("reportPeriod")?.value || "all";
@@ -1827,54 +1933,194 @@
       const query = normalizeText(document.getElementById("reportSearch")?.value || "");
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const sevenDaysAgo = now.getTime() - 7 * 24 * 60 * 60 * 1000;
+      const thirtyDaysAgo = now.getTime() - 30 * 24 * 60 * 60 * 1000;
       return state.sales.filter((s) => {
-        const t = s.createdAt ? new Date(s.createdAt).getTime() : now.getTime();
-        if (period === "today" && t < startOfToday) return false;
-        if (period === "7d" && t < now.getTime() - 7 * 86400000) return false;
-        if (period === "30d" && t < now.getTime() - 30 * 86400000) return false;
+        const saleTime = s.createdAt ? new Date(s.createdAt).getTime() : now.getTime();
+        if (period === "today" && saleTime < startOfToday) return false;
+        if (period === "7d" && saleTime < sevenDaysAgo) return false;
+        if (period === "30d" && saleTime < thirtyDaysAgo) return false;
         if (method !== "all" && s.method !== method) return false;
-        if (query && !normalizeText(s.customerName || "").includes(query)) return false;
+        if (query) {
+          const customer = state.customers.find((c) => c.id === s.customerId);
+          const customerName = normalizeText(s.customerName || customer?.name || "Avulso");
+          const itemsText = (s.items || []).map((i) => normalizeText(i.name)).join(" ");
+          if (!customerName.includes(query) && !itemsText.includes(query)) return false;
+        }
         return true;
       });
     }
 
     function renderReports() {
       const filtered = getFilteredSales();
-      const gross = filtered.reduce((a, s) => a + Number(s.total || 0), 0);
-      const cb = filtered.reduce((a, s) => a + Number(s.cashback || 0), 0);
-      const debt = state.customers.reduce((a, c) => a + Number(c.debt || 0), 0);
-      document.getElementById("reportGrossTotal").textContent = formatBRL(gross);
-      document.getElementById("reportSalesCount").textContent = `${filtered.length} vendas`;
-      document.getElementById("reportAvgTicket").textContent = formatBRL(filtered.length ? gross / filtered.length : 0);
-      document.getElementById("reportCashbackTotal").textContent = formatBRL(cb);
-      document.getElementById("reportOpenDebtTotal").textContent = formatBRL(debt);
-      document.getElementById("reportSalesTableBody").innerHTML = filtered.map((s) => `<tr><td class="py-2.5 px-3">${s.dateStr}</td><td class="py-2.5 px-3">${s.origin}</td><td class="py-2.5 px-3 font-bold">${s.customerName}</td><td class="py-2.5 px-3">${(s.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ")}</td><td class="py-2.5 px-3">${s.method}</td><td class="py-2.5 px-3 text-right font-extrabold">${formatBRL(s.total)}</td><td class="py-2.5 px-3 text-center"><button onclick="reopenSaleReceipt('${s.id}')" class="px-2 py-1 rounded bg-orange-100 text-xs font-bold cursor-pointer">Recibo</button></td></tr>`).join("") || `<tr><td colspan="7" class="py-6 text-center text-stone-400">Sem vendas.</td></tr>`;
+      const grossTotal = filtered.reduce((acc, s) => acc + Number(s.total || 0), 0);
+      const cashbackTotal = filtered.reduce((acc, s) => acc + Number(s.cashback || 0), 0);
+      const avgTicket = filtered.length > 0 ? grossTotal / filtered.length : 0;
+      const openDebtTotal = state.customers.reduce((acc, c) => acc + Number(c.debt || 0), 0);
+
+      document.getElementById("reportGrossTotal").textContent = formatBRL(grossTotal);
+      document.getElementById("reportSalesCount").textContent = `${filtered.length} ${filtered.length === 1 ? "venda registrada" : "vendas registradas"}`;
+      document.getElementById("reportAvgTicket").textContent = formatBRL(avgTicket);
+      document.getElementById("reportCashbackTotal").textContent = formatBRL(cashbackTotal);
+      document.getElementById("reportOpenDebtTotal").textContent = formatBRL(openDebtTotal);
+
+      const methodMap = {};
+      filtered.forEach((s) => {
+        const key = s.method || "Outros";
+        if (!methodMap[key]) methodMap[key] = { count: 0, total: 0 };
+        methodMap[key].count += 1;
+        methodMap[key].total += Number(s.total || 0);
+      });
+      const methodEntries = Object.entries(methodMap).sort((a, b) => b[1].total - a[1].total);
+      document.getElementById("reportByMethod").innerHTML = methodEntries.length === 0
+        ? `<p class="text-stone-400 py-4 text-center">Sem dados no período.</p>`
+        : methodEntries.map(([m, info]) => `<div class="flex items-center justify-between py-1.5 border-b border-orange-100 last:border-none"><div><span class="font-bold text-stone-800">${m}</span><span class="text-xs text-stone-500 ml-1.5">(${info.count})</span></div><span class="font-extrabold text-orange-800">${formatBRL(info.total)}</span></div>`).join("");
+
+      const prodMap = {};
+      filtered.forEach((s) => {
+        (s.items || []).forEach((item) => {
+          const key = item.name;
+          if (!prodMap[key]) prodMap[key] = { qty: 0, revenue: 0, emoji: item.emoji || "" };
+          prodMap[key].qty += Number(item.qty || 0);
+          prodMap[key].revenue += Number(item.price || 0) * Number(item.qty || 0);
+        });
+      });
+      const prodEntries = Object.entries(prodMap).sort((a, b) => b[1].qty - a[1].qty).slice(0, 6);
+      document.getElementById("reportTopProducts").innerHTML = prodEntries.length === 0
+        ? `<p class="text-stone-400 py-4 text-center">Nenhum item vendido no período.</p>`
+        : prodEntries.map(([name, info]) => `<div class="flex items-center justify-between py-1.5 border-b border-emerald-100 last:border-none"><div><span class="font-bold text-stone-800">${info.emoji ? info.emoji + " " : ""}${name}</span><span class="text-xs text-stone-500 ml-1.5">${info.qty} un.</span></div><span class="font-extrabold text-emerald-700">${formatBRL(info.revenue)}</span></div>`).join("");
+
+      const tbody = document.getElementById("reportSalesTableBody");
+      tbody.innerHTML = filtered.length === 0
+        ? `<tr><td colspan="7" class="py-8 text-center text-stone-400">Nenhuma venda encontrada para o filtro selecionado.</td></tr>`
+        : filtered.map((s) => {
+            const customer = state.customers.find((c) => c.id === s.customerId);
+            const cname = s.customerName || customer?.name || "Avulso";
+            const itemsSummary = (s.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ");
+            const originBadge = s.origin === "Totem"
+              ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-100 text-orange-950">Totem</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-700">Caixa</span>`;
+            return `<tr class="hover:bg-orange-50/70"><td class="py-3 px-3.5 whitespace-nowrap text-stone-600 text-xs">${s.dateStr || "-"}</td><td class="py-3 px-3.5 whitespace-nowrap">${originBadge}</td><td class="py-3 px-3.5 font-bold text-stone-900">${cname}</td><td class="py-3 px-3.5 text-stone-700 max-w-xs truncate" title="${itemsSummary}">${itemsSummary}</td><td class="py-3 px-3.5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900">${s.method}</span></td><td class="py-3 px-3.5 whitespace-nowrap text-right font-extrabold text-stone-900">${formatBRL(s.total)}</td><td class="py-3 px-3.5 whitespace-nowrap text-center"><button onclick="reopenSaleReceipt('${s.id}')" class="px-2.5 py-1 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-bold cursor-pointer">Ver Recibo</button></td></tr>`;
+          }).join("");
     }
 
     window.exportSalesCSV = function exportSalesCSV() {
-      const rows = [["ID", "Origem", "Data", "Cliente", "Pagamento", "Total"], ...getFilteredSales().map((s) => [s.id, s.origin, s.dateStr, s.customerName, s.method, s.total])];
-      const blob = new Blob(["\uFEFF" + rows.map((r) => r.join(";")).join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${TENANT_ID}-vendas.csv`; a.click();
+      const filtered = getFilteredSales();
+      const rows = [
+        ["ID", "Origem", "Data/Hora", "Cliente", "Pagamento", "Itens", "Subtotal", "Cashback", "Total"],
+        ...filtered.map((s) => {
+          const customer = state.customers.find((c) => c.id === s.customerId);
+          const cname = s.customerName || customer?.name || "Avulso";
+          const itemsText = (s.items || []).map((i) => `${i.qty}x ${i.name}`).join(" | ");
+          return [s.id, s.origin || "Caixa", s.dateStr || "", cname, s.method || "", itemsText, Number(s.subtotal || 0).toFixed(2).replace(".", ","), Number(s.cashback || 0).toFixed(2).replace(".", ","), Number(s.total || 0).toFixed(2).replace(".", ",")];
+        })
+      ];
+      const csvContent = rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
+      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${TENANT_ID}-vendas-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     };
 
     function renderProducts() {
       const grid = document.getElementById("productGrid");
       const manageList = document.getElementById("productsManageList");
-      const filtered = getFilteredCashierProducts();
-      if (grid) grid.innerHTML = filtered.map((p) => `<button onclick="addToCart('${p.id}')" class="text-left p-3.5 rounded-2xl border border-orange-200 bg-[#fffdf9] hover:border-emerald-500 transition cursor-pointer"><div class="flex justify-between mb-2"><span class="text-2xl">${p.emoji || EMOJI_UNICODE.maca}</span><span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900">Est: ${p.stock}</span></div><div class="font-bold text-sm">${p.name}</div><div class="text-sm font-extrabold text-emerald-700 mt-1">${formatBRL(p.price)}</div></button>`).join("") || `<p class="col-span-full text-center text-stone-400 py-8">Nenhum produto.</p>`;
-      if (manageList) manageList.innerHTML = state.products.map((p) => `<div class="py-3 flex flex-wrap items-center justify-between gap-2"><div><strong>${p.name}</strong> • ${formatBRL(p.price)} • Est: ${p.stock}</div><div class="flex gap-1.5"><button onclick="adjustProductStock('${p.id}',-1)" class="px-2 py-1 rounded bg-orange-100 text-xs font-bold cursor-pointer">-1</button><button onclick="adjustProductStock('${p.id}',1)" class="px-2 py-1 rounded bg-emerald-100 text-xs font-bold cursor-pointer">+1</button><button onclick="removeProduct('${p.id}')" class="px-2 py-1 rounded bg-rose-100 text-xs font-bold cursor-pointer">Excluir</button></div></div>`).join("");
+      const filteredProducts = getFilteredCashierProducts();
+
+      if (grid) {
+        grid.innerHTML = filteredProducts.length === 0
+          ? `<p class="col-span-full text-center text-stone-400 py-8 text-sm">Nenhum produto encontrado para essa busca ou categoria.</p>`
+          : filteredProducts.map((p) => {
+              const stock = Number(p.stock || 0);
+              const stockBadgeClass = stock <= 0 ? "bg-orange-200 text-orange-950" : stock <= 5 ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-900";
+              return `<button onclick="addToCart('${p.id}')" class="group text-left p-3.5 rounded-2xl border border-orange-200/90 bg-[#fffdf9] hover:border-emerald-500 hover:bg-emerald-50/40 hover:shadow-md hover:-translate-y-0.5 transition cursor-pointer ${stock <= 0 ? "opacity-65" : ""}"><div class="flex items-start justify-between gap-2 mb-2"><div class="w-10 h-10 rounded-xl bg-orange-100/90 group-hover:bg-emerald-100 flex items-center justify-center text-2xl transition">${p.emoji || EMOJI_UNICODE.maca}</div><span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${stockBadgeClass}">Est: ${stock}</span></div><div class="font-bold text-stone-900 text-sm leading-snug">${p.name}</div><div class="flex items-center justify-between gap-1 mt-1"><span class="text-sm font-extrabold text-emerald-700">${formatBRL(p.price)}</span><span class="text-[10px] font-bold text-stone-400">${p.category || inferCategory(p.name)}</span></div></button>`;
+            }).join("");
+      }
+
+      if (manageList) {
+        manageList.innerHTML = state.products.length === 0
+          ? `<p class="text-stone-400 py-6 text-center">Nenhum produto cadastrado.</p>`
+          : state.products.map((p) => {
+              const stock = Number(p.stock || 0);
+              return `<div class="py-3.5 flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-2.5 flex-wrap"><span class="text-xl">${p.emoji || EMOJI_UNICODE.maca}</span><span class="font-bold text-stone-900">${p.name}</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-900">${p.category || inferCategory(p.name)}</span><span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${formatBRL(p.price)}</span><span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${stock <= 5 ? "bg-orange-100 text-orange-950" : "bg-amber-100 text-amber-900"}">Estoque: ${stock} un.</span></div><div class="flex flex-wrap items-center gap-2"><button onclick="adjustProductStock('${p.id}', -1)" class="px-2.5 py-1 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-950 text-xs font-extrabold cursor-pointer">-1</button><button onclick="adjustProductStock('${p.id}', 1)" class="px-2.5 py-1 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold cursor-pointer">+1</button><input id="stockInput-${p.id}" type="number" min="0" step="1" placeholder="Qtd" class="w-16 rounded-xl border border-orange-200 px-2 py-1 text-xs bg-[#fffdf9]" /><button onclick="setCustomProductStock('${p.id}')" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Definir</button><button onclick="removeProduct('${p.id}')" class="px-3 py-1 rounded-xl bg-orange-200/80 text-orange-950 hover:bg-orange-300 text-xs font-bold cursor-pointer transition">Excluir</button></div></div>`;
+            }).join("");
+      }
     }
 
     function renderCustomers() {
       const select = document.getElementById("saleCustomerSelect");
       const list = document.getElementById("customersList");
+
       if (select) {
-        const cur = select.value;
+        const currentVal = select.value;
         select.innerHTML = `<option value="">Cliente avulso</option>` + state.customers.map((c) => `<option value="${c.id}">${c.name} (${c.accountCode}) • Saldo: ${formatBRL(c.balance)}</option>`).join("");
-        select.value = cur; renderCustomerHelper();
+        select.value = currentVal;
+        renderCustomerHelper();
       }
+
       if (list) {
-        list.innerHTML = state.customers.map((c) => `<div class="py-3 flex flex-wrap items-center justify-between gap-2"><div><strong>${c.name}</strong> <span class="font-mono text-xs bg-orange-100 px-1.5 py-0.5 rounded">${c.accountCode}</span> • Saldo: <strong class="text-emerald-700">${formatBRL(c.balance)}</strong> • Fiado: <strong>${formatBRL(c.debt || 0)}</strong></div><div class="flex flex-wrap gap-1.5"><button onclick="adjustCustomerBalance('${c.id}',10)" class="px-2 py-1 rounded bg-emerald-100 text-xs font-bold cursor-pointer">+R$10</button><button onclick="settleCustomerDebt('${c.id}')" class="px-2 py-1 rounded bg-orange-100 text-xs font-bold cursor-pointer">Quitar Fiado</button><button onclick="openCustomerConsumption('${c.id}')" class="px-2 py-1 rounded bg-orange-500 text-white text-xs font-bold cursor-pointer">Consumo</button><button onclick="deleteCustomer('${c.id}')" class="px-2 py-1 rounded bg-rose-100 text-xs font-bold cursor-pointer">Excluir</button></div></div>`).join("") || `<p class="text-stone-400 py-6 text-center">Nenhum cliente.</p>`;
+        if (state.customers.length === 0) {
+          list.innerHTML = `<p class="text-stone-400 py-6 text-center">Nenhum cliente cadastrado ainda.</p>`;
+          return;
+        }
+        list.innerHTML = state.customers.map((c) => {
+          const isEditing = editingCustomerId === c.id;
+          return `
+            <div class="py-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-extrabold text-stone-900">${EMOJI_UNICODE.usuario} ${c.name}</span>
+                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-extrabold bg-orange-100 text-orange-950">Código: ${c.accountCode}</span>
+                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${c.pinHash ? "bg-emerald-100 text-emerald-900" : "bg-rose-100 text-rose-800"}">${c.pinHash ? "PIN Ativo" : "Sem PIN"}</span>
+                  </div>
+                  <div class="text-xs text-stone-600 mt-1">
+                    ${c.phone ? "WhatsApp: " + c.phone + " • " : ""}
+                    Saldo: <strong class="text-emerald-700">${formatBRL(c.balance)}</strong> •
+                    Fiado: <strong class="text-orange-800">${formatBRL(c.debt || 0)}</strong>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="startEditCustomer('${c.id}')" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold cursor-pointer transition">Editar</button>
+                  <button onclick="deleteCustomer('${c.id}')" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 text-xs font-extrabold cursor-pointer transition">Excluir</button>
+                  <button onclick="openCustomerConsumption('${c.id}')" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold cursor-pointer transition">Relatório de Consumo</button>
+                  <button onclick="adjustCustomerBalance('${c.id}', 10)" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold hover:bg-emerald-200 cursor-pointer transition">+R$ 10</button>
+                  <button onclick="adjustCustomerBalance('${c.id}', 50)" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold hover:bg-emerald-200 cursor-pointer transition">+R$ 50</button>
+                  <button onclick="settleCustomerDebt('${c.id}')" class="px-3 py-1.5 rounded-xl bg-orange-100 text-orange-950 text-xs font-extrabold hover:bg-orange-200 cursor-pointer transition">Quitar Fiado</button>
+                </div>
+              </div>
+
+              ${isEditing ? `
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-amber-50 p-3 rounded-2xl border border-amber-300">
+                  <div><label class="block text-[10px] font-extrabold uppercase text-orange-900 mb-1">Nome</label><input id="editName-${c.id}" type="text" value="${String(c.name || "").replace(/"/g, "&quot;")}" class="w-full rounded-xl border border-orange-300 px-2.5 py-1.5 text-xs bg-white font-semibold" /></div>
+                  <div><label class="block text-[10px] font-extrabold uppercase text-orange-900 mb-1">Código Totem</label><input id="editCode-${c.id}" type="text" value="${String(c.accountCode || "").replace(/"/g, "&quot;")}" class="w-full rounded-xl border border-orange-300 px-2.5 py-1.5 text-xs bg-white uppercase font-mono font-bold" /></div>
+                  <div><label class="block text-[10px] font-extrabold uppercase text-orange-900 mb-1">WhatsApp</label><input id="editPhone-${c.id}" type="text" value="${String(c.phone || "").replace(/"/g, "&quot;")}" placeholder="5511999999999" class="w-full rounded-xl border border-orange-300 px-2.5 py-1.5 text-xs bg-white font-semibold" /></div>
+                  <div class="flex items-end gap-2">
+                    <button onclick="saveEditCustomer('${c.id}')" class="flex-1 py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">Salvar Dados</button>
+                    <button onclick="cancelEditCustomer()" class="py-1.5 px-3 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer">Cancelar</button>
+                  </div>
+                </div>
+              ` : ""}
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div class="flex flex-wrap items-center gap-2 bg-[#fffaf0] px-3 py-2 rounded-2xl border border-orange-200/80">
+                  <span class="text-[11px] font-extrabold uppercase text-orange-900">Saldo (R$):</span>
+                  <input id="customBalanceInput-${c.id}" type="number" step="0.01" min="0.01" placeholder="Ex: 25.00" class="w-24 rounded-xl border border-orange-200 px-2.5 py-1 text-xs bg-white font-semibold" />
+                  <button onclick="applyCustomBalanceAdjustment('${c.id}', 'add')" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition">+ Adicionar</button>
+                  <button onclick="applyCustomBalanceAdjustment('${c.id}', 'remove')" class="px-2.5 py-1 rounded-xl bg-orange-200 hover:bg-orange-300 text-orange-950 text-xs font-extrabold cursor-pointer transition">- Remover</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 bg-[#fffaf0] px-3 py-2 rounded-2xl border border-orange-200/80">
+                  <span class="text-[11px] font-extrabold uppercase text-orange-900">Novo PIN Totem:</span>
+                  <input id="newPinInput-${c.id}" type="text" inputmode="numeric" maxlength="4" placeholder="4 dígitos" class="w-24 rounded-xl border border-orange-200 px-2.5 py-1 text-xs bg-white font-bold" />
+                  <button onclick="updateCustomerTotemPin('${c.id}')" class="px-3 py-1 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-extrabold cursor-pointer transition">Atualizar PIN</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
       }
     }
 
