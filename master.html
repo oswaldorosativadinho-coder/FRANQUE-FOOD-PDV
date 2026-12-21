@@ -103,7 +103,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="formTitle" class="text-lg font-extrabold text-stone-900">Nova Loja / Cantina</h2>
-            <p class="text-xs text-stone-600">Salva o índice no painel e sincroniza assinatura/identidade no Firestore.</p>
+            <p class="text-xs text-stone-600">Salva o índice compartilhado em <code class="font-mono">master_lojas</code> e sincroniza assinatura/identidade no Firestore.</p>
           </div>
           <div class="flex gap-2 flex-wrap">
             <button type="button" onclick="exportRegistryJson()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-extrabold cursor-pointer">
@@ -170,7 +170,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-stone-100">
           <div>
             <label class="block text-[11px] font-extrabold uppercase text-stone-600 mb-1">Arquivo do App (GitHub Pages)</label>
-            <input id="fAppFile" type="text" value="app-v2-v2_2.html" oninput="saveAppFilePref()"
+            <input id="fAppFile" type="text" value="app-v2.html" oninput="saveAppFilePref()"
                    class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs font-mono bg-stone-50" />
           </div>
           <div>
@@ -228,7 +228,15 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyCoqy2H_FbnsdYUCPVEqgYOUyfTUidT844",
@@ -240,6 +248,7 @@
       measurementId: "G-ED11T4SVK8"
     };
 
+    const MASTER_COLLECTION = "master_lojas";
     const REGISTRY_KEY = "franque_food_master_stores_v1";
     const APP_FILE_KEY = "franque_food_master_app_file_v1";
     const PASS_HASH_KEY = "franque_food_master_pass_hash_v1";
@@ -265,6 +274,15 @@
         .replace(/^-|-$/g, "");
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function logMaster(msg) {
       const el = document.getElementById("masterLog");
       if (!el) return;
@@ -273,36 +291,24 @@
     }
 
     let db = null;
+    let unsubscribeStores = null;
     let stores = [];
     let telemetry = {};
+    let hasMigratedLocal = false;
 
-    function loadRegistry() {
+    function loadRegistryCache() {
       try {
         const parsed = JSON.parse(localStorage.getItem(REGISTRY_KEY) || "[]");
         stores = Array.isArray(parsed) ? parsed : [];
       } catch {
         stores = [];
       }
-      if (stores.length === 0) {
-        const nextMonth = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-        stores = [{
-          lojaId: "franque-food",
-          storeName: "Franque Food",
-          subtitle: "Alimentação escolar • Caixa, Totem, Saldo, Fiado & Estoque",
-          status: "ativo",
-          expiresAt: nextMonth,
-          phone: "",
-          primaryColor: "#f97316",
-          secondaryColor: "#059669"
-        }];
-        saveRegistry();
-      }
       const savedFile = localStorage.getItem(APP_FILE_KEY) || "app-v2.html";
       const fileInput = document.getElementById("fAppFile");
       if (fileInput) fileInput.value = savedFile;
     }
 
-    function saveRegistry() {
+    function saveRegistryCache() {
       localStorage.setItem(REGISTRY_KEY, JSON.stringify(stores));
     }
 
@@ -337,14 +343,97 @@
       return { label: "Ativa", cls: "bg-emerald-100 text-emerald-800", bucket: "active" };
     }
 
+    async function migrateLocalStoresToCloud(cloudIds) {
+      if (!db || hasMigratedLocal) return;
+      hasMigratedLocal = true;
+
+      const localOnly = stores.filter((s) => s && s.lojaId && !cloudIds.has(s.lojaId));
+      if (localOnly.length === 0) return;
+
+      for (const s of localOnly) {
+        try {
+          await setDoc(doc(db, MASTER_COLLECTION, s.lojaId), {
+            ...s,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+          logMaster(`Migrada loja local "${s.lojaId}" para ${MASTER_COLLECTION}.`);
+        } catch (err) {
+          logMaster(`Falha ao migrar "${s.lojaId}": ${err.message}`);
+        }
+      }
+    }
+
     async function initCloud() {
       const badge = document.getElementById("masterCloudBadge");
       try {
         const app = initializeApp(FIREBASE_CONFIG, "master_panel_app");
         db = getFirestore(app);
-        badge.textContent = "Firestore Conectado";
-        badge.className = "px-3 py-1.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900";
-        await refreshAllFromCloud();
+
+        if (unsubscribeStores) unsubscribeStores();
+
+        unsubscribeStores = onSnapshot(
+          collection(db, MASTER_COLLECTION),
+          async (snapshot) => {
+            const cloudList = [];
+            const cloudIds = new Set();
+
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data() || {};
+              const lojaId = slugify(data.lojaId || docSnap.id);
+              if (!lojaId) return;
+              cloudIds.add(lojaId);
+              cloudList.push({
+                lojaId,
+                storeName: data.storeName || lojaId,
+                subtitle: data.subtitle || "Alimentação escolar • Caixa, Totem, Saldo, Fiado & Estoque",
+                status: data.status || "ativo",
+                expiresAt: data.expiresAt || "",
+                phone: data.phone || "",
+                primaryColor: data.primaryColor || "#f97316",
+                secondaryColor: data.secondaryColor || "#059669",
+                updatedAt: data.updatedAt || ""
+              });
+            });
+
+            if (cloudList.length === 0 && stores.length === 0) {
+              const nextMonth = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+              const defaultStore = {
+                lojaId: "franque-food",
+                storeName: "Franque Food",
+                subtitle: "Alimentação escolar • Caixa, Totem, Saldo, Fiado & Estoque",
+                status: "ativo",
+                expiresAt: nextMonth,
+                phone: "",
+                primaryColor: "#f97316",
+                secondaryColor: "#059669",
+                updatedAt: new Date().toISOString()
+              };
+              await setDoc(doc(db, MASTER_COLLECTION, defaultStore.lojaId), defaultStore, { merge: true });
+              return;
+            }
+
+            await migrateLocalStoresToCloud(cloudIds);
+
+            cloudList.sort((a, b) => {
+              if (a.lojaId === "franque-food") return -1;
+              if (b.lojaId === "franque-food") return 1;
+              return String(a.storeName).localeCompare(String(b.storeName), "pt-BR");
+            });
+
+            stores = cloudList;
+            saveRegistryCache();
+            renderStores();
+
+            badge.textContent = "Tempo Real Ativo";
+            badge.className = "px-3 py-1.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900";
+            logMaster(`Sincronizado em tempo real: ${stores.length} loja(s) em ${MASTER_COLLECTION}.`);
+          },
+          (err) => {
+            badge.textContent = "Erro Firestore";
+            badge.className = "px-3 py-1.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-900";
+            logMaster("Erro no listener em tempo real: " + err.message);
+          }
+        );
       } catch (err) {
         badge.textContent = "Modo Local";
         badge.className = "px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900";
@@ -364,16 +453,20 @@
               customersCount: Array.isArray(data.customers) ? data.customers.length : 0,
               productsCount: Array.isArray(data.products) ? data.products.length : 0
             };
-            if (data.subscription) {
-              s.status = data.subscription.status || s.status;
-              s.expiresAt = data.subscription.expiresAt || s.expiresAt;
+            const subStatus = data.subscription?.status;
+            const subExpires = data.subscription?.expiresAt;
+            if ((subStatus && subStatus !== s.status) || (subExpires && subExpires !== s.expiresAt)) {
+              await setDoc(doc(db, MASTER_COLLECTION, s.lojaId), {
+                status: subStatus || s.status,
+                expiresAt: subExpires || s.expiresAt,
+                updatedAt: new Date().toISOString()
+              }, { merge: true });
             }
           }
         } catch (err) {
           logMaster(`Erro ao ler ${s.lojaId}: ${err.message}`);
         }
       }
-      saveRegistry();
       renderStores();
       logMaster("Telemetria das lojas atualizada.");
     };
@@ -391,16 +484,20 @@
         expiresAt: document.getElementById("fExpiresAt").value || "",
         phone: (document.getElementById("fPhone").value || "").replace(/\D/g, ""),
         primaryColor: document.getElementById("fPrimaryColor").value || "#f97316",
-        secondaryColor: document.getElementById("fSecondaryColor").value || "#059669"
+        secondaryColor: document.getElementById("fSecondaryColor").value || "#059669",
+        updatedAt: new Date().toISOString()
       };
 
       const idx = stores.findIndex((x) => x.lojaId === lojaId);
       if (idx >= 0) stores[idx] = record;
       else stores.unshift(record);
-      saveRegistry();
+      saveRegistryCache();
+      renderStores();
 
       if (db) {
         try {
+          await setDoc(doc(db, MASTER_COLLECTION, lojaId), record, { merge: true });
+
           const ref = doc(db, "lojas", lojaId, "pdv", "main");
           const existing = await getDoc(ref);
           const current = existing.exists() ? existing.data() : {};
@@ -419,13 +516,12 @@
             },
             updatedAt: new Date().toISOString()
           }, { merge: true });
-          logMaster(`Loja "${lojaId}" sincronizada no Firestore.`);
+          logMaster(`Loja "${lojaId}" sincronizada no Firestore (catálogo + PDV).`);
         } catch (err) {
           logMaster(`Erro ao sincronizar "${lojaId}": ${err.message}`);
         }
       }
 
-      renderStores();
       resetForm();
     };
 
@@ -455,22 +551,41 @@
       const s = stores.find((x) => x.lojaId === lojaId);
       if (!s) return;
       s.status = s.status === "ativo" ? "suspenso" : "ativo";
-      saveRegistry();
-      if (db) {
-        await setDoc(doc(db, "lojas", lojaId, "pdv", "main"), {
-          subscription: { status: s.status, expiresAt: s.expiresAt || "" },
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-      }
+      s.updatedAt = new Date().toISOString();
+      saveRegistryCache();
       renderStores();
-      logMaster(`Status de "${lojaId}" alterado para "${s.status}".`);
+
+      if (db) {
+        try {
+          await setDoc(doc(db, MASTER_COLLECTION, lojaId), {
+            status: s.status,
+            updatedAt: s.updatedAt
+          }, { merge: true });
+          await setDoc(doc(db, "lojas", lojaId, "pdv", "main"), {
+            subscription: { status: s.status, expiresAt: s.expiresAt || "" },
+            updatedAt: s.updatedAt
+          }, { merge: true });
+          logMaster(`Status de "${lojaId}" alterado para "${s.status}" na nuvem.`);
+        } catch (err) {
+          logMaster(`Erro ao atualizar status de "${lojaId}": ${err.message}`);
+        }
+      }
     };
 
-    window.removeStoreFromIndex = function removeStoreFromIndex(lojaId) {
-      if (!confirm(`Remover "${lojaId}" do índice local do painel? (Não apaga os dados no Firestore)`)) return;
+    window.removeStoreFromIndex = async function removeStoreFromIndex(lojaId) {
+      if (!confirm(`Remover "${lojaId}" do índice compartilhado do painel? (Não apaga os dados em lojas/${lojaId}/pdv/main)`)) return;
       stores = stores.filter((x) => x.lojaId !== lojaId);
-      saveRegistry();
+      saveRegistryCache();
       renderStores();
+
+      if (db) {
+        try {
+          await deleteDoc(doc(db, MASTER_COLLECTION, lojaId));
+          logMaster(`Loja "${lojaId}" removida de ${MASTER_COLLECTION}.`);
+        } catch (err) {
+          logMaster(`Erro ao remover "${lojaId}" da nuvem: ${err.message}`);
+        }
+      }
     };
 
     window.copyUrl = async function copyUrl(url) {
@@ -508,10 +623,20 @@
       try {
         const parsed = JSON.parse(await file.text());
         if (!Array.isArray(parsed)) throw new Error("JSON inválido.");
-        stores = parsed.filter((x) => x && x.lojaId);
-        saveRegistry();
+        const valid = parsed
+          .filter((x) => x && x.lojaId)
+          .map((x) => ({ ...x, lojaId: slugify(x.lojaId), updatedAt: new Date().toISOString() }));
+
+        stores = valid;
+        saveRegistryCache();
         renderStores();
-        logMaster(`Importadas ${stores.length} lojas.`);
+
+        if (db) {
+          for (const s of valid) {
+            await setDoc(doc(db, MASTER_COLLECTION, s.lojaId), s, { merge: true });
+          }
+        }
+        logMaster(`Importadas e sincronizadas ${valid.length} lojas.`);
       } catch (err) {
         alert("Erro ao importar: " + err.message);
       } finally {
@@ -549,19 +674,22 @@
             const t = telemetry[s.lojaId] || {};
             const caixaUrl = getAppUrl(s.lojaId);
             const totemUrl = getAppUrl(s.lojaId, "totem");
+            const safeId = escapeHtml(s.lojaId);
+            const safeName = escapeHtml(s.storeName);
+            const safeColor = escapeHtml(s.primaryColor || "#f97316");
             return `
               <tr class="hover:bg-amber-50/50">
                 <td class="py-3 px-3.5">
                   <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full shrink-0" style="background:${s.primaryColor || "#f97316"}"></span>
-                    <strong class="text-stone-900">${s.storeName}</strong>
+                    <span class="w-3 h-3 rounded-full shrink-0" style="background:${safeColor}"></span>
+                    <strong class="text-stone-900">${safeName}</strong>
                   </div>
-                  <div class="text-xs font-mono text-stone-500 pl-5">${s.lojaId}</div>
+                  <div class="text-xs font-mono text-stone-500 pl-5">${safeId}</div>
                 </td>
                 <td class="py-3 px-3.5">
                   <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${h.cls}">${h.label}</span>
                 </td>
-                <td class="py-3 px-3.5 font-mono text-xs text-stone-700">${s.expiresAt || "Sem data"}</td>
+                <td class="py-3 px-3.5 font-mono text-xs text-stone-700">${escapeHtml(s.expiresAt || "Sem data")}</td>
                 <td class="py-3 px-3.5 text-xs text-stone-600">
                   ${t.salesCount ?? "—"} vendas • ${t.customersCount ?? "—"} clientes • ${t.productsCount ?? "—"} itens
                 </td>
@@ -574,10 +702,10 @@
                 </td>
                 <td class="py-3 px-3.5 text-right whitespace-nowrap">
                   <div class="inline-flex gap-1.5">
-                    <button onclick="editStore('${s.lojaId}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold cursor-pointer">Editar</button>
-                    <button onclick="toggleStoreStatus('${s.lojaId}')" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-900 text-white text-xs font-extrabold cursor-pointer">${s.status === "ativo" ? "Pausar" : "Ativar"}</button>
-                    <button onclick="sendBillingWhatsApp('${s.lojaId}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">WhatsApp</button>
-                    <button onclick="removeStoreFromIndex('${s.lojaId}')" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold cursor-pointer">×</button>
+                    <button onclick="editStore('${safeId}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold cursor-pointer">Editar</button>
+                    <button onclick="toggleStoreStatus('${safeId}')" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-900 text-white text-xs font-extrabold cursor-pointer">${s.status === "ativo" ? "Pausar" : "Ativar"}</button>
+                    <button onclick="sendBillingWhatsApp('${safeId}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">WhatsApp</button>
+                    <button onclick="removeStoreFromIndex('${safeId}')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold cursor-pointer">×</button>
                   </div>
                 </td>
               </tr>
@@ -613,6 +741,10 @@
     };
 
     window.lockMaster = function lockMaster() {
+      if (unsubscribeStores) {
+        unsubscribeStores();
+        unsubscribeStores = null;
+      }
       sessionStorage.removeItem(SESSION_KEY);
       applyAuthUI(false);
     };
@@ -628,7 +760,7 @@
       alert("Senha master atualizada.");
     };
 
-    loadRegistry();
+    loadRegistryCache();
     const isAuthed = sessionStorage.getItem(SESSION_KEY) === getMasterHash();
     applyAuthUI(isAuthed);
     if (isAuthed) {
