@@ -1,635 +1,541 @@
-master_v2_html = r'''<!DOCTYPE html>
-<html lang="pt-BR">
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Franque Food PDV • Painel Master</title>
+  <title>Franque Food PDV • Sistema de Caixa, Saldo, Fiado e Totem para Cantinas</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .master-header {
-      background: linear-gradient(90deg, #0f172a 0%, #1e293b 55%, #065f46 100%);
+    .hero-bg {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.22), transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(249, 115, 22, 0.18), transparent 45%),
+        linear-gradient(135deg, #090e1a 0%, #0f172a 55%, #064e3b 100%);
     }
-    .scroll-thin::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .scroll-thin::-webkit-scrollbar-thumb {
-      background: #94a3b8;
-      border-radius: 9999px;
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen overflow-x-hidden">
+<body class="bg-slate-50 text-slate-900 antialiased overflow-x-hidden">
 
-  <div class="max-w-7xl mx-auto p-3 sm:p-5 lg:p-6 space-y-5">
+  <!-- Barra de Navegação -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur border-b border-slate-800 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#" class="flex items-center gap-2 font-extrabold tracking-tight text-base sm:text-lg whitespace-nowrap shrink-0">
+        <span class="w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black">F</span>
+        <span>Franque Food <span class="text-emerald-400">PDV</span></span>
+      </a>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-300">
+        <a href="#problemas" class="hover:text-white transition">A Dor</a>
+        <a href="#funcionalidades" class="hover:text-white transition">Recursos</a>
+        <a href="#simulador" class="hover:text-white transition">Simulador ao Vivo</a>
+        <a href="#planos" class="hover:text-white transition">Planos</a>
+        <a href="#faq" class="hover:text-white transition">FAQ</a>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="#planos" class="px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold transition whitespace-nowrap">
+          Quero na Minha Cantina
+        </a>
+      </div>
+    </div>
+  </header>
 
-    <!-- Cabeçalho Master -->
-    <header class="master-header rounded-3xl text-white shadow-lg p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border border-slate-700">
-      <div>
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Painel Master • Franque Food PDV</h1>
-          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 uppercase">
-            Multi-Loja v2
-          </span>
+  <!-- Hero Section -->
+  <section class="hero-bg text-white py-16 sm:py-24 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
+          Feito na prática de cantina escolar • Sem mensalidade abusiva
         </div>
-        <p class="text-xs sm:text-sm text-slate-300 mt-1">
-          Assinatura, plano (<strong>Com Totem</strong> / <strong>Sem Totem</strong>), métricas de vendas, clientes, fiado e estoque por loja.
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08]">
+          Acabe com a fila do recreio e o prejuízo no <span class="text-emerald-400">fiado</span>.
+        </h1>
+        <p class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+          O <strong>Franque Food PDV</strong> une caixa rápido, saldo pré-pago de alunos, controle de fiado mensal, comprovante no WhatsApp, sincronização em nuvem e <strong>Totem de autoatendimento</strong> no plano completo — a partir de <strong>R$ 69,90/mês</strong>.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 pt-1">
+          <a href="#planos" class="px-6 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-center text-sm sm:text-base transition shadow-lg shadow-emerald-500/20">
+            Ver Planos e Valores
+          </a>
+          <a href="#simulador" class="px-6 py-4 rounded-2xl glass-card hover:bg-white/10 text-white font-bold text-center text-sm sm:text-base transition">
+            Testar Simulador de Fila &amp; Caixa
+          </a>
+        </div>
+        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/10 max-w-xl">
+          <div>
+            <div class="text-2xl sm:text-3xl font-black text-emerald-400">3x</div>
+            <div class="text-xs text-slate-400">Mais rápido no pico</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-black text-orange-400">R$ 0</div>
+            <div class="text-xs text-slate-400">De taxa por venda</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-black text-white">100%</div>
+            <div class="text-xs text-slate-400">Isolado por loja na nuvem</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mockup Interativo de Caixa + Totem -->
+      <div class="lg:col-span-5">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <div class="text-xs font-bold uppercase text-emerald-400">Operação em Tempo Real</div>
+              <div class="text-lg font-extrabold text-white">Franque Food • Recreio</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-orange-500/20 text-orange-300 border border-orange-400/30">
+              Totem Ativo
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-left">
+            <div class="bg-slate-950 rounded-2xl p-3.5 border border-slate-800">
+              <div class="text-[11px] text-slate-400 font-semibold">Saldo Pré-Pago</div>
+              <div class="text-xl font-black text-emerald-400 mt-0.5">R$ 48,50</div>
+              <div class="text-[11px] text-slate-500 mt-1">Aluno #104 • Lucas M.</div>
+            </div>
+            <div class="bg-slate-950 rounded-2xl p-3.5 border border-slate-800">
+              <div class="text-[11px] text-slate-400 font-semibold">Fiado do Mês</div>
+              <div class="text-xl font-black text-orange-400 mt-0.5">R$ 0,00</div>
+              <div class="text-[11px] text-slate-500 mt-1">Recibo WhatsApp enviado</div>
+            </div>
+          </div>
+          <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-300">2x Coxinha Assada</span>
+              <span class="font-bold text-white">R$ 16,00</span>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-300">1x Suco Natural 300ml</span>
+              <span class="font-bold text-white">R$ 7,50</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-emerald-400 pt-1 border-t border-slate-800">
+              <span>Incentivo Dinheiro Físico (10%)</span>
+              <span>- R$ 2,35</span>
+            </div>
+            <div class="flex items-center justify-between text-base font-black text-white pt-1">
+              <span>Total Final</span>
+              <span class="text-emerald-400">R$ 21,15</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Sincronizado via Cloud Firestore</span>
+            <span class="text-emerald-400 font-bold">● Online</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção de Dor -->
+  <section id="problemas" class="py-16 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto">
+    <div class="text-center max-w-2xl mx-auto space-y-3 mb-12">
+      <span class="text-xs font-black uppercase tracking-widest text-orange-600">O que trava a cantina</span>
+      <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-slate-900">
+        Caderno de fiado e planilhas custam caro todo mês.
+      </h2>
+      <p class="text-slate-600 text-sm sm:text-base">
+        Em 15 minutos de intervalo, cada segundo de dúvida no troco ou no saldo do aluno vira fila abandonada e dinheiro esquecido.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2">
+        <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center font-black">01</div>
+        <h3 class="text-lg font-extrabold">Fiado sem cobrança clara</h3>
+        <p class="text-sm text-slate-600">Anotações soltas geram discussão no fechamento do mês e atrasos que apertam o caixa.</p>
+      </div>
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2">
+        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center font-black">02</div>
+        <h3 class="text-lg font-extrabold">Gargalo no horário de pico</h3>
+        <p class="text-sm text-slate-600">Quando todo mundo pede ao mesmo tempo, o caixa trava e alunos desistem de comprar bebida ou sobremesa.</p>
+      </div>
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2">
+        <div class="w-10 h-10 rounded-2xl bg-slate-200 text-slate-800 flex items-center justify-center font-black">03</div>
+        <h3 class="text-lg font-extrabold">SaaS que pesa no bolso</h3>
+        <p class="text-sm text-slate-600">Mensalidades engessadas que não respeitam a realidade de uma cantina escolar nem o fluxo de troco.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Funcionalidades -->
+  <section id="funcionalidades" class="py-16 sm:py-20 px-4 sm:px-6 bg-white border-y border-slate-200">
+    <div class="max-w-7xl mx-auto space-y-12">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-black uppercase tracking-widest text-emerald-700">Arquitetura completa</span>
+          <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 mt-1">
+            Tudo que o caixa e o responsável precisam.
+          </h2>
+        </div>
+        <p class="text-sm text-slate-600 max-w-md">
+          Controle multi-loja isolado, histórico por aluno e operação pensada para computador ou tablet.
         </p>
       </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <span id="masterCloudStatus" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-slate-800 text-amber-300 border border-slate-600">
-          Conectando...
-        </span>
-        <button type="button" onclick="loadKnownTenants()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition">
-          Atualizar Lista
-        </button>
-      </div>
-    </header>
 
-    <!-- Resumo Consolidado de Todas as Lojas -->
-    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <p class="text-[11px] font-extrabold uppercase text-slate-500">Lojas Ativas</p>
-        <p id="kpiActiveStores" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
-        <p id="kpiTotalStoresSub" class="text-xs text-slate-500 mt-0.5">0 cadastradas</p>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <p class="text-[11px] font-extrabold uppercase text-emerald-700">Vendas Hoje (Geral)</p>
-        <p id="kpiTodaySales" class="text-2xl font-extrabold text-emerald-700 mt-1">R$ 0,00</p>
-        <p class="text-xs text-slate-500 mt-0.5">Soma de todas as lojas</p>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <p class="text-[11px] font-extrabold uppercase text-slate-500">Faturamento Total</p>
-        <p id="kpiTotalSales" class="text-2xl font-extrabold text-slate-900 mt-1">R$ 0,00</p>
-        <p id="kpiSalesCountSub" class="text-xs text-slate-500 mt-0.5">0 vendas</p>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <p class="text-[11px] font-extrabold uppercase text-orange-700">Fiado em Aberto</p>
-        <p id="kpiTotalDebt" class="text-2xl font-extrabold text-orange-700 mt-1">R$ 0,00</p>
-        <p id="kpiCustomersCountSub" class="text-xs text-slate-500 mt-0.5">0 clientes</p>
-      </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm col-span-2 lg:col-span-1">
-        <p class="text-[11px] font-extrabold uppercase text-amber-700">Vencendo / Bloqueadas</p>
-        <p id="kpiAlertsCount" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
-        <p class="text-xs text-slate-500 mt-0.5">Requer atenção</p>
-      </div>
-    </section>
-
-    <!-- Cadastrar / Editar Loja -->
-    <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Configurar Loja (Assinatura &amp; Plano)</h2>
-          <p class="text-xs text-slate-500">Documento: <code class="font-mono">lojas/{id}/pdv/main</code></p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="rounded-3xl border border-slate-200 p-6 bg-slate-50 space-y-2">
+          <h3 class="font-extrabold text-lg text-slate-900">Saldos Pré-Pagos &amp; Fiado</h3>
+          <p class="text-sm text-slate-600">Recargas rápidas, limite por aluno, baixa automática e visão clara do que está em aberto.</p>
         </div>
-        <div class="flex items-center gap-2 text-xs flex-wrap">
-          <span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-900 font-bold">Com Totem → app-v2.html</span>
-          <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 font-bold">Sem Totem → v2.html</span>
+        <div class="rounded-3xl border border-slate-200 p-6 bg-slate-50 space-y-2">
+          <h3 class="font-extrabold text-lg text-slate-900">Comprovante no WhatsApp</h3>
+          <p class="text-sm text-slate-600">Envie itens consumidos e saldo atualizado para os pais com transparência e menos cobrança manual.</p>
+        </div>
+        <div class="rounded-3xl border border-slate-200 p-6 bg-slate-50 space-y-2">
+          <h3 class="font-extrabold text-lg text-slate-900">Totem de Autoatendimento</h3>
+          <p class="text-sm text-slate-600">No plano Com Totem, o aluno monta o pedido na tela e reduz drasticamente a fila do balcão.</p>
+        </div>
+        <div class="rounded-3xl border border-slate-200 p-6 bg-slate-50 space-y-2">
+          <h3 class="font-extrabold text-lg text-slate-900">Incentivo de Dinheiro / Troco</h3>
+          <p class="text-sm text-slate-600">Configure regras promocionais (como cashback em cédulas/moedas) para aliviar falta de troco.</p>
+        </div>
+        <div class="rounded-3xl border border-slate-200 p-6 bg-slate-50 space-y-2">
+          <h3 class="font-extrabold text-lg text-slate-900">Estoque em Tempo Real</h3>
+          <p class="text-sm text-slate-600">Alerta de itens críticos antes do recreio para você não perder venda por falta de preparo.</p>
+        </div>
+        <div class="rounded-3xl border border-slate-200 p-6 bg-slate-50 space-y-2">
+          <h3 class="font-extrabold text-lg text-slate-900">Painel Master Multi-Loja</h3>
+          <p class="text-sm text-slate-600">Gerencie assinaturas, vencimentos, vendas, clientes e ativação de Totem de cada unidade.</p>
         </div>
       </div>
+    </div>
+  </section>
 
-      <form onsubmit="saveTenantConfig(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
-        <div class="lg:col-span-2">
-          <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">ID da Loja (slug)</label>
-          <input id="tenantIdInput" type="text" required placeholder="ex: franque-food"
-                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-bold bg-white" />
-        </div>
+  <!-- Simulador Interativo de Impacto -->
+  <section id="simulador" class="py-16 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto">
+    <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-xl">
+      <div class="lg:col-span-6 space-y-5">
+        <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold uppercase">Simulador de Retorno</span>
+        <h2 class="text-2xl sm:text-4xl font-black tracking-tight">Calcule quanto tempo e venda você recupera.</h2>
+        <p class="text-sm text-slate-300">Ajuste o movimento médio da sua cantina para estimar o impacto do PDV + Totem.</p>
 
-        <div class="lg:col-span-2">
-          <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Nome da Loja</label>
-          <input id="tenantNameInput" type="text" placeholder="ex: Franque Food"
-                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white" />
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Plano</label>
-          <select id="tenantPlanSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-white">
-            <option value="com_totem">Com Totem</option>
-            <option value="sem_totem">Sem Totem</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Status</label>
-          <select id="tenantStatusSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-white">
-            <option value="ativo">Ativo</option>
-            <option value="suspenso">Suspenso</option>
-            <option value="bloqueado">Bloqueado</option>
-          </select>
-        </div>
-
-        <div class="lg:col-span-2">
-          <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Vencimento (opcional)</label>
-          <input id="tenantExpiresInput" type="date"
-                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white" />
-        </div>
-
-        <div class="lg:col-span-4 flex items-end gap-2">
-          <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold cursor-pointer transition">
-            Salvar Loja na Nuvem
-          </button>
-          <button type="button" onclick="clearTenantForm()" class="py-2.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold cursor-pointer transition">
-            Limpar
-          </button>
-        </div>
-      </form>
-    </section>
-
-    <!-- Lista de Lojas com Filtros e Busca -->
-    <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <h2 class="text-lg font-extrabold text-slate-900">Lojas Cadastradas</h2>
-          <span id="tenantsCountLabel" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700">0 loja(s)</span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <input id="tenantSearchInput" oninput="renderTenantsList()" type="text" placeholder="Buscar loja por nome ou ID..."
-                 class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs sm:text-sm bg-slate-50 w-56" />
-          <select id="tenantPlanFilter" onchange="renderTenantsList()" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-slate-50">
-            <option value="all">Todos os planos</option>
-            <option value="com_totem">Com Totem</option>
-            <option value="sem_totem">Sem Totem</option>
-          </select>
-          <select id="tenantStatusFilter" onchange="renderTenantsList()" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-slate-50">
-            <option value="all">Todos os status</option>
-            <option value="ativo">Ativo</option>
-            <option value="suspenso">Suspenso</option>
-            <option value="bloqueado">Bloqueado</option>
-          </select>
-          <button type="button" onclick="exportMasterCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold cursor-pointer">
-            Exportar CSV
-          </button>
-        </div>
-      </div>
-
-      <div id="tenantsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </section>
-
-    <!-- Gaveta de Detalhes por Loja (Vendas, Clientes, Fiado & Estoque) -->
-    <section id="tenantDetailPanel" class="hidden bg-white rounded-3xl border-2 border-emerald-500 p-5 shadow-md space-y-4">
-      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 uppercase">Controle por Loja</span>
-            <span id="detailPlanBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-100 text-orange-900"></span>
+        <div class="space-y-4">
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-300 mb-1">
+              <span>Pedidos por dia</span>
+              <span id="simOrdersLabel" class="text-emerald-400">180 pedidos</span>
+            </div>
+            <input id="simOrders" type="range" min="40" max="600" step="10" value="180" oninput="updateSimulator()" class="w-full accent-emerald-500" />
           </div>
-          <h3 id="detailStoreTitle" class="text-xl font-extrabold text-slate-900 mt-1">Loja</h3>
-          <p id="detailStoreMeta" class="text-xs text-slate-500 font-mono"></p>
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-300 mb-1">
+              <span>Ticket médio (R$)</span>
+              <span id="simTicketLabel" class="text-emerald-400">R$ 14,00</span>
+            </div>
+            <input id="simTicket" type="range" min="6" max="40" step="1" value="14" oninput="updateSimulator()" class="w-full accent-emerald-500" />
+          </div>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <a id="detailOpenLink" href="#" target="_blank" rel="noopener noreferrer"
-             class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
-            Abrir Loja
+      </div>
+
+      <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+          <div class="text-xs text-slate-400 font-bold uppercase">Faturamento Mensal Est.</div>
+          <div id="simMonthlyRevenue" class="text-2xl sm:text-3xl font-black text-white mt-1">R$ 55.440</div>
+          <div class="text-xs text-slate-500 mt-1">Base 22 dias letivos</div>
+        </div>
+        <div class="bg-slate-950 border border-emerald-500/40 rounded-2xl p-5">
+          <div class="text-xs text-emerald-400 font-bold uppercase">Recuperação (+12% giro)</div>
+          <div id="simExtraRevenue" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">+ R$ 6.652</div>
+          <div class="text-xs text-slate-400 mt-1">Menos desistência na fila</div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 sm:col-span-2 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs text-slate-400 font-bold uppercase">Tempo Economizado no Mês</div>
+            <div id="simHoursSaved" class="text-xl font-black text-orange-400 mt-0.5">~22 horas de caixa</div>
+          </div>
+          <a href="#planos" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition whitespace-nowrap">
+            Ativar Agora
           </a>
-          <button type="button" onclick="closeTenantDetail()"
-                  class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">
-            Fechar
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Planos -->
+  <section id="planos" class="py-16 sm:py-20 px-4 sm:px-6 bg-white border-t border-slate-200">
+    <div class="max-w-6xl mx-auto space-y-10">
+      <div class="text-center space-y-2">
+        <span class="text-xs font-black uppercase tracking-widest text-emerald-700">Planos e Valores</span>
+        <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-slate-900">Escolha o modelo da sua unidade</h2>
+        <p class="text-sm text-slate-600">Sem taxa por venda. No plano anual, você leva 12 meses pagando 10 (2 meses grátis / ~16,7% de desconto).</p>
+
+        <div class="inline-flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 mt-3">
+          <button id="btnBillingMonthly" type="button" onclick="setBillingCycle('monthly')"
+                  class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer transition">
+            Mensal
+          </button>
+          <button id="btnBillingAnnual" type="button" onclick="setBillingCycle('annual')"
+                  class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-white cursor-pointer transition">
+            Anual <span class="text-emerald-700 font-extrabold">(2 meses grátis • -16,7%)</span>
           </button>
         </div>
       </div>
 
-      <div class="flex gap-2 flex-wrap">
-        <button id="dtab-sales" type="button" onclick="switchDetailTab('sales')"
-                class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer">
-          Vendas Recentes
-        </button>
-        <button id="dtab-customers" type="button" onclick="switchDetailTab('customers')"
-                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
-          Clientes (Saldo / Fiado)
-        </button>
-        <button id="dtab-stock" type="button" onclick="switchDetailTab('stock')"
-                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
-          Estoque Crítico
-        </button>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Plano Sem Totem -->
+        <div class="rounded-3xl border border-slate-200 bg-slate-50 p-7 flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-slate-200 text-slate-800">Sem Totem</span>
+              <span class="text-xs font-bold text-slate-500">v2.html</span>
+            </div>
+            <h3 class="text-2xl font-black text-slate-900">Caixa Essencial</h3>
+            <div class="pt-1">
+              <div class="flex items-baseline gap-1">
+                <span id="priceSemTotem" class="text-4xl font-black text-slate-900">R$ 69,90</span>
+                <span id="periodSemTotem" class="text-sm font-bold text-slate-500">/mês</span>
+              </div>
+              <p id="subSemTotem" class="text-xs text-slate-500 mt-1">Anual: R$ 699,00/ano (equiv. R$ 58,25/mês • economia de R$ 139,80)</p>
+            </div>
+            <p class="text-sm text-slate-600">Ideal para cantinas enxutas que operam 100% no balcão com saldo, fiado e WhatsApp.</p>
+            <ul class="space-y-2.5 text-sm text-slate-700 font-medium pt-2">
+              <li>✓ PDV rápido com estoque e categorias</li>
+              <li>✓ Contas pré-pagas e fiado mensal</li>
+              <li>✓ Recibo detalhado via WhatsApp</li>
+              <li>✓ Sem módulo de autoatendimento</li>
+            </ul>
+          </div>
+          <button type="button" onclick="openLeadModal('Sem Totem • Caixa Essencial (R$ 69,90/mês)')" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm cursor-pointer transition">
+            Solicitar Plano Sem Totem
+          </button>
+        </div>
+
+        <!-- Plano Com Totem -->
+        <div class="rounded-3xl border-2 border-emerald-500 bg-slate-950 text-white p-7 flex flex-col justify-between space-y-6 shadow-xl">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-slate-950">Com Totem • Mais Vendido</span>
+              <span class="text-xs font-bold text-emerald-400">app-v2.html</span>
+            </div>
+            <h3 class="text-2xl font-black">Cantina Completa + Totem</h3>
+            <div class="pt-1">
+              <div class="flex items-baseline gap-1">
+                <span id="priceComTotem" class="text-4xl font-black text-emerald-400">R$ 99,90</span>
+                <span id="periodComTotem" class="text-sm font-bold text-slate-400">/mês</span>
+              </div>
+              <p id="subComTotem" class="text-xs text-slate-400 mt-1">Anual: R$ 999,00/ano (equiv. R$ 83,25/mês • economia de R$ 199,80)</p>
+            </div>
+            <p class="text-sm text-slate-300">Para escolas com recreio disputado que querem autoatendimento na tela e máxima velocidade.</p>
+            <ul class="space-y-2.5 text-sm text-slate-200 font-medium pt-2">
+              <li>✓ Tudo do Caixa Essencial</li>
+              <li>✓ Totem de autoatendimento liberado</li>
+              <li>✓ Redução drástica de fila no pico</li>
+              <li>✓ Gestão de plano via Painel Master</li>
+            </ul>
+          </div>
+          <button type="button" onclick="openLeadModal('Com Totem • Cantina Completa (R$ 99,90/mês)')" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer transition">
+            Quero o Plano Com Totem
+          </button>
+        </div>
+
+        <!-- Multi-Loja / Rede -->
+        <div class="rounded-3xl border border-slate-200 bg-white p-7 flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-orange-100 text-orange-900">Multi-Loja</span>
+              <span class="text-xs font-bold text-slate-500">Rede Escolar</span>
+            </div>
+            <h3 class="text-2xl font-black text-slate-900">Multi-Loja Master</h3>
+            <div class="pt-1">
+              <div class="flex items-baseline gap-1">
+                <span id="priceRede" class="text-4xl font-black text-slate-900">R$ 399,90</span>
+                <span id="periodRede" class="text-sm font-bold text-slate-500">/mês</span>
+              </div>
+              <p id="subRede" class="text-xs text-slate-500 mt-1">Anual: R$ 3.999,00/ano (equiv. R$ 333,25/mês • economia de R$ 799,80)</p>
+            </div>
+            <p class="text-sm text-slate-600">Para grupos e operadores com várias cantinas que precisam de visão centralizada e CSV.</p>
+            <ul class="space-y-2.5 text-sm text-slate-700 font-medium pt-2">
+              <li>✓ Unidades Com Totem e Sem Totem</li>
+              <li>✓ KPIs consolidados e exportação CSV</li>
+              <li>✓ Controle de suspensão e vencimento</li>
+              <li>✓ Painel Master completo</li>
+            </ul>
+          </div>
+          <button type="button" onclick="openLeadModal('Multi-Loja Master (R$ 399,90/mês)')" class="w-full py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm cursor-pointer transition">
+            Falar sobre Multi-Loja
+          </button>
+        </div>
       </div>
+    </div>
+  </section>
 
-      <div id="detailTabContent" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 max-h-96 overflow-y-auto scroll-thin text-xs sm:text-sm"></div>
-    </section>
+  <!-- FAQ -->
+  <section id="faq" class="py-16 sm:py-20 px-4 sm:px-6 max-w-4xl mx-auto space-y-6">
+    <h2 class="text-2xl sm:text-3xl font-black text-center text-slate-900">Perguntas Frequentes</h2>
+    <div class="space-y-3">
+      <details class="bg-white rounded-2xl border border-slate-200 p-5" open>
+        <summary class="font-extrabold text-slate-900 cursor-pointer">Posso começar sem Totem (R$ 69,90/mês) e ativar depois?</summary>
+        <p class="text-sm text-slate-600 mt-2">Sim. Pelo Painel Master, a loja pode alternar entre Sem Totem e Com Totem sem perder histórico de vendas ou clientes.</p>
+      </details>
+      <details class="bg-white rounded-2xl border border-slate-200 p-5">
+        <summary class="font-extrabold text-slate-900 cursor-pointer">Como funciona o desconto do plano anual?</summary>
+        <p class="text-sm text-slate-600 mt-2">No plano anual você paga 10 meses e leva 12 (2 meses grátis / ~16,7% de desconto): Sem Totem R$ 699,00/ano, Com Totem R$ 999,00/ano e Multi-Loja R$ 3.999,00/ano.</p>
+      </details>
+      <details class="bg-white rounded-2xl border border-slate-200 p-5">
+        <summary class="font-extrabold text-slate-900 cursor-pointer">Os dados de uma escola misturam com os de outra?</summary>
+        <p class="text-sm text-slate-600 mt-2">Não. Cada unidade opera isolada no caminho <code class="font-mono">lojas/{id}/pdv/main</code>.</p>
+      </details>
+      <details class="bg-white rounded-2xl border border-slate-200 p-5">
+        <summary class="font-extrabold text-slate-900 cursor-pointer">Funciona no PC e no tablet da cantina?</summary>
+        <p class="text-sm text-slate-600 mt-2">Sim, a interface é responsiva e pensada para uso contínuo no navegador.</p>
+      </details>
+    </div>
+  </section>
 
-    <!-- Log -->
-    <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-2">
-      <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Log do Firestore</h3>
-      <pre id="masterLog" class="bg-slate-950 text-emerald-300 rounded-2xl p-3.5 text-xs font-mono max-h-44 overflow-y-auto scroll-thin">Aguardando conexão...</pre>
-    </section>
+  <!-- Footer -->
+  <footer class="bg-slate-950 text-slate-400 py-10 px-4 sm:px-6 text-center text-xs space-y-2">
+    <div class="font-extrabold text-white text-sm">Franque Food PDV</div>
+    <div>Sistema multi-loja para cantinas escolares • Caixa, Saldo, Fiado, WhatsApp e Totem</div>
+  </footer>
 
+  <!-- Modal de Captura / WhatsApp -->
+  <div id="leadModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900">Ativar Franque Food PDV</h3>
+        <button type="button" onclick="closeLeadModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="submitLeadForm(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Plano Selecionado</label>
+          <input id="leadPlan" type="text" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm font-bold text-slate-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Cantina / Escola</label>
+          <input id="leadStore" type="text" required placeholder="Ex: Cantina Central" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Seu WhatsApp</label>
+          <input id="leadPhone" type="tel" required placeholder="(11) 99999-9999" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm cursor-pointer">
+          Enviar Demonstração no WhatsApp
+        </button>
+      </form>
+    </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  <script>
+    let currentBilling = "monthly";
 
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyCoqy2H_FbnsdYUCPVEqgYOUyfTUidT844",
-      authDomain: "franquefood-b6cff.firebaseapp.com",
-      projectId: "franquefood-b6cff",
-      storageBucket: "franquefood-b6cff.firebasestorage.app",
-      messagingSenderId: "161209821495",
-      appId: "1:161209821495:web:d32cd115f85c81045a12b2",
-      measurementId: "G-ED11T4SVK8"
-    };
-
-    const KNOWN_TENANTS_KEY = "franque_food_master_tenants_v1";
-    const app = initializeApp(DEFAULT_FIREBASE_CONFIG, "master_panel_v2");
-    const db = getFirestore(app);
-
-    let tenantsCache = [];
-    let activeDetailTenantId = null;
-    let activeDetailTab = "sales";
-
-    function formatBRL(v) {
-      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    }
-
-    function logMaster(msg) {
-      const el = document.getElementById("masterLog");
-      const time = new Date().toLocaleTimeString("pt-BR");
-      if (el) el.textContent = `[${time}] ${msg}\n` + el.textContent;
-    }
-
-    function setMasterBadge(text, ok = true) {
-      const el = document.getElementById("masterCloudStatus");
-      if (!el) return;
-      el.textContent = text;
-      el.className = ok
-        ? "px-3 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40"
-        : "px-3 py-1.5 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-200 border border-rose-400/40";
-    }
-
-    function sanitizeTenantId(raw) {
-      return String(raw || "").toLowerCase().trim().replace(/[^a-z0-9-]/g, "");
-    }
-
-    function getSavedIds() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(KNOWN_TENANTS_KEY) || "[]");
-        const list = Array.isArray(parsed) ? parsed : [];
-        if (!list.includes("franque-food")) list.unshift("franque-food");
-        return list;
-      } catch {
-        return ["franque-food"];
-      }
-    }
-
-    function saveIds(ids) {
-      localStorage.setItem(KNOWN_TENANTS_KEY, JSON.stringify([...new Set(ids)]));
-    }
-
-    function isExpiredDate(expiresAt) {
-      if (!expiresAt) return false;
-      const today = new Date().toISOString().slice(0, 10);
-      return today > expiresAt;
-    }
-
-    window.clearTenantForm = function clearTenantForm() {
-      document.getElementById("tenantIdInput").value = "";
-      document.getElementById("tenantNameInput").value = "";
-      document.getElementById("tenantPlanSelect").value = "com_totem";
-      document.getElementById("tenantStatusSelect").value = "ativo";
-      document.getElementById("tenantExpiresInput").value = "";
-    };
-
-    window.editTenantForm = function editTenantForm(tenantId) {
-      const item = tenantsCache.find((t) => t.id === tenantId);
-      if (!item) return;
-      document.getElementById("tenantIdInput").value = item.id;
-      document.getElementById("tenantNameInput").value = item.storeName || item.id;
-      document.getElementById("tenantPlanSelect").value = item.planType;
-      document.getElementById("tenantStatusSelect").value = item.status;
-      document.getElementById("tenantExpiresInput").value = item.expiresAt || "";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
-    window.setTenantPlanQuick = async function setTenantPlanQuick(tenantId, planType) {
-      const cleanId = sanitizeTenantId(tenantId);
-      if (!cleanId) return;
-      try {
-        const ref = doc(db, "lojas", cleanId, "pdv", "main");
-        await setDoc(ref, {
-          subscription: { planType, totemEnabled: planType === "com_totem" },
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-        logMaster(`Plano de "${cleanId}" atualizado para ${planType === "com_totem" ? "Com Totem" : "Sem Totem"}.`);
-        await window.loadKnownTenants();
-        if (activeDetailTenantId === cleanId) window.openTenantDetail(cleanId);
-      } catch (err) {
-        logMaster(`Erro ao alterar plano de "${cleanId}": ${err.message}`);
-        alert("Erro ao atualizar plano: " + err.message);
-      }
-    };
-
-    window.toggleTenantStatusQuick = async function toggleTenantStatusQuick(tenantId, currentStatus) {
-      const nextStatus = currentStatus === "ativo" ? "suspenso" : "ativo";
-      try {
-        const ref = doc(db, "lojas", tenantId, "pdv", "main");
-        await setDoc(ref, {
-          subscription: { status: nextStatus },
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-        logMaster(`Status de "${tenantId}" alterado para "${nextStatus}".`);
-        await window.loadKnownTenants();
-      } catch (err) {
-        alert("Erro ao alterar status: " + err.message);
-      }
-    };
-
-    window.saveTenantConfig = async function saveTenantConfig(event) {
-      event.preventDefault();
-      const tenantId = sanitizeTenantId(document.getElementById("tenantIdInput").value);
-      const storeName = (document.getElementById("tenantNameInput").value || "").trim() || tenantId;
-      const planType = document.getElementById("tenantPlanSelect").value;
-      const status = document.getElementById("tenantStatusSelect").value;
-      const expiresAt = document.getElementById("tenantExpiresInput").value || "";
-
-      if (!tenantId) return alert("Informe um ID de loja válido (letras, números e hífen).");
-
-      try {
-        const ref = doc(db, "lojas", tenantId, "pdv", "main");
-        await setDoc(ref, {
-          settings: { storeName },
-          subscription: { status, expiresAt, planType, totemEnabled: planType === "com_totem" },
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-
-        const ids = getSavedIds();
-        ids.push(tenantId);
-        saveIds(ids);
-
-        logMaster(`Loja "${tenantId}" salva (${planType}, status: ${status}).`);
-        await window.loadKnownTenants();
-      } catch (err) {
-        logMaster(`Erro ao salvar loja "${tenantId}": ${err.message}`);
-        alert("Erro ao salvar na nuvem: " + err.message);
-      }
-    };
-
-    window.loadKnownTenants = async function loadKnownTenants() {
-      const ids = getSavedIds();
-      const now = new Date();
-      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const results = [];
-
-      try {
-        for (const id of ids) {
-          const snap = await getDoc(doc(db, "lojas", id, "pdv", "main"));
-          const data = snap.exists() ? snap.data() : {};
-          const sub = data.subscription || {};
-          const planType = sub.planType || (sub.totemEnabled === false ? "sem_totem" : "com_totem");
-          const sales = Array.isArray(data.sales) ? data.sales : [];
-          const customers = Array.isArray(data.customers) ? data.customers : [];
-          const products = Array.isArray(data.products) ? data.products : [];
-
-          const todaySales = sales
-            .filter((s) => (s.createdAt ? new Date(s.createdAt).getTime() : startOfToday) >= startOfToday)
-            .reduce((acc, s) => acc + Number(s.total || 0), 0);
-          const totalSales = sales.reduce((acc, s) => acc + Number(s.total || 0), 0);
-          const totalDebt = customers.reduce((acc, c) => acc + Number(c.debt || 0), 0);
-          const totalBalance = customers.reduce((acc, c) => acc + Number(c.balance || 0), 0);
-          const lowStockCount = products.filter((p) => Number(p.stock || 0) <= 5).length;
-
-          results.push({
-            id,
-            storeName: data.settings?.storeName || id,
-            status: sub.status || "ativo",
-            expiresAt: sub.expiresAt || "",
-            planType,
-            sales,
-            customers,
-            products,
-            todaySales,
-            totalSales,
-            totalDebt,
-            totalBalance,
-            lowStockCount,
-            updatedAt: data.updatedAt || "",
-            exists: snap.exists()
-          });
+    const PRICING = {
+      monthly: {
+        semTotem: {
+          price: "R$ 69,90",
+          period: "/mês",
+          sub: "Anual: R$ 699,00/ano (equiv. R$ 58,25/mês • economia de R$ 139,80)",
+          label: "Sem Totem • Caixa Essencial Mensal (R$ 69,90/mês)"
+        },
+        comTotem: {
+          price: "R$ 99,90",
+          period: "/mês",
+          sub: "Anual: R$ 999,00/ano (equiv. R$ 83,25/mês • economia de R$ 199,80)",
+          label: "Com Totem • Cantina Completa Mensal (R$ 99,90/mês)"
+        },
+        rede: {
+          price: "R$ 399,90",
+          period: "/mês",
+          sub: "Anual: R$ 3.999,00/ano (equiv. R$ 333,25/mês • economia de R$ 799,80)",
+          label: "Multi-Loja Master Mensal (R$ 399,90/mês)"
         }
-        tenantsCache = results;
-        renderSummaryKPIs();
-        renderTenantsList();
-        if (activeDetailTenantId) renderTenantDetailContent();
-        setMasterBadge("Firestore Conectado", true);
-        logMaster(`Carregadas ${results.length} loja(s) com métricas.`);
-      } catch (err) {
-        setMasterBadge("Erro de Conexão", false);
-        logMaster(`Falha ao carregar lojas: ${err.message}`);
+      },
+      annual: {
+        semTotem: {
+          price: "R$ 699,00",
+          period: "/ano",
+          sub: "Equivale a R$ 58,25/mês • 2 meses grátis (-16,7% vs. R$ 838,80/ano)",
+          label: "Sem Totem • Caixa Essencial Anual (R$ 699,00/ano • 2 meses grátis)"
+        },
+        comTotem: {
+          price: "R$ 999,00",
+          period: "/ano",
+          sub: "Equivale a R$ 83,25/mês • 2 meses grátis (-16,7% vs. R$ 1.198,80/ano)",
+          label: "Com Totem • Cantina Completa Anual (R$ 999,00/ano • 2 meses grátis)"
+        },
+        rede: {
+          price: "R$ 3.999,00",
+          period: "/ano",
+          sub: "Equivale a R$ 333,25/mês • 2 meses grátis (-16,7% vs. R$ 4.798,80/ano)",
+          label: "Multi-Loja Master Anual (R$ 3.999,00/ano • 2 meses grátis)"
+        }
       }
     };
 
-    function renderSummaryKPIs() {
-      const activeCount = tenantsCache.filter((t) => t.status === "ativo" && !isExpiredDate(t.expiresAt)).length;
-      const alertCount = tenantsCache.filter((t) => t.status !== "ativo" || isExpiredDate(t.expiresAt)).length;
-      const todaySum = tenantsCache.reduce((a, t) => a + t.todaySales, 0);
-      const totalSum = tenantsCache.reduce((a, t) => a + t.totalSales, 0);
-      const salesCount = tenantsCache.reduce((a, t) => a + t.sales.length, 0);
-      const debtSum = tenantsCache.reduce((a, t) => a + t.totalDebt, 0);
-      const custCount = tenantsCache.reduce((a, t) => a + t.customers.length, 0);
-
-      document.getElementById("kpiActiveStores").textContent = String(activeCount);
-      document.getElementById("kpiTotalStoresSub").textContent = `${tenantsCache.length} cadastradas`;
-      document.getElementById("kpiTodaySales").textContent = formatBRL(todaySum);
-      document.getElementById("kpiTotalSales").textContent = formatBRL(totalSum);
-      document.getElementById("kpiSalesCountSub").textContent = `${salesCount} vendas`;
-      document.getElementById("kpiTotalDebt").textContent = formatBRL(debtSum);
-      document.getElementById("kpiCustomersCountSub").textContent = `${custCount} clientes`;
-      document.getElementById("kpiAlertsCount").textContent = String(alertCount);
-    }
-
-    function getFilteredTenants() {
-      const q = (document.getElementById("tenantSearchInput")?.value || "").trim().toLowerCase();
-      const plan = document.getElementById("tenantPlanFilter")?.value || "all";
-      const status = document.getElementById("tenantStatusFilter")?.value || "all";
-
-      return tenantsCache.filter((t) => {
-        if (plan !== "all" && t.planType !== plan) return false;
-        if (status !== "all" && t.status !== status) return false;
-        if (q && !t.storeName.toLowerCase().includes(q) && !t.id.toLowerCase().includes(q)) return false;
-        return true;
-      });
-    }
-
-    window.renderTenantsList = function renderTenantsList() {
-      const container = document.getElementById("tenantsList");
-      const countEl = document.getElementById("tenantsCountLabel");
-      const list = getFilteredTenants();
-      if (countEl) countEl.textContent = `${list.length} de ${tenantsCache.length} loja(s)`;
-      if (!container) return;
-
-      if (list.length === 0) {
-        container.innerHTML = `<p class="col-span-full text-center text-slate-400 py-8 text-sm">Nenhuma loja encontrada com os filtros atuais.</p>`;
-        return;
-      }
-
-      container.innerHTML = list.map((t) => {
-        const isTotem = t.planType === "com_totem";
-        const targetFile = isTotem ? "app-v2.html" : "v2.html";
-        const openUrl = `${targetFile}?loja=${encodeURIComponent(t.id)}`;
-        const expired = isExpiredDate(t.expiresAt);
-        const planBadge = isTotem
-          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-100 text-orange-900">Com Totem</span>`
-          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-800">Sem Totem</span>`;
-        const statusBadge = expired
-          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900">Vencido</span>`
-          : t.status === "ativo"
-            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">Ativo</span>`
-            : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800">${t.status}</span>`;
-
-        return `
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="font-extrabold text-slate-900 text-base">${t.storeName}</div>
-                <div class="text-xs font-mono text-slate-500">${t.id}${t.expiresAt ? " • Vence: " + t.expiresAt : ""}</div>
-              </div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                ${planBadge}
-                ${statusBadge}
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white rounded-xl border border-slate-200 p-2.5 text-xs">
-              <div>
-                <div class="text-[10px] font-bold uppercase text-slate-400">Hoje</div>
-                <div class="font-extrabold text-emerald-700">${formatBRL(t.todaySales)}</div>
-              </div>
-              <div>
-                <div class="text-[10px] font-bold uppercase text-slate-400">Vendas</div>
-                <div class="font-extrabold text-slate-900">${t.sales.length}</div>
-              </div>
-              <div>
-                <div class="text-[10px] font-bold uppercase text-slate-400">Clientes</div>
-                <div class="font-extrabold text-slate-900">${t.customers.length}</div>
-              </div>
-              <div>
-                <div class="text-[10px] font-bold uppercase text-slate-400">Fiado</div>
-                <div class="font-extrabold text-orange-700">${formatBRL(t.totalDebt)}</div>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200">
-              <select onchange="setTenantPlanQuick('${t.id}', this.value)"
-                      class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-white">
-                <option value="com_totem" ${isTotem ? "selected" : ""}>Plano: Com Totem</option>
-                <option value="sem_totem" ${!isTotem ? "selected" : ""}>Plano: Sem Totem</option>
-              </select>
-              <button type="button" onclick="toggleTenantStatusQuick('${t.id}', '${t.status}')"
-                      class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold cursor-pointer">
-                ${t.status === "ativo" ? "Suspender" : "Ativar"}
-              </button>
-              <button type="button" onclick="openTenantDetail('${t.id}')"
-                      class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
-                Vendas &amp; Clientes
-              </button>
-              <button type="button" onclick="editTenantForm('${t.id}')"
-                      class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">
-                Editar
-              </button>
-              <a href="${openUrl}" target="_blank" rel="noopener noreferrer"
-                 class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-                Abrir ${targetFile}
-              </a>
-            </div>
-          </div>
-        `;
-      }).join("");
-    };
-
-    window.openTenantDetail = function openTenantDetail(tenantId) {
-      activeDetailTenantId = tenantId;
-      activeDetailTab = "sales";
-      document.getElementById("tenantDetailPanel")?.classList.remove("hidden");
-      renderTenantDetailContent();
-      document.getElementById("tenantDetailPanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    };
-
-    window.closeTenantDetail = function closeTenantDetail() {
-      activeDetailTenantId = null;
-      document.getElementById("tenantDetailPanel")?.classList.add("hidden");
-    };
-
-    window.switchDetailTab = function switchDetailTab(tab) {
-      activeDetailTab = tab;
-      ["sales", "customers", "stock"].forEach((t) => {
-        const btn = document.getElementById(`dtab-${t}`);
-        if (!btn) return;
-        btn.className = t === tab
-          ? "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer"
-          : "px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer";
-      });
-      renderTenantDetailContent();
-    };
-
-    function renderTenantDetailContent() {
-      const t = tenantsCache.find((item) => item.id === activeDetailTenantId);
-      if (!t) return;
-
-      const isTotem = t.planType === "com_totem";
-      const targetFile = isTotem ? "app-v2.html" : "v2.html";
-      document.getElementById("detailStoreTitle").textContent = t.storeName;
-      document.getElementById("detailStoreMeta").textContent = `${t.id} • ${t.sales.length} vendas • ${t.customers.length} clientes • Fiado: ${formatBRL(t.totalDebt)}`;
-      const badge = document.getElementById("detailPlanBadge");
-      badge.textContent = isTotem ? "Com Totem" : "Sem Totem";
-      badge.className = isTotem
-        ? "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-100 text-orange-900"
-        : "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-800";
-      document.getElementById("detailOpenLink").href = `${targetFile}?loja=${encodeURIComponent(t.id)}`;
-      document.getElementById("detailOpenLink").textContent = `Abrir ${targetFile}`;
-
-      const box = document.getElementById("detailTabContent");
-      if (!box) return;
-
-      if (activeDetailTab === "sales") {
-        const recent = t.sales.slice(0, 25);
-        box.innerHTML = recent.length === 0
-          ? `<p class="text-slate-400 text-center py-6">Nenhuma venda registrada nesta loja.</p>`
-          : `<table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 text-xs text-slate-500"><th class="py-2 pr-2">Data</th><th class="py-2 px-2">Cliente</th><th class="py-2 px-2">Pagamento</th><th class="py-2 pl-2 text-right">Total</th></tr></thead><tbody class="divide-y divide-slate-200">${recent.map((s) => `<tr><td class="py-2 pr-2 text-xs text-slate-600">${s.dateStr || "-"}</td><td class="py-2 px-2 font-bold">${s.customerName || "Avulso"}</td><td class="py-2 px-2 text-xs">${s.method || "-"}</td><td class="py-2 pl-2 text-right font-extrabold text-emerald-700">${formatBRL(s.total)}</td></tr>`).join("")}</tbody></table>`;
-      } else if (activeDetailTab === "customers") {
-        box.innerHTML = t.customers.length === 0
-          ? `<p class="text-slate-400 text-center py-6">Nenhum cliente cadastrado nesta loja.</p>`
-          : `<div class="divide-y divide-slate-200">${t.customers.map((c) => `<div class="py-2.5 flex flex-wrap items-center justify-between gap-2"><div><span class="font-bold text-slate-900">${c.name}</span> <span class="text-xs font-mono text-slate-500">(${c.accountCode || "-"})</span>${c.phone ? ` <span class="text-xs text-slate-500">• ${c.phone}</span>` : ""}</div><div class="text-xs font-extrabold flex items-center gap-3"><span class="text-emerald-700">Saldo: ${formatBRL(c.balance)}</span><span class="text-orange-700">Fiado: ${formatBRL(c.debt || 0)}</span></div></div>`).join("")}</div>`;
+    function setBillingCycle(cycle) {
+      currentBilling = cycle;
+      const btnM = document.getElementById("btnBillingMonthly");
+      const btnA = document.getElementById("btnBillingAnnual");
+      if (cycle === "monthly") {
+        btnM.className = "px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer transition";
+        btnA.className = "px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-white cursor-pointer transition";
       } else {
-        const sortedStock = [...t.products].sort((a, b) => Number(a.stock || 0) - Number(b.stock || 0));
-        box.innerHTML = sortedStock.length === 0
-          ? `<p class="text-slate-400 text-center py-6">Nenhum produto cadastrado nesta loja.</p>`
-          : `<div class="divide-y divide-slate-200">${sortedStock.map((p) => {
-              const st = Number(p.stock || 0);
-              const cls = st <= 0 ? "bg-rose-100 text-rose-900" : st <= 5 ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-900";
-              return `<div class="py-2 flex items-center justify-between gap-2"><span class="font-bold text-slate-900">${p.emoji ? p.emoji + " " : ""}${p.name}</span><span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${cls}">${st} un.</span></div>`;
-            }).join("")}</div>`;
+        btnA.className = "px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer transition";
+        btnM.className = "px-4 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-white cursor-pointer transition";
       }
+
+      const p = PRICING[cycle];
+      document.getElementById("priceSemTotem").textContent = p.semTotem.price;
+      document.getElementById("periodSemTotem").textContent = p.semTotem.period;
+      document.getElementById("subSemTotem").textContent = p.semTotem.sub;
+
+      document.getElementById("priceComTotem").textContent = p.comTotem.price;
+      document.getElementById("periodComTotem").textContent = p.comTotem.period;
+      document.getElementById("subComTotem").textContent = p.comTotem.sub;
+
+      document.getElementById("priceRede").textContent = p.rede.price;
+      document.getElementById("periodRede").textContent = p.rede.period;
+      document.getElementById("subRede").textContent = p.rede.sub;
     }
 
-    window.exportMasterCSV = function exportMasterCSV() {
-      const rows = [
-        ["ID Loja", "Nome", "Plano", "Status", "Vencimento", "Vendas Hoje", "Qtd Vendas", "Total Vendas", "Clientes", "Saldo Total", "Fiado Aberto"],
-        ...getFilteredTenants().map((t) => [
-          t.id, t.storeName, t.planType, t.status, t.expiresAt || "",
-          Number(t.todaySales).toFixed(2).replace(".", ","), t.sales.length,
-          Number(t.totalSales).toFixed(2).replace(".", ","), t.customers.length,
-          Number(t.totalBalance).toFixed(2).replace(".", ","), Number(t.totalDebt).toFixed(2).replace(".", ",")
-        ])
-      ];
-      const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
-      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `master-lojas-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    };
+    function updateSimulator() {
+      const orders = Number(document.getElementById("simOrders").value || 180);
+      const ticket = Number(document.getElementById("simTicket").value || 14);
+      const monthly = orders * ticket * 22;
+      const extra = monthly * 0.12;
+      const hoursSaved = Math.round((orders * 22 * 6) / 3600);
 
-    window.loadKnownTenants();
+      document.getElementById("simOrdersLabel").textContent = `${orders} pedidos`;
+      document.getElementById("simTicketLabel").textContent = `R$ ${ticket},00`;
+      document.getElementById("simMonthlyRevenue").textContent = monthly.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+      document.getElementById("simExtraRevenue").textContent = `+ ${extra.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 })}`;
+      document.getElementById("simHoursSaved").textContent = `~${Math.max(4, hoursSaved)} horas de caixa`;
+    }
+
+    function openLeadModal(fallbackLabel) {
+      const p = PRICING[currentBilling];
+      let label = fallbackLabel;
+      if (fallbackLabel.includes("Sem Totem")) label = p.semTotem.label;
+      else if (fallbackLabel.includes("Com Totem")) label = p.comTotem.label;
+      else if (fallbackLabel.includes("Multi-Loja")) label = p.rede.label;
+
+      document.getElementById("leadPlan").value = label;
+      document.getElementById("leadModal").classList.remove("hidden");
+    }
+
+    function closeLeadModal() {
+      document.getElementById("leadModal").classList.add("hidden");
+    }
+
+    function submitLeadForm(e) {
+      e.preventDefault();
+      const plan = document.getElementById("leadPlan").value;
+      const store = document.getElementById("leadStore").value.trim();
+      const phone = document.getElementById("leadPhone").value.trim();
+      const text = encodeURIComponent(`Olá! Quero conhecer o Franque Food PDV.\nPlano: ${plan}\nCantina: ${store}\nWhatsApp: ${phone}`);
+      window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
+      closeLeadModal();
+    }
+
+    updateSimulator();
   </script>
 </body>
-</html>'''
+</html>
