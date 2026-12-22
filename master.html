@@ -1,4 +1,4 @@
-master_html = r'''<!DOCTYPE html>
+master_v2_html = r'''<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -25,7 +25,7 @@ master_html = r'''<!DOCTYPE html>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen overflow-x-hidden">
 
-  <div class="max-w-6xl mx-auto p-3 sm:p-5 lg:p-6 space-y-5">
+  <div class="max-w-7xl mx-auto p-3 sm:p-5 lg:p-6 space-y-5">
 
     <!-- Cabeçalho Master -->
     <header class="master-header rounded-3xl text-white shadow-lg p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border border-slate-700">
@@ -33,11 +33,11 @@ master_html = r'''<!DOCTYPE html>
         <div class="flex items-center gap-2.5 flex-wrap">
           <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Painel Master • Franque Food PDV</h1>
           <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 uppercase">
-            Multi-Loja
+            Multi-Loja v2
           </span>
         </div>
         <p class="text-xs sm:text-sm text-slate-300 mt-1">
-          Gerencie status de assinatura, vencimento e plano (<strong>Com Totem</strong> ou <strong>Sem Totem</strong>) no Firestore.
+          Assinatura, plano (<strong>Com Totem</strong> / <strong>Sem Totem</strong>), métricas de vendas, clientes, fiado e estoque por loja.
         </p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
@@ -50,6 +50,35 @@ master_html = r'''<!DOCTYPE html>
       </div>
     </header>
 
+    <!-- Resumo Consolidado de Todas as Lojas -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-[11px] font-extrabold uppercase text-slate-500">Lojas Ativas</p>
+        <p id="kpiActiveStores" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        <p id="kpiTotalStoresSub" class="text-xs text-slate-500 mt-0.5">0 cadastradas</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-[11px] font-extrabold uppercase text-emerald-700">Vendas Hoje (Geral)</p>
+        <p id="kpiTodaySales" class="text-2xl font-extrabold text-emerald-700 mt-1">R$ 0,00</p>
+        <p class="text-xs text-slate-500 mt-0.5">Soma de todas as lojas</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-[11px] font-extrabold uppercase text-slate-500">Faturamento Total</p>
+        <p id="kpiTotalSales" class="text-2xl font-extrabold text-slate-900 mt-1">R$ 0,00</p>
+        <p id="kpiSalesCountSub" class="text-xs text-slate-500 mt-0.5">0 vendas</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-[11px] font-extrabold uppercase text-orange-700">Fiado em Aberto</p>
+        <p id="kpiTotalDebt" class="text-2xl font-extrabold text-orange-700 mt-1">R$ 0,00</p>
+        <p id="kpiCustomersCountSub" class="text-xs text-slate-500 mt-0.5">0 clientes</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm col-span-2 lg:col-span-1">
+        <p class="text-[11px] font-extrabold uppercase text-amber-700">Vencendo / Bloqueadas</p>
+        <p id="kpiAlertsCount" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+        <p class="text-xs text-slate-500 mt-0.5">Requer atenção</p>
+      </div>
+    </section>
+
     <!-- Cadastrar / Editar Loja -->
     <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -57,7 +86,7 @@ master_html = r'''<!DOCTYPE html>
           <h2 class="text-lg font-extrabold text-slate-900">Configurar Loja (Assinatura &amp; Plano)</h2>
           <p class="text-xs text-slate-500">Documento: <code class="font-mono">lojas/{id}/pdv/main</code></p>
         </div>
-        <div class="flex items-center gap-2 text-xs">
+        <div class="flex items-center gap-2 text-xs flex-wrap">
           <span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-900 font-bold">Com Totem → app-v2.html</span>
           <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 font-bold">Sem Totem → v2.html</span>
         </div>
@@ -110,13 +139,76 @@ master_html = r'''<!DOCTYPE html>
       </form>
     </section>
 
-    <!-- Lista de Lojas -->
+    <!-- Lista de Lojas com Filtros e Busca -->
     <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-extrabold text-slate-900">Lojas Cadastradas</h2>
-        <span id="tenantsCountLabel" class="text-xs font-extrabold text-slate-500">0 lojas</span>
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <h2 class="text-lg font-extrabold text-slate-900">Lojas Cadastradas</h2>
+          <span id="tenantsCountLabel" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700">0 loja(s)</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="tenantSearchInput" oninput="renderTenantsList()" type="text" placeholder="Buscar loja por nome ou ID..."
+                 class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs sm:text-sm bg-slate-50 w-56" />
+          <select id="tenantPlanFilter" onchange="renderTenantsList()" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-slate-50">
+            <option value="all">Todos os planos</option>
+            <option value="com_totem">Com Totem</option>
+            <option value="sem_totem">Sem Totem</option>
+          </select>
+          <select id="tenantStatusFilter" onchange="renderTenantsList()" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-slate-50">
+            <option value="all">Todos os status</option>
+            <option value="ativo">Ativo</option>
+            <option value="suspenso">Suspenso</option>
+            <option value="bloqueado">Bloqueado</option>
+          </select>
+          <button type="button" onclick="exportMasterCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold cursor-pointer">
+            Exportar CSV
+          </button>
+        </div>
       </div>
+
       <div id="tenantsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- Gaveta de Detalhes por Loja (Vendas, Clientes, Fiado & Estoque) -->
+    <section id="tenantDetailPanel" class="hidden bg-white rounded-3xl border-2 border-emerald-500 p-5 shadow-md space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 uppercase">Controle por Loja</span>
+            <span id="detailPlanBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-100 text-orange-900"></span>
+          </div>
+          <h3 id="detailStoreTitle" class="text-xl font-extrabold text-slate-900 mt-1">Loja</h3>
+          <p id="detailStoreMeta" class="text-xs text-slate-500 font-mono"></p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <a id="detailOpenLink" href="#" target="_blank" rel="noopener noreferrer"
+             class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+            Abrir Loja
+          </a>
+          <button type="button" onclick="closeTenantDetail()"
+                  class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">
+            Fechar
+          </button>
+        </div>
+      </div>
+
+      <div class="flex gap-2 flex-wrap">
+        <button id="dtab-sales" type="button" onclick="switchDetailTab('sales')"
+                class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer">
+          Vendas Recentes
+        </button>
+        <button id="dtab-customers" type="button" onclick="switchDetailTab('customers')"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+          Clientes (Saldo / Fiado)
+        </button>
+        <button id="dtab-stock" type="button" onclick="switchDetailTab('stock')"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+          Estoque Crítico
+        </button>
+      </div>
+
+      <div id="detailTabContent" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 max-h-96 overflow-y-auto scroll-thin text-xs sm:text-sm"></div>
     </section>
 
     <!-- Log -->
@@ -147,10 +239,16 @@ master_html = r'''<!DOCTYPE html>
     };
 
     const KNOWN_TENANTS_KEY = "franque_food_master_tenants_v1";
-    const app = initializeApp(DEFAULT_FIREBASE_CONFIG, "master_panel");
+    const app = initializeApp(DEFAULT_FIREBASE_CONFIG, "master_panel_v2");
     const db = getFirestore(app);
 
     let tenantsCache = [];
+    let activeDetailTenantId = null;
+    let activeDetailTab = "sales";
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
 
     function logMaster(msg) {
       const el = document.getElementById("masterLog");
@@ -186,6 +284,12 @@ master_html = r'''<!DOCTYPE html>
       localStorage.setItem(KNOWN_TENANTS_KEY, JSON.stringify([...new Set(ids)]));
     }
 
+    function isExpiredDate(expiresAt) {
+      if (!expiresAt) return false;
+      const today = new Date().toISOString().slice(0, 10);
+      return today > expiresAt;
+    }
+
     window.clearTenantForm = function clearTenantForm() {
       document.getElementById("tenantIdInput").value = "";
       document.getElementById("tenantNameInput").value = "";
@@ -211,17 +315,30 @@ master_html = r'''<!DOCTYPE html>
       try {
         const ref = doc(db, "lojas", cleanId, "pdv", "main");
         await setDoc(ref, {
-          subscription: {
-            planType,
-            totemEnabled: planType === "com_totem"
-          },
+          subscription: { planType, totemEnabled: planType === "com_totem" },
           updatedAt: new Date().toISOString()
         }, { merge: true });
         logMaster(`Plano de "${cleanId}" atualizado para ${planType === "com_totem" ? "Com Totem" : "Sem Totem"}.`);
         await window.loadKnownTenants();
+        if (activeDetailTenantId === cleanId) window.openTenantDetail(cleanId);
       } catch (err) {
         logMaster(`Erro ao alterar plano de "${cleanId}": ${err.message}`);
         alert("Erro ao atualizar plano: " + err.message);
+      }
+    };
+
+    window.toggleTenantStatusQuick = async function toggleTenantStatusQuick(tenantId, currentStatus) {
+      const nextStatus = currentStatus === "ativo" ? "suspenso" : "ativo";
+      try {
+        const ref = doc(db, "lojas", tenantId, "pdv", "main");
+        await setDoc(ref, {
+          subscription: { status: nextStatus },
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        logMaster(`Status de "${tenantId}" alterado para "${nextStatus}".`);
+        await window.loadKnownTenants();
+      } catch (err) {
+        alert("Erro ao alterar status: " + err.message);
       }
     };
 
@@ -239,12 +356,7 @@ master_html = r'''<!DOCTYPE html>
         const ref = doc(db, "lojas", tenantId, "pdv", "main");
         await setDoc(ref, {
           settings: { storeName },
-          subscription: {
-            status,
-            expiresAt,
-            planType,
-            totemEnabled: planType === "com_totem"
-          },
+          subscription: { status, expiresAt, planType, totemEnabled: planType === "com_totem" },
           updatedAt: new Date().toISOString()
         }, { merge: true });
 
@@ -262,6 +374,8 @@ master_html = r'''<!DOCTYPE html>
 
     window.loadKnownTenants = async function loadKnownTenants() {
       const ids = getSavedIds();
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
       const results = [];
 
       try {
@@ -270,41 +384,105 @@ master_html = r'''<!DOCTYPE html>
           const data = snap.exists() ? snap.data() : {};
           const sub = data.subscription || {};
           const planType = sub.planType || (sub.totemEnabled === false ? "sem_totem" : "com_totem");
+          const sales = Array.isArray(data.sales) ? data.sales : [];
+          const customers = Array.isArray(data.customers) ? data.customers : [];
+          const products = Array.isArray(data.products) ? data.products : [];
+
+          const todaySales = sales
+            .filter((s) => (s.createdAt ? new Date(s.createdAt).getTime() : startOfToday) >= startOfToday)
+            .reduce((acc, s) => acc + Number(s.total || 0), 0);
+          const totalSales = sales.reduce((acc, s) => acc + Number(s.total || 0), 0);
+          const totalDebt = customers.reduce((acc, c) => acc + Number(c.debt || 0), 0);
+          const totalBalance = customers.reduce((acc, c) => acc + Number(c.balance || 0), 0);
+          const lowStockCount = products.filter((p) => Number(p.stock || 0) <= 5).length;
+
           results.push({
             id,
             storeName: data.settings?.storeName || id,
             status: sub.status || "ativo",
             expiresAt: sub.expiresAt || "",
             planType,
+            sales,
+            customers,
+            products,
+            todaySales,
+            totalSales,
+            totalDebt,
+            totalBalance,
+            lowStockCount,
+            updatedAt: data.updatedAt || "",
             exists: snap.exists()
           });
         }
         tenantsCache = results;
+        renderSummaryKPIs();
         renderTenantsList();
+        if (activeDetailTenantId) renderTenantDetailContent();
         setMasterBadge("Firestore Conectado", true);
-        logMaster(`Carregadas ${results.length} loja(s).`);
+        logMaster(`Carregadas ${results.length} loja(s) com métricas.`);
       } catch (err) {
         setMasterBadge("Erro de Conexão", false);
         logMaster(`Falha ao carregar lojas: ${err.message}`);
       }
     };
 
-    function renderTenantsList() {
+    function renderSummaryKPIs() {
+      const activeCount = tenantsCache.filter((t) => t.status === "ativo" && !isExpiredDate(t.expiresAt)).length;
+      const alertCount = tenantsCache.filter((t) => t.status !== "ativo" || isExpiredDate(t.expiresAt)).length;
+      const todaySum = tenantsCache.reduce((a, t) => a + t.todaySales, 0);
+      const totalSum = tenantsCache.reduce((a, t) => a + t.totalSales, 0);
+      const salesCount = tenantsCache.reduce((a, t) => a + t.sales.length, 0);
+      const debtSum = tenantsCache.reduce((a, t) => a + t.totalDebt, 0);
+      const custCount = tenantsCache.reduce((a, t) => a + t.customers.length, 0);
+
+      document.getElementById("kpiActiveStores").textContent = String(activeCount);
+      document.getElementById("kpiTotalStoresSub").textContent = `${tenantsCache.length} cadastradas`;
+      document.getElementById("kpiTodaySales").textContent = formatBRL(todaySum);
+      document.getElementById("kpiTotalSales").textContent = formatBRL(totalSum);
+      document.getElementById("kpiSalesCountSub").textContent = `${salesCount} vendas`;
+      document.getElementById("kpiTotalDebt").textContent = formatBRL(debtSum);
+      document.getElementById("kpiCustomersCountSub").textContent = `${custCount} clientes`;
+      document.getElementById("kpiAlertsCount").textContent = String(alertCount);
+    }
+
+    function getFilteredTenants() {
+      const q = (document.getElementById("tenantSearchInput")?.value || "").trim().toLowerCase();
+      const plan = document.getElementById("tenantPlanFilter")?.value || "all";
+      const status = document.getElementById("tenantStatusFilter")?.value || "all";
+
+      return tenantsCache.filter((t) => {
+        if (plan !== "all" && t.planType !== plan) return false;
+        if (status !== "all" && t.status !== status) return false;
+        if (q && !t.storeName.toLowerCase().includes(q) && !t.id.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    window.renderTenantsList = function renderTenantsList() {
       const container = document.getElementById("tenantsList");
       const countEl = document.getElementById("tenantsCountLabel");
-      if (countEl) countEl.textContent = `${tenantsCache.length} loja(s)`;
+      const list = getFilteredTenants();
+      if (countEl) countEl.textContent = `${list.length} de ${tenantsCache.length} loja(s)`;
       if (!container) return;
 
-      container.innerHTML = tenantsCache.map((t) => {
+      if (list.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-center text-slate-400 py-8 text-sm">Nenhuma loja encontrada com os filtros atuais.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map((t) => {
         const isTotem = t.planType === "com_totem";
         const targetFile = isTotem ? "app-v2.html" : "v2.html";
         const openUrl = `${targetFile}?loja=${encodeURIComponent(t.id)}`;
+        const expired = isExpiredDate(t.expiresAt);
         const planBadge = isTotem
           ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-100 text-orange-900">Com Totem</span>`
           : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-800">Sem Totem</span>`;
-        const statusBadge = t.status === "ativo"
-          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">Ativo</span>`
-          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800">${t.status}</span>`;
+        const statusBadge = expired
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900">Vencido</span>`
+          : t.status === "ativo"
+            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">Ativo</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800">${t.status}</span>`;
 
         return `
           <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
@@ -319,12 +497,39 @@ master_html = r'''<!DOCTYPE html>
               </div>
             </div>
 
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white rounded-xl border border-slate-200 p-2.5 text-xs">
+              <div>
+                <div class="text-[10px] font-bold uppercase text-slate-400">Hoje</div>
+                <div class="font-extrabold text-emerald-700">${formatBRL(t.todaySales)}</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold uppercase text-slate-400">Vendas</div>
+                <div class="font-extrabold text-slate-900">${t.sales.length}</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold uppercase text-slate-400">Clientes</div>
+                <div class="font-extrabold text-slate-900">${t.customers.length}</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold uppercase text-slate-400">Fiado</div>
+                <div class="font-extrabold text-orange-700">${formatBRL(t.totalDebt)}</div>
+              </div>
+            </div>
+
             <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200">
               <select onchange="setTenantPlanQuick('${t.id}', this.value)"
                       class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-white">
                 <option value="com_totem" ${isTotem ? "selected" : ""}>Plano: Com Totem</option>
                 <option value="sem_totem" ${!isTotem ? "selected" : ""}>Plano: Sem Totem</option>
               </select>
+              <button type="button" onclick="toggleTenantStatusQuick('${t.id}', '${t.status}')"
+                      class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold cursor-pointer">
+                ${t.status === "ativo" ? "Suspender" : "Ativar"}
+              </button>
+              <button type="button" onclick="openTenantDetail('${t.id}')"
+                      class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
+                Vendas &amp; Clientes
+              </button>
               <button type="button" onclick="editTenantForm('${t.id}')"
                       class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">
                 Editar
@@ -337,14 +542,94 @@ master_html = r'''<!DOCTYPE html>
           </div>
         `;
       }).join("");
+    };
+
+    window.openTenantDetail = function openTenantDetail(tenantId) {
+      activeDetailTenantId = tenantId;
+      activeDetailTab = "sales";
+      document.getElementById("tenantDetailPanel")?.classList.remove("hidden");
+      renderTenantDetailContent();
+      document.getElementById("tenantDetailPanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    window.closeTenantDetail = function closeTenantDetail() {
+      activeDetailTenantId = null;
+      document.getElementById("tenantDetailPanel")?.classList.add("hidden");
+    };
+
+    window.switchDetailTab = function switchDetailTab(tab) {
+      activeDetailTab = tab;
+      ["sales", "customers", "stock"].forEach((t) => {
+        const btn = document.getElementById(`dtab-${t}`);
+        if (!btn) return;
+        btn.className = t === tab
+          ? "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer"
+          : "px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer";
+      });
+      renderTenantDetailContent();
+    };
+
+    function renderTenantDetailContent() {
+      const t = tenantsCache.find((item) => item.id === activeDetailTenantId);
+      if (!t) return;
+
+      const isTotem = t.planType === "com_totem";
+      const targetFile = isTotem ? "app-v2.html" : "v2.html";
+      document.getElementById("detailStoreTitle").textContent = t.storeName;
+      document.getElementById("detailStoreMeta").textContent = `${t.id} • ${t.sales.length} vendas • ${t.customers.length} clientes • Fiado: ${formatBRL(t.totalDebt)}`;
+      const badge = document.getElementById("detailPlanBadge");
+      badge.textContent = isTotem ? "Com Totem" : "Sem Totem";
+      badge.className = isTotem
+        ? "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-100 text-orange-900"
+        : "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-800";
+      document.getElementById("detailOpenLink").href = `${targetFile}?loja=${encodeURIComponent(t.id)}`;
+      document.getElementById("detailOpenLink").textContent = `Abrir ${targetFile}`;
+
+      const box = document.getElementById("detailTabContent");
+      if (!box) return;
+
+      if (activeDetailTab === "sales") {
+        const recent = t.sales.slice(0, 25);
+        box.innerHTML = recent.length === 0
+          ? `<p class="text-slate-400 text-center py-6">Nenhuma venda registrada nesta loja.</p>`
+          : `<table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 text-xs text-slate-500"><th class="py-2 pr-2">Data</th><th class="py-2 px-2">Cliente</th><th class="py-2 px-2">Pagamento</th><th class="py-2 pl-2 text-right">Total</th></tr></thead><tbody class="divide-y divide-slate-200">${recent.map((s) => `<tr><td class="py-2 pr-2 text-xs text-slate-600">${s.dateStr || "-"}</td><td class="py-2 px-2 font-bold">${s.customerName || "Avulso"}</td><td class="py-2 px-2 text-xs">${s.method || "-"}</td><td class="py-2 pl-2 text-right font-extrabold text-emerald-700">${formatBRL(s.total)}</td></tr>`).join("")}</tbody></table>`;
+      } else if (activeDetailTab === "customers") {
+        box.innerHTML = t.customers.length === 0
+          ? `<p class="text-slate-400 text-center py-6">Nenhum cliente cadastrado nesta loja.</p>`
+          : `<div class="divide-y divide-slate-200">${t.customers.map((c) => `<div class="py-2.5 flex flex-wrap items-center justify-between gap-2"><div><span class="font-bold text-slate-900">${c.name}</span> <span class="text-xs font-mono text-slate-500">(${c.accountCode || "-"})</span>${c.phone ? ` <span class="text-xs text-slate-500">• ${c.phone}</span>` : ""}</div><div class="text-xs font-extrabold flex items-center gap-3"><span class="text-emerald-700">Saldo: ${formatBRL(c.balance)}</span><span class="text-orange-700">Fiado: ${formatBRL(c.debt || 0)}</span></div></div>`).join("")}</div>`;
+      } else {
+        const sortedStock = [...t.products].sort((a, b) => Number(a.stock || 0) - Number(b.stock || 0));
+        box.innerHTML = sortedStock.length === 0
+          ? `<p class="text-slate-400 text-center py-6">Nenhum produto cadastrado nesta loja.</p>`
+          : `<div class="divide-y divide-slate-200">${sortedStock.map((p) => {
+              const st = Number(p.stock || 0);
+              const cls = st <= 0 ? "bg-rose-100 text-rose-900" : st <= 5 ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-900";
+              return `<div class="py-2 flex items-center justify-between gap-2"><span class="font-bold text-slate-900">${p.emoji ? p.emoji + " " : ""}${p.name}</span><span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${cls}">${st} un.</span></div>`;
+            }).join("")}</div>`;
+      }
     }
+
+    window.exportMasterCSV = function exportMasterCSV() {
+      const rows = [
+        ["ID Loja", "Nome", "Plano", "Status", "Vencimento", "Vendas Hoje", "Qtd Vendas", "Total Vendas", "Clientes", "Saldo Total", "Fiado Aberto"],
+        ...getFilteredTenants().map((t) => [
+          t.id, t.storeName, t.planType, t.status, t.expiresAt || "",
+          Number(t.todaySales).toFixed(2).replace(".", ","), t.sales.length,
+          Number(t.totalSales).toFixed(2).replace(".", ","), t.customers.length,
+          Number(t.totalBalance).toFixed(2).replace(".", ","), Number(t.totalDebt).toFixed(2).replace(".", ",")
+        ])
+      ];
+      const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `master-lojas-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
 
     window.loadKnownTenants();
   </script>
 </body>
 </html>'''
-
-with open("master.html", "w", encoding="utf-8") as f:
-    f.write(master_html)
-
-print("master.html criado com sucesso! Tamanho:", len(master_html), "bytes")
