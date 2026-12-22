@@ -35,9 +35,19 @@
     .totem-alert-pulse {
       animation: pulseBorder 1.8s infinite;
     }
+    /* PDV: nunca exibir atalho do Painel Master */
+    #masterPanelBtn,
+    [data-master-trigger],
+    a[href*="master.html"],
+    button[onclick*="master.html"],
+    button[id*="master" i] {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
   </style>
 </head>
-<body class="bg-gradient-to-br from-[#fff7ea] via-[#fef3dc] to-[#eef8f0] text-stone-900 min-h-screen">
+<body class="bg-gradient-to-br from-[#fff7ea] via-[#fef3dc] to-[#eef8f0] text-stone-900 min-h-screen overflow-x-hidden">
 
   <!-- Overlay de Bloqueio por Vencimento / Assinatura -->
   <div id="tenantLockModal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-stone-950/85 p-4 backdrop-blur-xs">
@@ -57,42 +67,42 @@
     </div>
   </div>
 
-  <div id="app" class="max-w-7xl mx-auto p-3 sm:p-5 lg:p-6 space-y-5">
+  <div id="app" class="max-w-7xl mx-auto p-3 sm:p-5 lg:p-6 space-y-5 min-w-0">
 
     <!-- Cabeçalho Dinâmico (Multi-Loja) -->
-    <header class="brand-header rounded-3xl text-white shadow-lg shadow-orange-200/70 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 border border-orange-300/60 min-w-0">
-      <div class="flex items-center gap-3.5 min-w-0 flex-1">
+    <header class="brand-header rounded-3xl text-white shadow-lg shadow-orange-200/70 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border border-orange-300/60 overflow-hidden max-w-full min-w-0">
+      <div class="flex items-start sm:items-center gap-3.5 min-w-0 w-full lg:flex-1">
         <div class="relative shrink-0">
           <div id="headerIcon" class="w-14 h-14 rounded-2xl bg-[#fffaf0] text-orange-600 shadow-md flex items-center justify-center text-3xl select-none border-2 border-emerald-200 overflow-hidden"></div>
-          <img id="headerLogoImg" src="" alt="Logo da Loja" class="hidden w-16 h-16 rounded-2xl object-contain p-0.5 bg-white shadow-md border-2 border-emerald-200" />
+          <img id="headerLogoImg" src="" alt="Logo da Loja" class="hidden w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-contain p-0.5 bg-white shadow-md border-2 border-emerald-200" />
           <span id="headerBadgeEmoji" class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-100 border-2 border-white shadow-sm flex items-center justify-center text-xs"></span>
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap min-w-0">
-            <h1 id="storeTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-xs truncate max-w-full">Franque Food PDV</h1>
+            <h1 id="storeTitle" class="text-lg sm:text-2xl font-extrabold tracking-tight text-white drop-shadow-xs break-words max-w-full">Franque Food PDV</h1>
             <span id="modeHeaderTag" class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#fffaf0] text-emerald-800 uppercase tracking-wider shadow-2xs">Cantina</span>
-            <span id="tenantIdTag" class="max-w-[160px] truncate px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/20 text-white/95"></span>
+            <span id="tenantIdTag" class="max-w-full sm:max-w-[160px] truncate px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/20 text-white/95"></span>
           </div>
-          <p id="storeSubtitle" class="text-xs sm:text-sm text-[#fff7ea] font-medium truncate">Alimentação escolar • Caixa, Totem, Saldo, Fiado &amp; Estoque</p>
+          <p id="storeSubtitle" class="text-xs sm:text-sm text-[#fff7ea] font-medium line-clamp-2 sm:truncate">Alimentação escolar • Caixa, Totem, Saldo, Fiado &amp; Estoque</p>
         </div>
       </div>
 
       <!-- Controles do Cabeçalho (ocultos no modo Totem) -->
-      <div id="adminHeaderControls" class="flex items-center gap-2.5 sm:gap-3 flex-wrap shrink-0">
-        <div class="hidden sm:flex items-center gap-2 bg-[#fffaf0] text-stone-800 border border-orange-200 px-3.5 py-1.5 rounded-2xl text-xs shadow-2xs">
+      <div id="adminHeaderControls" class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full lg:w-auto lg:justify-end shrink-0 min-w-0">
+        <div class="hidden sm:flex items-center gap-2 bg-[#fffaf0] text-stone-800 border border-orange-200 px-3 py-1.5 rounded-2xl text-xs shadow-2xs shrink-0">
           <span class="text-stone-500 font-semibold">Vendas hoje:</span>
           <strong id="headerTodayTotal" class="text-emerald-700 font-extrabold">R$ 0,00</strong>
         </div>
-        <div id="cloudStatusBadge" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#fffaf0] text-orange-800 border border-orange-200 shadow-2xs">
+        <div id="cloudStatusBadge" class="col-span-2 sm:col-span-1 px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#fffaf0] text-orange-800 border border-orange-200 shadow-2xs text-center truncate shrink-0">
           Conectando...
         </div>
-        <button onclick="openTotemWindow()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#fffaf0] text-orange-900 hover:bg-orange-100 transition cursor-pointer shadow-sm border border-orange-200">
+        <button onclick="openTotemWindow()" class="min-w-0 truncate text-center px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#fffaf0] text-orange-900 hover:bg-orange-100 transition cursor-pointer shadow-sm border border-orange-200 whitespace-nowrap">
           Abrir Totem
         </button>
-        <button onclick="switchTab('config')" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-emerald-800 text-[#fffaf0] hover:bg-emerald-900 transition cursor-pointer shadow-sm border border-emerald-500/40">
+        <button onclick="switchTab('config')" class="min-w-0 truncate text-center px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-emerald-800 text-[#fffaf0] hover:bg-emerald-900 transition cursor-pointer shadow-sm border border-emerald-500/40 whitespace-nowrap">
           Nuvem &amp; Config
         </button>
-        <button id="lockCashierBtn" onclick="lockCashier()" class="hidden px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-stone-900 text-[#fffaf0] hover:bg-stone-800 transition cursor-pointer shadow-sm border border-white/25">
+        <button id="lockCashierBtn" onclick="lockCashier()" class="hidden col-span-2 sm:col-span-1 min-w-0 truncate text-center px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-stone-900 text-[#fffaf0] hover:bg-stone-800 transition cursor-pointer shadow-sm border border-white/25 whitespace-nowrap">
           Bloquear Caixa
         </button>
       </div>
@@ -252,7 +262,7 @@
     </main>
 
     <!-- MODO CAIXA / ADMIN -->
-    <div id="adminRootView" class="space-y-5">
+    <div id="adminRootView" class="space-y-5 min-w-0">
 
       <section id="cashierLockScreen" class="cream-surface rounded-3xl border-2 border-orange-300 p-6 sm:p-8 shadow-md max-w-md mx-auto space-y-4">
         <div class="space-y-1 text-center">
@@ -280,25 +290,25 @@
         </form>
       </section>
 
-      <div id="cashierProtectedContent" class="hidden space-y-5">
+      <div id="cashierProtectedContent" class="hidden space-y-5 min-w-0">
 
-        <nav class="cream-surface flex flex-wrap items-center justify-between gap-2 p-2 rounded-2xl border border-orange-200/90 shadow-sm">
-          <div class="flex flex-wrap gap-1.5 sm:gap-2">
-            <button id="tab-pdv" onclick="switchTab('pdv')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm cursor-pointer transition">
+        <nav class="cream-surface flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-2 rounded-2xl border border-orange-200/90 shadow-sm min-w-0">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 sm:gap-2 min-w-0">
+            <button id="tab-pdv" onclick="switchTab('pdv')" class="tab-btn min-w-0 truncate px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm cursor-pointer transition">
               Caixa / PDV
             </button>
-            <button id="tab-reports" onclick="switchTab('reports')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-orange-100/80 hover:text-orange-900 cursor-pointer transition">
+            <button id="tab-reports" onclick="switchTab('reports')" class="tab-btn min-w-0 truncate px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-orange-100/80 hover:text-orange-900 cursor-pointer transition">
               Relatório de Vendas
             </button>
-            <button id="tab-customers" onclick="switchTab('customers')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-emerald-100/80 hover:text-emerald-900 cursor-pointer transition">
+            <button id="tab-customers" onclick="switchTab('customers')" class="tab-btn min-w-0 truncate px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-emerald-100/80 hover:text-emerald-900 cursor-pointer transition">
               Clientes (Saldo / Fiado / PIN)
             </button>
-            <button id="tab-products" onclick="switchTab('products')" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-orange-100/80 hover:text-orange-900 cursor-pointer transition">
+            <button id="tab-products" onclick="switchTab('products')" class="tab-btn min-w-0 truncate px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-stone-700 hover:bg-orange-100/80 hover:text-orange-900 cursor-pointer transition">
               Produtos &amp; Estoque
             </button>
           </div>
 
-          <button id="soundToggleBtn" onclick="toggleSoundAlert()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer transition">
+          <button id="soundToggleBtn" onclick="toggleSoundAlert()" class="min-w-0 truncate px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer transition shrink-0">
             Alerta Sonoro: Ativo
           </button>
         </nav>
@@ -515,7 +525,10 @@
               <input id="customerName" type="text" required placeholder="Nome do aluno / cliente" class="sm:col-span-2 rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
               <input id="customerCode" type="text" placeholder="Código Totem (ex: ALUNO01)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm uppercase font-bold bg-[#fffdf9]" />
               <input id="customerPin" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="PIN 4 dígitos" class="rounded-xl border border-orange-200 px-3 py-2 text-sm font-bold bg-[#fffdf9]" />
-              <input id="customerBalance" type="number" step="0.01" value="0" placeholder="Saldo inicial (R$)" class="rounded-xl border border-orange-200 px-3 py-2 text-sm bg-[#fffdf9]" />
+              <div class="flex items-center rounded-xl border border-orange-200 bg-[#fffdf9] overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500">
+                <span class="px-2.5 py-2 text-xs font-extrabold text-stone-600 bg-orange-50 border-r border-orange-200 select-none">R$</span>
+                <input id="customerBalance" type="text" inputmode="decimal" value="0,00" placeholder="0,00" class="w-full px-2.5 py-2 text-sm font-bold text-stone-900 bg-transparent focus:outline-none" />
+              </div>
               <div class="flex gap-2">
                 <input id="customerPhone" type="text" placeholder="WhatsApp" class="w-24 rounded-xl border border-orange-200 px-2.5 py-2 text-sm bg-[#fffdf9]" />
                 <button type="submit" class="flex-1 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold px-3 py-2 hover:bg-emerald-700 cursor-pointer transition">
@@ -580,9 +593,7 @@
           <div id="productsManageList" class="divide-y divide-orange-200/70 text-sm"></div>
         </section>
 
-        <!-- ABA NUVEM & CONFIG --><a href="master.html" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-stone-900 text-white">
-  Painel Master
-</a>
+        <!-- ABA NUVEM & CONFIG -->
         <section id="view-config" class="hidden cream-surface rounded-3xl border border-orange-200/90 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -681,6 +692,30 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    (function blockMasterButtonInPdv() {
+      const removeMasterNodes = () => {
+        document.querySelectorAll("a, button").forEach((el) => {
+          const text = (el.textContent || "").trim().toLowerCase();
+          const href = (el.getAttribute("href") || "").toLowerCase();
+          const onclick = (el.getAttribute("onclick") || "").toLowerCase();
+          if (
+            el.id === "masterPanelBtn" ||
+            el.hasAttribute("data-master-trigger") ||
+            text === "painel master" ||
+            href.includes("master.html") ||
+            onclick.includes("master.html")
+          ) {
+            el.remove();
+          }
+        });
+      };
+      removeMasterNodes();
+      new MutationObserver(removeMasterNodes).observe(document.documentElement, {
+        childList: true,
+        subtree: true
+      });
+    })();
+
     const MASTER_WHATSAPP = "5511954834951";
     const SUPPORT_EMAIL = "osvaldo.rosati@hotmail.com";
     const DEFAULT_LOJA_ID = "franque-food";
@@ -725,6 +760,15 @@
     const REMEMBER_CASHIER_KEY = `franque_food_remember_cashier_v1_${TENANT_ID}`;
     const SESSION_CASHIER_KEY = `franque_food_session_cashier_v1_${TENANT_ID}`;
     const DOC_REF_PATH = ["lojas", TENANT_ID, "pdv", "main"];
+
+    function parseBRLNumber(raw) {
+      const cleaned = String(raw ?? "")
+        .replace(/R\$/gi, "")
+        .replace(/\s+/g, "")
+        .replace(",", ".");
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
 
     function sanitizeStoreName(rawName) {
       const str = String(rawName || "").trim();
@@ -1149,7 +1193,7 @@
       const btn = document.getElementById("soundToggleBtn");
       if (btn) {
         btn.textContent = soundAlertEnabled ? "Alerta Sonoro: Ativo" : "Alerta Sonoro: Mudo";
-        btn.className = "px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition " + (soundAlertEnabled ? "bg-emerald-100 text-emerald-900 hover:bg-emerald-200" : "bg-orange-100 text-orange-950 hover:bg-orange-200");
+        btn.className = "tab-btn min-w-0 truncate px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition shrink-0 " + (soundAlertEnabled ? "bg-emerald-100 text-emerald-900 hover:bg-emerald-200" : "bg-orange-100 text-orange-950 hover:bg-orange-200");
       }
       if (soundAlertEnabled) playNewOrderChime();
     };
@@ -1180,7 +1224,7 @@
       if (totemEl) totemEl.textContent = type === "ok" ? "Totem Conectado" : status;
       if (!el) return;
       el.textContent = status;
-      el.className = "px-3 py-1.5 rounded-full text-xs font-extrabold border shadow-2xs ";
+      el.className = "col-span-2 sm:col-span-1 px-3 py-1.5 rounded-full text-xs font-extrabold border shadow-2xs text-center truncate shrink-0 ";
       if (type === "ok") el.className += "bg-emerald-100 text-emerald-900 border-emerald-300";
       else if (type === "err") el.className += "bg-orange-900 text-[#fffaf0] border-orange-700";
       else el.className += "bg-[#fffaf0] text-orange-800 border-orange-200";
@@ -1365,7 +1409,7 @@
         const btnEl = document.getElementById(`tab-${v}`);
         if (viewEl) viewEl.classList.toggle("hidden", v !== tabName);
         if (btnEl) {
-          btnEl.className = "tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer transition " + (
+          btnEl.className = "tab-btn min-w-0 truncate px-4 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer transition " + (
             v === tabName ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white font-extrabold shadow-sm" : "text-stone-700 font-bold hover:bg-orange-100/80 hover:text-orange-900"
           );
         }
@@ -1761,7 +1805,7 @@
       const rawCode = document.getElementById("customerCode").value.trim().toUpperCase();
       const pin = document.getElementById("customerPin").value.trim();
       const phone = document.getElementById("customerPhone").value.trim();
-      const balance = parseFloat(document.getElementById("customerBalance").value || "0") || 0;
+      const balance = parseBRLNumber(document.getElementById("customerBalance").value);
       if (!name) return;
       if (!/^\d{4}$/.test(pin)) return alert("Defina um PIN numérico de exatamente 4 dígitos para o aluno usar no Totem.");
       const accountCode = rawCode || generateAccountCode(state.customers.length);
@@ -1770,6 +1814,7 @@
       }
       state.customers.push({ id: "c_" + Date.now(), name, accountCode, pinHash: hashPin(pin), phone, balance: Number(balance.toFixed(2)), debt: 0 });
       event.target.reset();
+      document.getElementById("customerBalance").value = "0,00";
       await persistState(true);
     };
 
@@ -1832,7 +1877,7 @@
     window.applyCustomBalanceAdjustment = async function applyCustomBalanceAdjustment(customerId, direction) {
       const input = document.getElementById(`customBalanceInput-${customerId}`);
       if (!input) return;
-      const rawVal = parseFloat(input.value);
+      const rawVal = parseBRLNumber(input.value);
       if (!Number.isFinite(rawVal) || rawVal <= 0) return alert("Digite um valor maior que zero para adicionar ou remover saldo.");
       input.value = "";
       await window.adjustCustomerBalance(customerId, direction === "remove" ? -rawVal : rawVal);
@@ -1894,7 +1939,7 @@
       if (tenantLocked) return checkSubscriptionLock();
       const name = document.getElementById("productName").value.trim();
       const category = document.getElementById("productCategory").value || inferCategory(name);
-      const price = parseFloat(document.getElementById("productPrice").value || "0");
+      const price = parseBRLNumber(document.getElementById("productPrice").value);
       const stock = Math.max(0, parseInt(document.getElementById("productStock").value || "0", 10) || 0);
       const emoji = document.getElementById("productEmoji").value.trim();
       if (!name || price <= 0) return;
@@ -2110,7 +2155,10 @@
               <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div class="flex flex-wrap items-center gap-2 bg-[#fffaf0] px-3 py-2 rounded-2xl border border-orange-200/80">
                   <span class="text-[11px] font-extrabold uppercase text-orange-900">Saldo (R$):</span>
-                  <input id="customBalanceInput-${c.id}" type="number" step="0.01" min="0.01" placeholder="Ex: 25.00" class="w-24 rounded-xl border border-orange-200 px-2.5 py-1 text-xs bg-white font-semibold" />
+                  <div class="flex items-center rounded-xl border border-orange-200 bg-white overflow-hidden">
+                    <span class="px-2 py-1 text-[11px] font-extrabold text-stone-600 bg-orange-50 border-r border-orange-200 select-none">R$</span>
+                    <input id="customBalanceInput-${c.id}" type="text" inputmode="decimal" placeholder="25,00" class="w-20 px-2 py-1 text-xs bg-white font-semibold focus:outline-none" />
+                  </div>
                   <button onclick="applyCustomBalanceAdjustment('${c.id}', 'add')" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition">+ Adicionar</button>
                   <button onclick="applyCustomBalanceAdjustment('${c.id}', 'remove')" class="px-2.5 py-1 rounded-xl bg-orange-200 hover:bg-orange-300 text-orange-950 text-xs font-extrabold cursor-pointer transition">- Remover</button>
                 </div>
@@ -2197,3 +2245,6 @@
   </script>
 </body>
 </html>
+```[cite: 2, 3]
+
+Se o botão **Painel Master** ainda aparecer no canto inferior esquerdo depois de publicar este `app-v2.html` no GitHub Pages, ele está vindo de um script/extensão fora deste arquivo (por exemplo, um *service worker* antigo ou extensão de navegador), e vale testar com `Ctrl+F5` / aba anônima[cite: 1, 3].
