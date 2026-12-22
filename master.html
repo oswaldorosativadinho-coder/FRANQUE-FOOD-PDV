@@ -19,7 +19,59 @@
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen overflow-x-hidden">
 
-  <div class="max-w-7xl mx-auto p-3 sm:p-5 lg:p-6 space-y-5">
+  <!-- Tela de Bloqueio / Login Master -->
+  <div id="authGate" class="min-h-screen flex items-center justify-center p-4 bg-slate-950">
+    <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-700 text-white p-6 sm:p-7 shadow-2xl space-y-5">
+      <div class="space-y-1">
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 uppercase">
+          Acesso Restrito
+        </span>
+        <h1 class="text-2xl font-extrabold tracking-tight">Login • Painel Master</h1>
+        <p class="text-xs sm:text-sm text-slate-300">
+          Entre com o e-mail e a senha forte do administrador para liberar o painel e o Firestore.
+        </p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleMasterLogin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-extrabold uppercase text-slate-300 mb-1">E-mail do Administrador</label>
+          <input id="authEmail" type="email" required autocomplete="username" placeholder="admin@franquefood.com"
+                 class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase text-slate-300 mb-1">Senha Forte</label>
+          <div class="relative">
+            <input id="authPassword" type="password" required autocomplete="current-password" minlength="10"
+                   placeholder="Mín. 10 caracteres, maiúscula, número e símbolo"
+                   class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 px-3.5 py-2.5 pr-16 text-sm text-white outline-none" />
+            <button type="button" onclick="togglePasswordVisibility()"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-white cursor-pointer">
+              Mostrar
+            </button>
+          </div>
+          <p id="passwordHint" class="text-[11px] text-slate-400 mt-1">
+            Exige pelo menos 10 caracteres, 1 letra maiúscula, 1 número e 1 caractere especial.
+          </p>
+        </div>
+
+        <div id="authError" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 px-3.5 py-2.5 text-xs font-semibold"></div>
+
+        <button id="loginSubmitBtn" type="submit"
+                class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold cursor-pointer transition">
+          Entrar no Painel Master
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+        <span>Firebase Authentication</span>
+        <a href="./index.html" class="hover:text-emerald-300 underline">Voltar ao início</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conteúdo Protegido do Painel Master -->
+  <div id="masterApp" class="hidden max-w-7xl mx-auto p-3 sm:p-5 lg:p-6 space-y-5">
 
     <!-- Cabeçalho Master -->
     <header class="master-header rounded-3xl text-white shadow-lg p-4 sm:p-5 flex flex-col gap-4 border border-slate-700">
@@ -31,8 +83,8 @@
               Central de Acesso &amp; Lojas
             </span>
           </div>
-          <p class="text-xs sm:text-sm text-slate-300 mt-1">
-            Acesso direto a todas as telas do sistema e gestão completa das lojas na nuvem.
+          <p id="masterUserInfo" class="text-xs sm:text-sm text-slate-300 mt-1">
+            Sessão autenticada • Acesso direto a todas as telas do sistema e gestão das lojas.
           </p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
@@ -42,10 +94,13 @@
           <button type="button" onclick="loadKnownTenants()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition">
             Atualizar Lista
           </button>
+          <button type="button" onclick="handleMasterLogout()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer transition">
+            Sair
+          </button>
         </div>
       </div>
 
-      <!-- Barra de Botões de Acesso (Todas as opções) -->
+      <!-- Barra de Botões de Acesso -->
       <div class="pt-3 border-t border-white/10 space-y-2.5">
         <div class="flex items-center gap-2 flex-wrap text-xs font-extrabold">
           <a href="./index.html" target="_blank" rel="noopener noreferrer"
@@ -233,7 +288,7 @@
     <!-- Log -->
     <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-2">
       <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Log do Firestore</h3>
-      <pre id="masterLog" class="bg-slate-950 text-emerald-300 rounded-2xl p-3.5 text-xs font-mono max-h-44 overflow-y-auto scroll-thin">Aguardando conexão...</pre>
+      <pre id="masterLog" class="bg-slate-950 text-emerald-300 rounded-2xl p-3.5 text-xs font-mono max-h-44 overflow-y-auto scroll-thin">Aguardando sessão...</pre>
     </section>
 
   </div>
@@ -241,6 +296,12 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyCoqy2H_FbnsdYUCPVEqgYOUyfTUidT844",
@@ -252,13 +313,123 @@
       measurementId: "G-ED11T4SVK8"
     };
 
+    // Opcional: restrinja a um ou mais e-mails de administrador em minúsculas.
+    // Se deixar vazio [], qualquer conta válida do Firebase Auth com senha forte entra.
+    const ALLOWED_ADMIN_EMAILS = [];
+
     const KNOWN_TENANTS_KEY = "franque_food_master_tenants_v1";
-    const app = initializeApp(DEFAULT_FIREBASE_CONFIG, "master_panel_access_v1");
+    const app = initializeApp(DEFAULT_FIREBASE_CONFIG, "master_panel_auth_v1");
     const db = getFirestore(app);
+    const auth = getAuth(app);
 
     let tenantsCache = [];
     let activeDetailTenantId = null;
     let activeDetailTab = "sales";
+    let isAuthorized = false;
+
+    function isStrongPassword(pw) {
+      return typeof pw === "string"
+        && pw.length >= 10
+        && /[A-Z]/.test(pw)
+        && /[0-9]/.test(pw)
+        && /[^A-Za-z0-9]/.test(pw);
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById("authError");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function clearAuthError() {
+      const el = document.getElementById("authError");
+      el.textContent = "";
+      el.classList.add("hidden");
+    }
+
+    window.togglePasswordVisibility = function() {
+      const input = document.getElementById("authPassword");
+      const btn = input.nextElementSibling;
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      if (btn) btn.textContent = show ? "Ocultar" : "Mostrar";
+    };
+
+    window.handleMasterLogin = async function(event) {
+      event.preventDefault();
+      clearAuthError();
+
+      const email = (document.getElementById("authEmail").value || "").trim().toLowerCase();
+      const password = document.getElementById("authPassword").value || "";
+      const btn = document.getElementById("loginSubmitBtn");
+
+      if (!isStrongPassword(password)) {
+        showAuthError("A senha precisa ter pelo menos 10 caracteres, 1 maiúscula, 1 número e 1 caractere especial.");
+        return;
+      }
+
+      if (ALLOWED_ADMIN_EMAILS.length > 0 && !ALLOWED_ADMIN_EMAILS.includes(email)) {
+        showAuthError("Este e-mail não está autorizado para acessar o Painel Master.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        const code = err?.code || "";
+        if (code === "auth/invalid-credential" || code === "auth/user-not-found" || code === "auth/wrong-password") {
+          showAuthError("E-mail ou senha inválidos.");
+        } else if (code === "auth/too-many-requests") {
+          showAuthError("Muitas tentativas. Aguarde alguns minutos e tente novamente.");
+        } else {
+          showAuthError("Falha ao autenticar: " + (err?.message || code));
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Entrar no Painel Master";
+      }
+    };
+
+    window.handleMasterLogout = async function() {
+      isAuthorized = false;
+      tenantsCache = [];
+      activeDetailTenantId = null;
+      await signOut(auth);
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      const gate = document.getElementById("authGate");
+      const appEl = document.getElementById("masterApp");
+
+      if (!user) {
+        isAuthorized = false;
+        appEl.classList.add("hidden");
+        gate.classList.remove("hidden");
+        return;
+      }
+
+      const email = (user.email || "").toLowerCase();
+      if (ALLOWED_ADMIN_EMAILS.length > 0 && !ALLOWED_ADMIN_EMAILS.includes(email)) {
+        isAuthorized = false;
+        await signOut(auth);
+        showAuthError("Conta sem permissão de administrador Master.");
+        appEl.classList.add("hidden");
+        gate.classList.remove("hidden");
+        return;
+      }
+
+      isAuthorized = true;
+      clearAuthError();
+      gate.classList.add("hidden");
+      appEl.classList.remove("hidden");
+      document.getElementById("masterUserInfo").textContent =
+        `Autenticado como ${user.email || user.uid} • Acesso direto a todas as telas e gestão das lojas.`;
+      logMaster(`Sessão iniciada para ${user.email || user.uid}.`);
+      await window.loadKnownTenants();
+    });
 
     function formatBRL(v) { return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
     function logMaster(msg) {
@@ -287,10 +458,12 @@
     function isExpiredDate(expiresAt) { return expiresAt ? new Date().toISOString().slice(0, 10) > expiresAt : false; }
 
     window.openLojaLink = function(file) {
+      if (!isAuthorized) return;
       const id = sanitizeTenantId(document.getElementById("quickLojaInput").value) || "franque-food";
       window.open(`./${file}?loja=${encodeURIComponent(id)}`, "_blank", "noopener,noreferrer");
     };
     window.copyLojaLinks = async function() {
+      if (!isAuthorized) return;
       const id = sanitizeTenantId(document.getElementById("quickLojaInput").value) || "franque-food";
       const url = `${window.location.origin}${window.location.pathname.replace(/master\.html$/i, "")}app-v2.html?loja=${encodeURIComponent(id)}`;
       try { await navigator.clipboard.writeText(url); document.getElementById("copyFeedback").textContent = "Copiado!"; } catch {}
@@ -302,6 +475,7 @@
       document.getElementById("tenantStatusSelect").value = "ativo";
     };
     window.editTenantForm = function(tenantId) {
+      if (!isAuthorized) return;
       const item = tenantsCache.find(t => t.id === tenantId);
       if (!item) return;
       document.getElementById("tenantIdInput").value = item.id;
@@ -312,6 +486,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
     window.setTenantPlanQuick = async function(tenantId, planType) {
+      if (!isAuthorized || !auth.currentUser) return;
       try {
         await setDoc(doc(db, "lojas", tenantId, "pdv", "main"), { subscription: { planType, totemEnabled: planType === "com_totem" }, updatedAt: new Date().toISOString() }, { merge: true });
         logMaster(`Plano de "${tenantId}" atualizado para ${planType}.`);
@@ -319,6 +494,7 @@
       } catch (err) { alert("Erro: " + err.message); }
     };
     window.toggleTenantStatusQuick = async function(tenantId, currentStatus) {
+      if (!isAuthorized || !auth.currentUser) return;
       const nextStatus = currentStatus === "ativo" ? "suspenso" : "ativo";
       try {
         await setDoc(doc(db, "lojas", tenantId, "pdv", "main"), { subscription: { status: nextStatus }, updatedAt: new Date().toISOString() }, { merge: true });
@@ -328,6 +504,7 @@
     };
     window.saveTenantConfig = async function(event) {
       event.preventDefault();
+      if (!isAuthorized || !auth.currentUser) return;
       const tenantId = sanitizeTenantId(document.getElementById("tenantIdInput").value);
       const storeName = (document.getElementById("tenantNameInput").value || "").trim() || tenantId;
       const planType = document.getElementById("tenantPlanSelect").value;
@@ -343,6 +520,7 @@
     };
 
     window.loadKnownTenants = async function() {
+      if (!isAuthorized || !auth.currentUser) return;
       const ids = getSavedIds();
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -369,7 +547,7 @@
         setMasterBadge("Firestore Conectado", true);
         logMaster(`Carregadas ${results.length} loja(s).`);
       } catch (err) {
-        setMasterBadge("Erro de Conexão", false);
+        setMasterBadge("Erro / Sem Permissão", false);
         logMaster(`Falha: ${err.message}`);
       }
     };
@@ -462,13 +640,13 @@
       }
     }
     window.exportMasterCSV = function() {
+      if (!isAuthorized) return;
       const rows = [["ID Loja","Nome","Plano","Status","Vencimento","Vendas Hoje","Qtd Vendas","Total Vendas","Clientes","Saldo Total","Fiado Aberto"], ...getFilteredTenants().map(t => [t.id,t.storeName,t.planType,t.status,t.expiresAt||"",Number(t.todaySales).toFixed(2).replace(".",","),t.sales.length,Number(t.totalSales).toFixed(2).replace(".",","),t.customers.length,Number(t.totalBalance).toFixed(2).replace(".",","),Number(t.totalDebt).toFixed(2).replace(".",",")])];
       const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(";")).join("\n");
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a"); a.href = url; a.download = `master-lojas-${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(url);
     };
-    window.loadKnownTenants();
   </script>
 </body>
 </html>
