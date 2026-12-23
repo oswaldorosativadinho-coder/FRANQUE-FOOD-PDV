@@ -685,6 +685,10 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
+      getAuth,
+      signInAnonymously
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
       getFirestore,
       doc,
       getDoc,
@@ -871,6 +875,8 @@
     let activeConsumptionText = "";
     let activeConsumptionPhone = "";
     let db = null;
+    let auth = null;
+    let authPromise = null;
     let unsubscribeSnapshot = null;
 
     function formatBRL(value) {
@@ -1240,13 +1246,28 @@
       } catch (e) {}
     }
 
+    async function ensureAnonymousAuth(app) {
+      auth = getAuth(app);
+      if (auth.currentUser) return auth.currentUser;
+      if (!authPromise) {
+        authPromise = signInAnonymously(auth)
+          .then((cred) => cred.user)
+          .finally(() => { authPromise = null; });
+      }
+      return authPromise;
+    }
+
     async function persistState(pushToCloud = true) {
       if (tenantLocked) { checkSubscriptionLock(); return; }
       state.settings.storeName = sanitizeStoreName(state.settings.storeName);
       state.settings.receiptFooter = buildFooterFromName(state.settings.storeName);
       saveLocal();
       renderAll();
-      if (!pushToCloud || !db) return;
+      if (!pushToCloud) return;
+      if (!db || !auth?.currentUser) {
+        await window.connectCloud(false);
+      }
+      if (!db) return;
       try {
         await setDoc(doc(db, ...DOC_REF_PATH), { ...state, updatedAt: new Date().toISOString() }, { merge: true });
         logCloud(`Dados da loja "${TENANT_ID}" sincronizados com o Firestore.`);
@@ -1259,8 +1280,15 @@
     window.connectCloud = async function connectCloud(force = false) {
       try {
         setCloudBadge("Conectando...", "warn");
-        if (force && typeof unsubscribeSnapshot === "function") { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
-        const app = initializeApp(DEFAULT_FIREBASE_CONFIG, force ? `pdv_${TENANT_ID}_${Date.now()}` : `pdv_${TENANT_ID}`);
+        if (force && typeof unsubscribeSnapshot === "function") {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+        const app = initializeApp(
+          DEFAULT_FIREBASE_CONFIG,
+          force ? `pdv_${TENANT_ID}_${Date.now()}` : `pdv_${TENANT_ID}`
+        );
+        const user = await ensureAnonymousAuth(app);
         db = getFirestore(app);
         const ref = doc(db, ...DOC_REF_PATH);
 
@@ -1272,14 +1300,15 @@
           checkNewTotemOrdersAlert();
           initialSnapshotLoaded = true;
           renderAll();
-          logCloud(`Loja "${TENANT_ID}" carregada do Firestore.`);
+          logCloud(`Loja "${TENANT_ID}" carregada (auth anônimo: ${user.uid.slice(0, 8)}...).`);
         } else {
           await setDoc(ref, { ...state, updatedAt: new Date().toISOString() });
           initialSnapshotLoaded = true;
-          logCloud(`Documento inicial criado para "${TENANT_ID}".`);
+          logCloud(`Documento inicial criado para "${TENANT_ID}" (auth anônimo: ${user.uid.slice(0, 8)}...).`);
         }
 
         setCloudBadge("Nuvem Conectada", "ok");
+        if (typeof unsubscribeSnapshot === "function") unsubscribeSnapshot();
         unsubscribeSnapshot = onSnapshot(ref, (docSnap) => {
           if (!docSnap.exists()) return;
           state = normalizeState(docSnap.data());
@@ -1300,7 +1329,7 @@
     };
 
     window.syncLocalToCloud = async function syncLocalToCloud() {
-      if (!db) await window.connectCloud(true);
+      if (!db || !auth?.currentUser) await window.connectCloud(true);
       await persistState(true);
     };
 
