@@ -28,7 +28,7 @@
         </span>
         <h1 class="text-2xl font-extrabold tracking-tight">Login • Painel Master</h1>
         <p class="text-xs sm:text-sm text-slate-300">
-          Entre com o e-mail e a senha forte do administrador para liberar o painel e o Firestore.
+          Entre com o e-mail e a senha do administrador para liberar o painel e o Firestore.
         </p>
       </div>
 
@@ -40,10 +40,10 @@
         </div>
 
         <div>
-          <label class="block text-xs font-extrabold uppercase text-slate-300 mb-1">Senha Forte</label>
+          <label class="block text-xs font-extrabold uppercase text-slate-300 mb-1">Senha do Administrador</label>
           <div class="relative">
-            <input id="authPassword" type="password" required autocomplete="current-password" minlength="10"
-                   placeholder="Mín. 10 caracteres, maiúscula, número e símbolo"
+            <input id="authPassword" type="password" required autocomplete="current-password"
+                   placeholder="Digite sua senha do Firebase Auth"
                    class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 px-3.5 py-2.5 pr-16 text-sm text-white outline-none" />
             <button type="button" onclick="togglePasswordVisibility()"
                     class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-white cursor-pointer">
@@ -51,7 +51,7 @@
             </button>
           </div>
           <p id="passwordHint" class="text-[11px] text-slate-400 mt-1">
-            Exige pelo menos 10 caracteres, 1 letra maiúscula, 1 número e 1 caractere especial.
+            Recomendado: 10+ caracteres, maiúscula, número e símbolo.
           </p>
         </div>
 
@@ -75,26 +75,27 @@
 
     <!-- Cabeçalho Master -->
     <header class="master-header rounded-3xl text-white shadow-lg p-4 sm:p-5 flex flex-col gap-4 border border-slate-700">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 min-w-0">
+        <div class="min-w-0">
           <div class="flex items-center gap-2.5 flex-wrap">
-            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Painel Master • Franque Food PDV</h1>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 uppercase">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight truncate">Painel Master • Franque Food PDV</h1>
+            <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 uppercase">
               Central de Acesso &amp; Lojas
             </span>
           </div>
-          <p id="masterUserInfo" class="text-xs sm:text-sm text-slate-300 mt-1">
+          <p id="masterUserInfo" class="text-xs sm:text-sm text-slate-300 mt-1 truncate">
             Sessão autenticada • Acesso direto a todas as telas do sistema e gestão das lojas.
           </p>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <span id="masterCloudStatus" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-slate-800 text-amber-300 border border-slate-600">
+
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 lg:flex-wrap lg:overflow-visible">
+          <span id="masterCloudStatus" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-extrabold bg-slate-800 text-amber-300 border border-slate-600">
             Conectando...
           </span>
-          <button type="button" onclick="loadKnownTenants()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition">
-            Atualizar Lista
+          <button type="button" onclick="syncAllTenants(true)" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition">
+            Sincronizar Lojas
           </button>
-          <button type="button" onclick="handleMasterLogout()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer transition">
+          <button type="button" onclick="handleMasterLogout()" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer transition">
             Sair
           </button>
         </div>
@@ -102,86 +103,90 @@
 
       <!-- Barra de Botões de Acesso -->
       <div class="pt-3 border-t border-white/10 space-y-2.5">
-        <div class="flex items-center gap-2 flex-wrap text-xs font-extrabold">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible text-xs font-extrabold">
           <a href="./index.html" target="_blank" rel="noopener noreferrer"
-             class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+             class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
             Página de Vendas (index.html)
           </a>
           <a href="./vendas.html" target="_blank" rel="noopener noreferrer"
-             class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+             class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
             Vendas Alternativa (vendas.html)
           </a>
           <a href="./app-v2.html" target="_blank" rel="noopener noreferrer"
-             class="px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-white transition">
+             class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-white transition">
             PDV + Totem (app-v2.html)
           </a>
           <a href="./v2.html" target="_blank" rel="noopener noreferrer"
-             class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition">
+             class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition">
             Caixa Sem Totem (v2.html)
           </a>
           <a href="./v2-stotem" target="_blank" rel="noopener noreferrer"
-             class="px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+             class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
             Arquivo v2-stotem
           </a>
         </div>
 
         <!-- Abrir Loja com Parâmetro ?loja= -->
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span class="font-bold text-slate-300">Abrir loja específica:</span>
+        <div class="flex flex-wrap items-center gap-2 text-xs min-w-0">
+          <span class="font-bold text-slate-300 shrink-0">Abrir loja específica:</span>
           <input id="quickLojaInput" type="text" value="franque-food" placeholder="id-da-loja"
-                 class="rounded-xl bg-slate-900/90 border border-slate-600 px-3 py-1.5 font-mono text-white w-44" />
+                 oninput="updateQuickLinkPreview()"
+                 class="rounded-xl bg-slate-900/90 border border-slate-600 px-3 py-1.5 font-mono text-white w-full sm:w-44" />
           <button type="button" onclick="openLojaLink('app-v2.html')"
-                  class="px-3 py-1.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 text-orange-200 border border-orange-400/40 font-extrabold cursor-pointer">
+                  class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 text-orange-200 border border-orange-400/40 font-extrabold cursor-pointer">
             Abrir em app-v2.html?loja=
           </button>
           <button type="button" onclick="openLojaLink('v2.html')"
-                  class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 font-extrabold cursor-pointer">
+                  class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 font-extrabold cursor-pointer">
             Abrir em v2.html?loja=
           </button>
           <button type="button" onclick="copyLojaLinks()"
-                  class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer">
+                  class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer">
             Copiar Link
           </button>
           <span id="copyFeedback" class="text-emerald-300 font-bold"></span>
+        </div>
+        <div class="text-[11px] font-mono text-emerald-200/90 bg-slate-950/50 border border-white/10 rounded-xl px-3 py-1.5 truncate">
+          Link gerado: <span id="quickLinkPreview"></span>
         </div>
       </div>
     </header>
 
     <!-- KPIs Consolidados -->
-    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <p class="text-[11px] font-extrabold uppercase text-slate-500">Lojas Ativas</p>
-        <p id="kpiActiveStores" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
-        <p id="kpiTotalStoresSub" class="text-xs text-slate-500 mt-0.5">0 cadastradas</p>
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm min-w-0 overflow-hidden">
+        <p class="text-[11px] font-extrabold uppercase text-slate-500 truncate">Lojas Ativas</p>
+        <p id="kpiActiveStores" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0</p>
+        <p id="kpiTotalStoresSub" class="text-xs text-slate-500 mt-0.5 truncate">0 cadastradas</p>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <p class="text-[11px] font-extrabold uppercase text-emerald-700">Vendas Hoje (Geral)</p>
-        <p id="kpiTodaySales" class="text-2xl font-extrabold text-emerald-700 mt-1">R$ 0,00</p>
-        <p class="text-xs text-slate-500 mt-0.5">Soma de todas as lojas</p>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm min-w-0 overflow-hidden">
+        <p class="text-[11px] font-extrabold uppercase text-emerald-700 truncate">Vendas Hoje (Geral)</p>
+        <p id="kpiTodaySales" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums break-all sm:break-normal">R$ 0,00</p>
+        <p class="text-xs text-slate-500 mt-0.5 truncate">Soma de todas as lojas</p>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <p class="text-[11px] font-extrabold uppercase text-slate-500">Faturamento Total</p>
-        <p id="kpiTotalSales" class="text-2xl font-extrabold text-slate-900 mt-1">R$ 0,00</p>
-        <p id="kpiSalesCountSub" class="text-xs text-slate-500 mt-0.5">0 vendas</p>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm min-w-0 overflow-hidden">
+        <p class="text-[11px] font-extrabold uppercase text-slate-500 truncate">Faturamento Total</p>
+        <p id="kpiTotalSales" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tabular-nums break-all sm:break-normal">R$ 0,00</p>
+        <p id="kpiSalesCountSub" class="text-xs text-slate-500 mt-0.5 truncate">0 vendas</p>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <p class="text-[11px] font-extrabold uppercase text-orange-700">Fiado em Aberto</p>
-        <p id="kpiTotalDebt" class="text-2xl font-extrabold text-orange-700 mt-1">R$ 0,00</p>
-        <p id="kpiCustomersCountSub" class="text-xs text-slate-500 mt-0.5">0 clientes</p>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm min-w-0 overflow-hidden">
+        <p class="text-[11px] font-extrabold uppercase text-orange-700 truncate">Fiado em Aberto</p>
+        <p id="kpiTotalDebt" class="text-xl sm:text-2xl font-extrabold text-orange-700 mt-1 tabular-nums break-all sm:break-normal">R$ 0,00</p>
+        <p id="kpiCustomersCountSub" class="text-xs text-slate-500 mt-0.5 truncate">0 clientes</p>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm col-span-2 lg:col-span-1">
-        <p class="text-[11px] font-extrabold uppercase text-amber-700">Vencendo / Bloqueadas</p>
-        <p id="kpiAlertsCount" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
-        <p class="text-xs text-slate-500 mt-0.5">Requer atenção</p>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm min-w-0 overflow-hidden sm:col-span-2 lg:col-span-1">
+        <p class="text-[11px] font-extrabold uppercase text-amber-700 truncate">Vencendo / Bloqueadas</p>
+        <p id="kpiAlertsCount" class="text-xl sm:text-2xl font-extrabold text-amber-700 mt-1 tabular-nums">0</p>
+        <p class="text-xs text-slate-500 mt-0.5 truncate">Requer atenção</p>
       </div>
     </section>
 
     <!-- Cadastrar / Editar Loja -->
     <section class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Configurar Loja (Assinatura &amp; Plano)</h2>
-          <p class="text-xs text-slate-500">Documento: <code class="font-mono">lojas/{id}/pdv/main</code></p>
+      <div class="flex items-center justify-between gap-3 min-w-0 flex-wrap">
+        <div class="min-w-0">
+          <h2 class="text-lg font-extrabold text-slate-900 truncate">Configurar / Provisionar Loja</h2>
+          <p class="text-xs text-slate-500 truncate">Registro: <code class="font-mono">master_registry/{id}</code> + <code class="font-mono">lojas/{id}/pdv/main</code></p>
         </div>
         <div class="flex items-center gap-2 text-xs flex-wrap">
           <span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-900 font-bold">Com Totem → app-v2.html</span>
@@ -193,6 +198,7 @@
         <div class="lg:col-span-2">
           <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">ID da Loja (slug)</label>
           <input id="tenantIdInput" type="text" required placeholder="ex: franque-food"
+                 oninput="updateProvisionLinkPreview()"
                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-bold bg-white" />
         </div>
         <div class="lg:col-span-2">
@@ -202,7 +208,8 @@
         </div>
         <div>
           <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Plano</label>
-          <select id="tenantPlanSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-white">
+          <select id="tenantPlanSelect" onchange="updateProvisionLinkPreview()"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-white">
             <option value="com_totem">Com Totem</option>
             <option value="sem_totem">Sem Totem</option>
           </select>
@@ -224,8 +231,14 @@
           <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold cursor-pointer transition">
             Salvar Loja na Nuvem
           </button>
-          <button type="button" onclick="clearTenantForm()" class="py-2.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold cursor-pointer transition">
+          <button type="button" onclick="clearTenantForm()" class="shrink-0 whitespace-nowrap py-2.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold cursor-pointer transition">
             Limpar
+          </button>
+        </div>
+        <div class="sm:col-span-2 lg:col-span-6 flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          <span class="font-mono text-slate-600 truncate min-w-0">Link gerado: <strong id="provisionLinkPreview"></strong></span>
+          <button type="button" onclick="copyProvisionLink()" class="shrink-0 px-3 py-1 rounded-lg bg-slate-900 text-white font-bold cursor-pointer">
+            Copiar Link Gerado
           </button>
         </div>
       </form>
@@ -239,8 +252,8 @@
           <span id="tenantsCountLabel" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700">0 loja(s)</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="tenantSearchInput" oninput="renderTenantsList()" type="text" placeholder="Buscar loja por nome ou ID..."
-                 class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs sm:text-sm bg-slate-50 w-56" />
+          <input id="tenantSearchInput" oninput="renderTenantsList()" type="text" placeholder="Buscar loja por nome, ID ou operador..."
+                 class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs sm:text-sm bg-slate-50 w-full sm:w-64" />
           <select id="tenantPlanFilter" onchange="renderTenantsList()" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-slate-50">
             <option value="all">Todos os planos</option>
             <option value="com_totem">Com Totem</option>
@@ -252,7 +265,7 @@
             <option value="suspenso">Suspenso</option>
             <option value="bloqueado">Bloqueado</option>
           </select>
-          <button type="button" onclick="exportMasterCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold cursor-pointer">
+          <button type="button" onclick="exportMasterCSV()" class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold cursor-pointer">
             Exportar CSV
           </button>
         </div>
@@ -264,10 +277,10 @@
     <!-- Gaveta de Detalhes por Loja -->
     <section id="tenantDetailPanel" class="hidden bg-white rounded-3xl border-2 border-emerald-500 p-5 shadow-md space-y-4">
       <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
-        <div>
+        <div class="min-w-0">
           <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 uppercase">Controle por Loja</span>
-          <h3 id="detailStoreTitle" class="text-xl font-extrabold text-slate-900 mt-1">Loja</h3>
-          <p id="detailStoreMeta" class="text-xs text-slate-500 font-mono"></p>
+          <h3 id="detailStoreTitle" class="text-xl font-extrabold text-slate-900 mt-1 truncate">Loja</h3>
+          <p id="detailStoreMeta" class="text-xs text-slate-500 font-mono truncate"></p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <a id="detailOpenTotemLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold">Abrir app-v2.html</a>
@@ -295,7 +308,9 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getFirestore, collection, doc, getDoc, setDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
       getAuth,
       onAuthStateChanged,
@@ -313,9 +328,8 @@
       measurementId: "G-ED11T4SVK8"
     };
 
-    // Opcional: restrinja a um ou mais e-mails de administrador em minúsculas.
-    // Se deixar vazio [], qualquer conta válida do Firebase Auth com senha forte entra.
     const ALLOWED_ADMIN_EMAILS = [];
+    const REQUIRE_MASTER_CLAIM = true;
 
     const KNOWN_TENANTS_KEY = "franque_food_master_tenants_v1";
     const app = initializeApp(DEFAULT_FIREBASE_CONFIG, "master_panel_auth_v1");
@@ -326,13 +340,25 @@
     let activeDetailTenantId = null;
     let activeDetailTab = "sales";
     let isAuthorized = false;
+    let registryUnsub = null;
+    const storeUnsubs = new Map();
+    const registryMeta = new Map();
+    const storeDocs = new Map();
 
-    function isStrongPassword(pw) {
-      return typeof pw === "string"
-        && pw.length >= 10
-        && /[A-Z]/.test(pw)
-        && /[0-9]/.test(pw)
-        && /[^A-Za-z0-9]/.test(pw);
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getLocalDateISO(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
     }
 
     function showAuthError(msg) {
@@ -346,6 +372,79 @@
       el.textContent = "";
       el.classList.add("hidden");
     }
+
+    function clearListeners() {
+      if (typeof registryUnsub === "function") {
+        registryUnsub();
+        registryUnsub = null;
+      }
+      for (const unsub of storeUnsubs.values()) unsub();
+      storeUnsubs.clear();
+      registryMeta.clear();
+      storeDocs.clear();
+    }
+
+    function getBaseUrl() {
+      const cleanPath = window.location.pathname.replace(/[^/]*$/, "");
+      return `${window.location.origin}${cleanPath}`;
+    }
+
+    function buildStoreUrl(file, lojaId) {
+      return `${getBaseUrl()}${file}?loja=${encodeURIComponent(lojaId)}`;
+    }
+
+    async function copyTextSafe(text, feedbackEl) {
+      let copied = false;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        }
+      } catch {}
+      if (!copied) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      if (feedbackEl) {
+        feedbackEl.textContent = copied ? "Copiado!" : "Falha ao copiar";
+        setTimeout(() => { feedbackEl.textContent = ""; }, 2200);
+      }
+    }
+
+    window.updateQuickLinkPreview = function() {
+      const id = sanitizeTenantId(document.getElementById("quickLojaInput")?.value) || "franque-food";
+      const el = document.getElementById("quickLinkPreview");
+      if (el) el.textContent = buildStoreUrl("app-v2.html", id);
+    };
+
+    window.updateProvisionLinkPreview = function() {
+      const id = sanitizeTenantId(document.getElementById("tenantIdInput")?.value) || "nova-loja";
+      const plan = document.getElementById("tenantPlanSelect")?.value || "com_totem";
+      const file = plan === "sem_totem" ? "v2.html" : "app-v2.html";
+      const el = document.getElementById("provisionLinkPreview");
+      if (el) el.textContent = buildStoreUrl(file, id);
+    };
+
+    window.copyProvisionLink = async function() {
+      const id = sanitizeTenantId(document.getElementById("tenantIdInput")?.value) || "nova-loja";
+      const plan = document.getElementById("tenantPlanSelect")?.value || "com_totem";
+      const file = plan === "sem_totem" ? "v2.html" : "app-v2.html";
+      await copyTextSafe(buildStoreUrl(file, id), document.getElementById("copyFeedback"));
+    };
+
+    window.copyTenantLink = async function(tenantId, planType, btnEl) {
+      const file = planType === "sem_totem" ? "v2.html" : "app-v2.html";
+      const label = btnEl ? { textContent: btnEl.textContent } : null;
+      await copyTextSafe(buildStoreUrl(file, tenantId), btnEl);
+      if (btnEl && label) setTimeout(() => { btnEl.textContent = label.textContent; }, 1800);
+    };
 
     window.togglePasswordVisibility = function() {
       const input = document.getElementById("authPassword");
@@ -363,11 +462,6 @@
       const password = document.getElementById("authPassword").value || "";
       const btn = document.getElementById("loginSubmitBtn");
 
-      if (!isStrongPassword(password)) {
-        showAuthError("A senha precisa ter pelo menos 10 caracteres, 1 maiúscula, 1 número e 1 caractere especial.");
-        return;
-      }
-
       if (ALLOWED_ADMIN_EMAILS.length > 0 && !ALLOWED_ADMIN_EMAILS.includes(email)) {
         showAuthError("Este e-mail não está autorizado para acessar o Painel Master.");
         return;
@@ -377,7 +471,12 @@
       btn.textContent = "Verificando...";
 
       try {
-        await signInWithEmailAndPassword(auth, email, password);
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        const token = await cred.user.getIdTokenResult(true);
+        if (REQUIRE_MASTER_CLAIM && token.claims?.master !== true) {
+          await signOut(auth);
+          showAuthError("Conta sem permissão Master (claim master:true).");
+        }
       } catch (err) {
         const code = err?.code || "";
         if (code === "auth/invalid-credential" || code === "auth/user-not-found" || code === "auth/wrong-password") {
@@ -395,6 +494,7 @@
 
     window.handleMasterLogout = async function() {
       isAuthorized = false;
+      clearListeners();
       tenantsCache = [];
       activeDetailTenantId = null;
       await signOut(auth);
@@ -406,14 +506,18 @@
 
       if (!user) {
         isAuthorized = false;
+        clearListeners();
         appEl.classList.add("hidden");
         gate.classList.remove("hidden");
         return;
       }
 
       const email = (user.email || "").toLowerCase();
-      if (ALLOWED_ADMIN_EMAILS.length > 0 && !ALLOWED_ADMIN_EMAILS.includes(email)) {
+      const token = await user.getIdTokenResult(true);
+      if ((ALLOWED_ADMIN_EMAILS.length > 0 && !ALLOWED_ADMIN_EMAILS.includes(email))
+          || (REQUIRE_MASTER_CLAIM && token.claims?.master !== true)) {
         isAuthorized = false;
+        clearListeners();
         await signOut(auth);
         showAuthError("Conta sem permissão de administrador Master.");
         appEl.classList.add("hidden");
@@ -425,10 +529,12 @@
       clearAuthError();
       gate.classList.add("hidden");
       appEl.classList.remove("hidden");
+      updateQuickLinkPreview();
+      updateProvisionLinkPreview();
       document.getElementById("masterUserInfo").textContent =
-        `Autenticado como ${user.email || user.uid} • Acesso direto a todas as telas e gestão das lojas.`;
+        `Autenticado como ${user.email || user.uid} • Sincronização em tempo real ativa.`;
       logMaster(`Sessão iniciada para ${user.email || user.uid}.`);
-      await window.loadKnownTenants();
+      startRealtimeSync();
     });
 
     function formatBRL(v) { return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
@@ -442,37 +548,160 @@
       if (!el) return;
       el.textContent = text;
       el.className = ok
-        ? "px-3 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40"
-        : "px-3 py-1.5 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-200 border border-rose-400/40";
+        ? "shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40"
+        : "shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-200 border border-rose-400/40";
     }
     function sanitizeTenantId(raw) { return String(raw || "").toLowerCase().trim().replace(/[^a-z0-9-]/g, ""); }
     function getSavedIds() {
       try {
         const parsed = JSON.parse(localStorage.getItem(KNOWN_TENANTS_KEY) || "[]");
-        const list = Array.isArray(parsed) ? parsed : [];
+        const list = Array.isArray(parsed) ? parsed.map(sanitizeTenantId).filter(Boolean) : [];
         if (!list.includes("franque-food")) list.unshift("franque-food");
         return list;
       } catch { return ["franque-food"]; }
     }
-    function saveIds(ids) { localStorage.setItem(KNOWN_TENANTS_KEY, JSON.stringify([...new Set(ids)])); }
-    function isExpiredDate(expiresAt) { return expiresAt ? new Date().toISOString().slice(0, 10) > expiresAt : false; }
+    function saveIds(ids) {
+      const clean = [...new Set(ids.map(sanitizeTenantId).filter(Boolean))];
+      localStorage.setItem(KNOWN_TENANTS_KEY, JSON.stringify(clean));
+    }
+    function isExpiredDate(expiresAt) { return expiresAt ? getLocalDateISO() > expiresAt : false; }
+
+    function extractActiveOperator(data) {
+      const op = data.activeOperator || data.operator || data.session?.operator || {};
+      if (typeof op === "string" && op.trim()) return op.trim();
+      const name = op.name || op.user || data.operadorAtivo || "";
+      const role = op.role || data.papelOperador || "";
+      if (name && role) return `${name} (${role})`;
+      return name || role || "Sem sessão ativa";
+    }
+
+    function rebuildTenantsCache() {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const allIds = new Set([...getSavedIds(), ...registryMeta.keys(), ...storeDocs.keys()]);
+      const results = [];
+
+      for (const id of allIds) {
+        const meta = registryMeta.get(id) || {};
+        const data = storeDocs.get(id) || {};
+        const sub = data.subscription || meta.subscription || {};
+        const planType = sub.planType || meta.planType || (sub.totemEnabled === false ? "sem_totem" : "com_totem");
+        const status = sub.status || meta.status || "ativo";
+        const expiresAt = sub.expiresAt || meta.expiresAt || "";
+        const storeName = data.settings?.storeName || meta.storeName || id;
+        const sales = Array.isArray(data.sales) ? data.sales : [];
+        const customers = Array.isArray(data.customers) ? data.customers : [];
+        const products = Array.isArray(data.products) ? data.products : [];
+        const todaySales = sales
+          .filter(s => s?.createdAt && new Date(s.createdAt).getTime() >= startOfToday)
+          .reduce((a, s) => a + Number(s.total || 0), 0);
+        const totalSales = sales.reduce((a, s) => a + Number(s.total || 0), 0);
+        const totalDebt = customers.reduce((a, c) => a + Number(c.debt || 0), 0);
+        const totalBalance = customers.reduce((a, c) => a + Number(c.balance || 0), 0);
+
+        results.push({
+          id, storeName, status, expiresAt, planType,
+          activeOperator: extractActiveOperator(data),
+          sales, customers, products, todaySales, totalSales, totalDebt, totalBalance
+        });
+      }
+
+      tenantsCache = results.sort((a, b) => a.storeName.localeCompare(b.storeName, "pt-BR"));
+      renderSummaryKPIs();
+      renderTenantsList();
+      if (activeDetailTenantId) renderTenantDetailContent();
+      setMasterBadge("Firestore Tempo Real", true);
+    }
+
+    function attachStoreListener(lojaId) {
+      const cleanId = sanitizeTenantId(lojaId);
+      if (!cleanId || storeUnsubs.has(cleanId)) return;
+      const ref = doc(db, "lojas", cleanId, "pdv", "main");
+      const unsub = onSnapshot(ref, (snap) => {
+        storeDocs.set(cleanId, snap.exists() ? snap.data() : {});
+        rebuildTenantsCache();
+      }, (err) => {
+        logMaster(`Aviso listener "${cleanId}": ${err.message}`);
+      });
+      storeUnsubs.set(cleanId, unsub);
+    }
+
+    function syncStoreListeners(ids) {
+      const targetSet = new Set(ids.map(sanitizeTenantId).filter(Boolean));
+      for (const id of targetSet) attachStoreListener(id);
+      for (const [id, unsub] of storeUnsubs.entries()) {
+        if (!targetSet.has(id) && !registryMeta.has(id) && !getSavedIds().includes(id)) {
+          unsub();
+          storeUnsubs.delete(id);
+          storeDocs.delete(id);
+        }
+      }
+    }
+
+    function startRealtimeSync() {
+      if (!isAuthorized || !auth.currentUser) return;
+      clearListeners();
+
+      const savedIds = getSavedIds();
+      syncStoreListeners(savedIds);
+      rebuildTenantsCache();
+
+      registryUnsub = onSnapshot(collection(db, "master_registry"), (snap) => {
+        registryMeta.clear();
+        const ids = [...getSavedIds()];
+        snap.forEach((docSnap) => {
+          const id = sanitizeTenantId(docSnap.id);
+          if (!id) return;
+          registryMeta.set(id, docSnap.data() || {});
+          ids.push(id);
+        });
+        saveIds(ids);
+        syncStoreListeners(ids);
+        rebuildTenantsCache();
+      }, (err) => {
+        setMasterBadge("Erro / Sem Permissão", false);
+        logMaster(`Falha em master_registry: ${err.message}`);
+      });
+    }
+
+    window.syncAllTenants = async function(rehydrateRegistry = true) {
+      if (!isAuthorized || !auth.currentUser) return;
+      if (rehydrateRegistry || !registryUnsub) {
+        startRealtimeSync();
+        logMaster("Sincronização em tempo real reiniciada.");
+        return;
+      }
+      const ids = [...new Set([...getSavedIds(), ...registryMeta.keys()])];
+      for (const id of ids) {
+        try {
+          const snap = await getDoc(doc(db, "lojas", id, "pdv", "main"));
+          storeDocs.set(id, snap.exists() ? snap.data() : {});
+        } catch (err) {
+          logMaster(`Falha ao reidratar "${id}": ${err.message}`);
+        }
+      }
+      rebuildTenantsCache();
+      logMaster(`Reidratadas ${ids.length} loja(s).`);
+    };
+
+    window.loadKnownTenants = () => window.syncAllTenants(true);
 
     window.openLojaLink = function(file) {
       if (!isAuthorized) return;
       const id = sanitizeTenantId(document.getElementById("quickLojaInput").value) || "franque-food";
-      window.open(`./${file}?loja=${encodeURIComponent(id)}`, "_blank", "noopener,noreferrer");
+      window.open(buildStoreUrl(file, id), "_blank", "noopener,noreferrer");
     };
     window.copyLojaLinks = async function() {
       if (!isAuthorized) return;
       const id = sanitizeTenantId(document.getElementById("quickLojaInput").value) || "franque-food";
-      const url = `${window.location.origin}${window.location.pathname.replace(/master\.html$/i, "")}app-v2.html?loja=${encodeURIComponent(id)}`;
-      try { await navigator.clipboard.writeText(url); document.getElementById("copyFeedback").textContent = "Copiado!"; } catch {}
+      await copyTextSafe(buildStoreUrl("app-v2.html", id), document.getElementById("copyFeedback"));
     };
 
     window.clearTenantForm = function() {
       ["tenantIdInput","tenantNameInput","tenantExpiresInput"].forEach(id => document.getElementById(id).value = "");
       document.getElementById("tenantPlanSelect").value = "com_totem";
       document.getElementById("tenantStatusSelect").value = "ativo";
+      updateProvisionLinkPreview();
     };
     window.editTenantForm = function(tenantId) {
       if (!isAuthorized) return;
@@ -483,23 +712,30 @@
       document.getElementById("tenantPlanSelect").value = item.planType;
       document.getElementById("tenantStatusSelect").value = item.status;
       document.getElementById("tenantExpiresInput").value = item.expiresAt || "";
+      updateProvisionLinkPreview();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
     window.setTenantPlanQuick = async function(tenantId, planType) {
       if (!isAuthorized || !auth.currentUser) return;
+      const updatedAt = new Date().toISOString();
       try {
-        await setDoc(doc(db, "lojas", tenantId, "pdv", "main"), { subscription: { planType, totemEnabled: planType === "com_totem" }, updatedAt: new Date().toISOString() }, { merge: true });
+        await setDoc(doc(db, "lojas", tenantId, "pdv", "main"), { subscription: { planType, totemEnabled: planType === "com_totem" }, updatedAt }, { merge: true });
+        await setDoc(doc(db, "master_registry", tenantId), { planType, updatedAt }, { merge: true });
         logMaster(`Plano de "${tenantId}" atualizado para ${planType}.`);
-        await window.loadKnownTenants();
       } catch (err) { alert("Erro: " + err.message); }
     };
     window.toggleTenantStatusQuick = async function(tenantId, currentStatus) {
       if (!isAuthorized || !auth.currentUser) return;
       const nextStatus = currentStatus === "ativo" ? "suspenso" : "ativo";
+      if (!confirm(`Deseja alterar o status de "${tenantId}" para "${nextStatus}"?`)) {
+        renderTenantsList();
+        return;
+      }
+      const updatedAt = new Date().toISOString();
       try {
-        await setDoc(doc(db, "lojas", tenantId, "pdv", "main"), { subscription: { status: nextStatus }, updatedAt: new Date().toISOString() }, { merge: true });
+        await setDoc(doc(db, "lojas", tenantId, "pdv", "main"), { subscription: { status: nextStatus }, updatedAt }, { merge: true });
+        await setDoc(doc(db, "master_registry", tenantId), { status: nextStatus, updatedAt }, { merge: true });
         logMaster(`Status de "${tenantId}" alterado para "${nextStatus}".`);
-        await window.loadKnownTenants();
       } catch (err) { alert("Erro: " + err.message); }
     };
     window.saveTenantConfig = async function(event) {
@@ -510,46 +746,21 @@
       const planType = document.getElementById("tenantPlanSelect").value;
       const status = document.getElementById("tenantStatusSelect").value;
       const expiresAt = document.getElementById("tenantExpiresInput").value || "";
+      const updatedAt = new Date().toISOString();
       if (!tenantId) return alert("Informe um ID de loja válido.");
       try {
-        await setDoc(doc(db, "lojas", tenantId, "pdv", "main"), { settings: { storeName }, subscription: { status, expiresAt, planType, totemEnabled: planType === "com_totem" }, updatedAt: new Date().toISOString() }, { merge: true });
+        await setDoc(doc(db, "lojas", tenantId, "pdv", "main"), {
+          settings: { storeName },
+          subscription: { status, expiresAt, planType, totemEnabled: planType === "com_totem" },
+          updatedAt
+        }, { merge: true });
+        await setDoc(doc(db, "master_registry", tenantId), {
+          storeName, planType, status, expiresAt, updatedAt
+        }, { merge: true });
         const ids = getSavedIds(); ids.push(tenantId); saveIds(ids);
-        logMaster(`Loja "${tenantId}" salva.`);
-        await window.loadKnownTenants();
+        attachStoreListener(tenantId);
+        logMaster(`Loja "${tenantId}" provisionada e registrada.`);
       } catch (err) { alert("Erro: " + err.message); }
-    };
-
-    window.loadKnownTenants = async function() {
-      if (!isAuthorized || !auth.currentUser) return;
-      const ids = getSavedIds();
-      const now = new Date();
-      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const results = [];
-      try {
-        for (const id of ids) {
-          const snap = await getDoc(doc(db, "lojas", id, "pdv", "main"));
-          const data = snap.exists() ? snap.data() : {};
-          const sub = data.subscription || {};
-          const planType = sub.planType || (sub.totemEnabled === false ? "sem_totem" : "com_totem");
-          const sales = Array.isArray(data.sales) ? data.sales : [];
-          const customers = Array.isArray(data.customers) ? data.customers : [];
-          const products = Array.isArray(data.products) ? data.products : [];
-          const todaySales = sales.filter(s => (s.createdAt ? new Date(s.createdAt).getTime() : startOfToday) >= startOfToday).reduce((a, s) => a + Number(s.total || 0), 0);
-          const totalSales = sales.reduce((a, s) => a + Number(s.total || 0), 0);
-          const totalDebt = customers.reduce((a, c) => a + Number(c.debt || 0), 0);
-          const totalBalance = customers.reduce((a, c) => a + Number(c.balance || 0), 0);
-          results.push({ id, storeName: data.settings?.storeName || id, status: sub.status || "ativo", expiresAt: sub.expiresAt || "", planType, sales, customers, products, todaySales, totalSales, totalDebt, totalBalance });
-        }
-        tenantsCache = results;
-        renderSummaryKPIs();
-        renderTenantsList();
-        if (activeDetailTenantId) renderTenantDetailContent();
-        setMasterBadge("Firestore Conectado", true);
-        logMaster(`Carregadas ${results.length} loja(s).`);
-      } catch (err) {
-        setMasterBadge("Erro / Sem Permissão", false);
-        logMaster(`Falha: ${err.message}`);
-      }
     };
 
     function renderSummaryKPIs() {
@@ -567,7 +778,11 @@
       const q = (document.getElementById("tenantSearchInput")?.value || "").trim().toLowerCase();
       const plan = document.getElementById("tenantPlanFilter")?.value || "all";
       const status = document.getElementById("tenantStatusFilter")?.value || "all";
-      return tenantsCache.filter(t => (plan === "all" || t.planType === plan) && (status === "all" || t.status === status) && (!q || t.storeName.toLowerCase().includes(q) || t.id.toLowerCase().includes(q)));
+      return tenantsCache.filter(t =>
+        (plan === "all" || t.planType === plan)
+        && (status === "all" || t.status === status)
+        && (!q || t.storeName.toLowerCase().includes(q) || t.id.toLowerCase().includes(q) || t.activeOperator.toLowerCase().includes(q))
+      );
     }
 
     window.renderTenantsList = function() {
@@ -577,32 +792,35 @@
       container.innerHTML = list.length === 0 ? `<p class="col-span-full text-center text-slate-400 py-8 text-sm">Nenhuma loja encontrada.</p>` : list.map(t => {
         const isTotem = t.planType === "com_totem";
         const expired = isExpiredDate(t.expiresAt);
+        const safeId = escapeHtml(t.id);
         return `
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3 min-w-0">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="font-extrabold text-slate-900 text-base">${t.storeName}</div>
-                <div class="text-xs font-mono text-slate-500">${t.id}${t.expiresAt ? " • Vence: " + t.expiresAt : ""}</div>
+              <div class="min-w-0">
+                <div class="font-extrabold text-slate-900 text-base truncate">${escapeHtml(t.storeName)}</div>
+                <div class="text-xs font-mono text-slate-500 truncate">${safeId}${t.expiresAt ? " • Vence: " + escapeHtml(t.expiresAt) : ""}</div>
+                <div class="text-[11px] font-bold text-slate-600 mt-0.5 truncate">Operador: ${escapeHtml(t.activeOperator)}</div>
               </div>
-              <div class="flex items-center gap-1.5 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap shrink-0">
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${isTotem ? "bg-orange-100 text-orange-900" : "bg-slate-200 text-slate-800"}">${isTotem ? "Com Totem" : "Sem Totem"}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${expired ? "bg-amber-100 text-amber-900" : t.status === "ativo" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">${expired ? "Vencido" : t.status}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${expired ? "bg-amber-100 text-amber-900" : t.status === "ativo" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">${expired ? "Vencido" : escapeHtml(t.status)}</span>
               </div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white rounded-xl border border-slate-200 p-2.5 text-xs">
-              <div><div class="text-[10px] font-bold uppercase text-slate-400">Hoje</div><div class="font-extrabold text-emerald-700">${formatBRL(t.todaySales)}</div></div>
-              <div><div class="text-[10px] font-bold uppercase text-slate-400">Vendas</div><div class="font-extrabold text-slate-900">${t.sales.length}</div></div>
-              <div><div class="text-[10px] font-bold uppercase text-slate-400">Clientes</div><div class="font-extrabold text-slate-900">${t.customers.length}</div></div>
-              <div><div class="text-[10px] font-bold uppercase text-slate-400">Fiado</div><div class="font-extrabold text-orange-700">${formatBRL(t.totalDebt)}</div></div>
+              <div><div class="text-[10px] font-bold uppercase text-slate-400">Hoje</div><div class="font-extrabold text-emerald-700 tabular-nums">${formatBRL(t.todaySales)}</div></div>
+              <div><div class="text-[10px] font-bold uppercase text-slate-400">Vendas</div><div class="font-extrabold text-slate-900 tabular-nums">${t.sales.length}</div></div>
+              <div><div class="text-[10px] font-bold uppercase text-slate-400">Clientes</div><div class="font-extrabold text-slate-900 tabular-nums">${t.customers.length}</div></div>
+              <div><div class="text-[10px] font-bold uppercase text-slate-400">Fiado</div><div class="font-extrabold text-orange-700 tabular-nums">${formatBRL(t.totalDebt)}</div></div>
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200">
-              <select onchange="setTenantPlanQuick('${t.id}', this.value)" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-white">
+              <select onchange="setTenantPlanQuick('${safeId}', this.value)" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-white">
                 <option value="com_totem" ${isTotem ? "selected" : ""}>Plano: Com Totem</option>
                 <option value="sem_totem" ${!isTotem ? "selected" : ""}>Plano: Sem Totem</option>
               </select>
-              <button type="button" onclick="toggleTenantStatusQuick('${t.id}', '${t.status}')" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold cursor-pointer">${t.status === "ativo" ? "Suspender" : "Ativar"}</button>
-              <button type="button" onclick="openTenantDetail('${t.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Detalhes</button>
-              <button type="button" onclick="editTenantForm('${t.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">Editar</button>
+              <button type="button" onclick="toggleTenantStatusQuick('${safeId}', '${escapeHtml(t.status)}')" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold cursor-pointer">${t.status === "ativo" ? "Suspender" : "Ativar"}</button>
+              <button type="button" onclick="openTenantDetail('${safeId}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Detalhes</button>
+              <button type="button" onclick="editTenantForm('${safeId}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">Editar</button>
+              <button type="button" onclick="copyTenantLink('${safeId}', '${escapeHtml(t.planType)}', this)" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 text-xs font-bold cursor-pointer">Copiar Link</button>
               <a href="./app-v2.html?loja=${encodeURIComponent(t.id)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold">Totem</a>
               <a href="./v2.html?loja=${encodeURIComponent(t.id)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Caixa</a>
             </div>
@@ -625,27 +843,27 @@
       const t = tenantsCache.find(item => item.id === activeDetailTenantId);
       if (!t) return;
       document.getElementById("detailStoreTitle").textContent = t.storeName;
-      document.getElementById("detailStoreMeta").textContent = `${t.id} • ${t.sales.length} vendas • ${t.customers.length} clientes • Fiado: ${formatBRL(t.totalDebt)}`;
+      document.getElementById("detailStoreMeta").textContent = `${t.id} • Operador: ${t.activeOperator} • ${t.sales.length} vendas • ${t.customers.length} clientes • Fiado: ${formatBRL(t.totalDebt)}`;
       document.getElementById("detailOpenTotemLink").href = `./app-v2.html?loja=${encodeURIComponent(t.id)}`;
       document.getElementById("detailOpenCashLink").href = `./v2.html?loja=${encodeURIComponent(t.id)}`;
       const box = document.getElementById("detailTabContent");
       if (activeDetailTab === "sales") {
         const recent = t.sales.slice(0, 25);
-        box.innerHTML = recent.length === 0 ? `<p class="text-slate-400 text-center py-6">Nenhuma venda registrada.</p>` : `<table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 text-xs text-slate-500"><th class="py-2 pr-2">Data</th><th class="py-2 px-2">Cliente</th><th class="py-2 px-2">Pagamento</th><th class="py-2 pl-2 text-right">Total</th></tr></thead><tbody class="divide-y divide-slate-200">${recent.map(s => `<tr><td class="py-2 pr-2 text-xs">${s.dateStr || "-"}</td><td class="py-2 px-2 font-bold">${s.customerName || "Avulso"}</td><td class="py-2 px-2 text-xs">${s.method || "-"}</td><td class="py-2 pl-2 text-right font-extrabold text-emerald-700">${formatBRL(s.total)}</td></tr>`).join("")}</tbody></table>`;
+        box.innerHTML = recent.length === 0 ? `<p class="text-slate-400 text-center py-6">Nenhuma venda registrada.</p>` : `<table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 text-xs text-slate-500"><th class="py-2 pr-2">Data</th><th class="py-2 px-2">Cliente</th><th class="py-2 px-2">Pagamento</th><th class="py-2 pl-2 text-right">Total</th></tr></thead><tbody class="divide-y divide-slate-200">${recent.map(s => `<tr><td class="py-2 pr-2 text-xs">${escapeHtml(s.dateStr || "-")}</td><td class="py-2 px-2 font-bold">${escapeHtml(s.customerName || "Avulso")}</td><td class="py-2 px-2 text-xs">${escapeHtml(s.method || "-")}</td><td class="py-2 pl-2 text-right font-extrabold text-emerald-700 tabular-nums">${formatBRL(s.total)}</td></tr>`).join("")}</tbody></table>`;
       } else if (activeDetailTab === "customers") {
-        box.innerHTML = t.customers.length === 0 ? `<p class="text-slate-400 text-center py-6">Nenhum cliente cadastrado.</p>` : `<div class="divide-y divide-slate-200">${t.customers.map(c => `<div class="py-2.5 flex flex-wrap items-center justify-between gap-2"><div><span class="font-bold">${c.name}</span> <span class="text-xs font-mono text-slate-500">(${c.accountCode || "-"})</span></div><div class="text-xs font-extrabold flex gap-3"><span class="text-emerald-700">Saldo: ${formatBRL(c.balance)}</span><span class="text-orange-700">Fiado: ${formatBRL(c.debt || 0)}</span></div></div>`).join("")}</div>`;
+        box.innerHTML = t.customers.length === 0 ? `<p class="text-slate-400 text-center py-6">Nenhum cliente cadastrado.</p>` : `<div class="divide-y divide-slate-200">${t.customers.map(c => `<div class="py-2.5 flex flex-wrap items-center justify-between gap-2"><div><span class="font-bold">${escapeHtml(c.name)}</span> <span class="text-xs font-mono text-slate-500">(${escapeHtml(c.accountCode || "-")})</span></div><div class="text-xs font-extrabold flex gap-3 tabular-nums"><span class="text-emerald-700">Saldo: ${formatBRL(c.balance)}</span><span class="text-orange-700">Fiado: ${formatBRL(c.debt || 0)}</span></div></div>`).join("")}</div>`;
       } else {
         const sorted = [...t.products].sort((a,b) => Number(a.stock||0) - Number(b.stock||0));
-        box.innerHTML = sorted.length === 0 ? `<p class="text-slate-400 text-center py-6">Nenhum produto cadastrado.</p>` : `<div class="divide-y divide-slate-200">${sorted.map(p => `<div class="py-2 flex justify-between"><span class="font-bold">${p.emoji ? p.emoji + " " : ""}${p.name}</span><span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-200">${Number(p.stock||0)} un.</span></div>`).join("")}</div>`;
+        box.innerHTML = sorted.length === 0 ? `<p class="text-slate-400 text-center py-6">Nenhum produto cadastrado.</p>` : `<div class="divide-y divide-slate-200">${sorted.map(p => `<div class="py-2 flex justify-between"><span class="font-bold">${p.emoji ? escapeHtml(p.emoji) + " " : ""}${escapeHtml(p.name)}</span><span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-200 tabular-nums">${Number(p.stock||0)} un.</span></div>`).join("")}</div>`;
       }
     }
     window.exportMasterCSV = function() {
       if (!isAuthorized) return;
-      const rows = [["ID Loja","Nome","Plano","Status","Vencimento","Vendas Hoje","Qtd Vendas","Total Vendas","Clientes","Saldo Total","Fiado Aberto"], ...getFilteredTenants().map(t => [t.id,t.storeName,t.planType,t.status,t.expiresAt||"",Number(t.todaySales).toFixed(2).replace(".",","),t.sales.length,Number(t.totalSales).toFixed(2).replace(".",","),t.customers.length,Number(t.totalBalance).toFixed(2).replace(".",","),Number(t.totalDebt).toFixed(2).replace(".",",")])];
+      const rows = [["ID Loja","Nome","Plano","Status","Vencimento","Operador Ativo","Vendas Hoje","Qtd Vendas","Total Vendas","Clientes","Saldo Total","Fiado Aberto"], ...getFilteredTenants().map(t => [t.id,t.storeName,t.planType,t.status,t.expiresAt||"",t.activeOperator,Number(t.todaySales).toFixed(2).replace(".",","),t.sales.length,Number(t.totalSales).toFixed(2).replace(".",","),t.customers.length,Number(t.totalBalance).toFixed(2).replace(".",","),Number(t.totalDebt).toFixed(2).replace(".",",")])];
       const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(";")).join("\n");
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = `master-lojas-${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(url);
+      const a = document.createElement("a"); a.href = url; a.download = `master-lojas-${getLocalDateISO()}.csv`; a.click(); URL.revokeObjectURL(url);
     };
   </script>
 </body>
