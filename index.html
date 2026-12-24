@@ -44,6 +44,52 @@
       background: rgba(9, 13, 20, 0.86);
       border-bottom: 1px solid var(--border);
     }
+
+    .fh-access-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px 7px 8px;
+      border-radius: 12px;
+      background: #111111;
+      border: 1px solid rgba(249, 115, 22, 0.55);
+      text-decoration: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .fh-access-btn:hover {
+      transform: translateY(-1px);
+      border-color: #F97316;
+      box-shadow: 0 10px 24px rgba(249, 115, 22, 0.28);
+    }
+    .fh-access-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: #F97316;
+      color: #111111;
+      font-weight: 900;
+      font-size: 0.92rem;
+      letter-spacing: -0.02em;
+    }
+    .fh-access-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.08;
+    }
+    .fh-access-text strong {
+      color: #FFFFFF;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+    .fh-access-text small {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      margin-top: 2px;
+    }
     .nav {
       display: flex; align-items: center; justify-content: space-between;
       min-height: 70px; gap: 16px;
@@ -228,7 +274,13 @@
 <body>
   <header>
     <div class="container nav">
-      <a class="brand" href="#"><span class="logo">FH</span> FranqueHub</a>
+      <a class="brand fh-access-btn" href="master.html" aria-label="Acessar FranqueHub Master">
+  <span class="fh-access-badge">FH</span>
+  <span class="fh-access-text">
+    <strong>Franque<span style="color:#F97316;">Hub</span></strong>
+    <small>SISTEMA PARA CANTINAS</small>
+  </span>
+</a>
       <nav class="nav-links">
         <a href="#dor">A Dor</a>
         <a href="#recursos">Recursos</a>
