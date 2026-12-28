@@ -423,8 +423,6 @@
   </div>
 
   <script type="module">
-    // ===== O SCRIPT É EXATAMENTE O MESMO QUE VOCÊ ME MANDOU =====
-    // (mantido 100% intacto — só o HTML/CSS acima foi reorganizado)
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, collection, doc, getDoc, setDoc, onSnapshot
@@ -534,6 +532,7 @@
         feedbackEl.textContent = copied ? "Copiado!" : "Falha ao copiar";
         setTimeout(() => { feedbackEl.textContent = ""; }, 2200);
       }
+      return copied;
     }
 
     window.updateQuickLinkPreview = function() {
@@ -559,9 +558,12 @@
 
     window.copyTenantLink = async function(tenantId, planType, btnEl) {
       const file = planType === "sem_totem" ? "v2.html" : "app-v2.html";
-      const label = btnEl ? { textContent: btnEl.textContent } : null;
-      await copyTextSafe(buildStoreUrl(file, tenantId), btnEl);
-      if (btnEl && label) setTimeout(() => { btnEl.textContent = label.textContent; }, 1800);
+      const originalText = btnEl?.textContent || "Copiar Link";
+      const copied = await copyTextSafe(buildStoreUrl(file, tenantId), null);
+      if (btnEl) {
+        btnEl.textContent = copied ? "Copiado!" : "Falha";
+        setTimeout(() => { btnEl.textContent = originalText; }, 1800);
+      }
     };
 
     window.togglePasswordVisibility = function() {
@@ -601,6 +603,8 @@
           showAuthError("E-mail ou senha inválidos.");
         } else if (code === "auth/too-many-requests") {
           showAuthError("Muitas tentativas. Aguarde alguns minutos e tente novamente.");
+        } else if (code === "auth/permission-denied-on-the-service.") {
+          showAuthError("Serviço do Firebase Auth negou o acesso nesta origem. Confira Referrers HTTP e Identity Toolkit API da chave no Google Cloud.");
         } else {
           showAuthError("Falha ao autenticar: " + (err?.message || code));
         }
@@ -630,14 +634,23 @@
         return;
       }
 
-      const email = (user.email || "").toLowerCase();
-      const token = await user.getIdTokenResult(true);
-      if ((ALLOWED_ADMIN_EMAILS.length > 0 && !ALLOWED_ADMIN_EMAILS.includes(email))
-          || (REQUIRE_MASTER_CLAIM && token.claims?.master !== true)) {
+      try {
+        const email = (user.email || "").toLowerCase();
+        const token = await user.getIdTokenResult(true);
+        if ((ALLOWED_ADMIN_EMAILS.length > 0 && !ALLOWED_ADMIN_EMAILS.includes(email))
+            || (REQUIRE_MASTER_CLAIM && token.claims?.master !== true)) {
+          isAuthorized = false;
+          clearListeners();
+          await signOut(auth);
+          showAuthError("Conta sem permissão de administrador Master.");
+          appEl.classList.add("hidden");
+          gate.classList.remove("hidden");
+          return;
+        }
+      } catch (err) {
         isAuthorized = false;
         clearListeners();
-        await signOut(auth);
-        showAuthError("Conta sem permissão de administrador Master.");
+        showAuthError("Falha ao validar token: " + (err?.message || "erro de rede"));
         appEl.classList.add("hidden");
         gate.classList.remove("hidden");
         return;
@@ -968,7 +981,9 @@
       document.getElementById("detailOpenCashLink").href = `./v2.html?loja=${encodeURIComponent(t.id)}`;
       const box = document.getElementById("detailTabContent");
       if (activeDetailTab === "sales") {
-        const recent = t.sales.slice(0, 25);
+        const recent = [...t.sales]
+          .sort((a, b) => new Date(b?.createdAt || 0).getTime() - new Date(a?.createdAt || 0).getTime())
+          .slice(0, 25);
         box.innerHTML = recent.length === 0 ? `<p class="text-slate-400 text-center py-6">Nenhuma venda registrada.</p>` : `<table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 text-xs text-slate-500"><th class="py-2 pr-2">Data</th><th class="py-2 px-2">Cliente</th><th class="py-2 px-2">Pagamento</th><th class="py-2 pl-2 text-right">Total</th></tr></thead><tbody class="divide-y divide-slate-200">${recent.map(s => `<tr><td class="py-2 pr-2 text-xs">${escapeHtml(s.dateStr || "-")}</td><td class="py-2 px-2 font-bold">${escapeHtml(s.customerName || "Avulso")}</td><td class="py-2 px-2 text-xs">${escapeHtml(s.method || "-")}</td><td class="py-2 pl-2 text-right font-extrabold text-emerald-700 tabular-nums">${formatBRL(s.total)}</td></tr>`).join("")}</tbody></table>`;
       } else if (activeDetailTab === "customers") {
         box.innerHTML = t.customers.length === 0 ? `<p class="text-slate-400 text-center py-6">Nenhum cliente cadastrado.</p>` : `<div class="divide-y divide-slate-200">${t.customers.map(c => `<div class="py-2.5 flex flex-wrap items-center justify-between gap-2"><div><span class="font-bold">${escapeHtml(c.name)}</span> <span class="text-xs font-mono text-slate-500">(${escapeHtml(c.accountCode || "-")})</span></div><div class="text-xs font-extrabold flex gap-3 tabular-nums"><span class="text-emerald-700">Saldo: ${formatBRL(c.balance)}</span><span class="text-orange-700">Fiado: ${formatBRL(c.debt || 0)}</span></div></div>`).join("")}</div>`;
