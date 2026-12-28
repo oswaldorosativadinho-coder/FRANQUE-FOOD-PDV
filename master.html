@@ -158,9 +158,65 @@
       font-size: 10px;
     }
     details.log-details[open] > summary::before { content: "▾ "; }
+    .toast-area {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+    .toast-item {
+      padding: 0.65rem 1rem;
+      border-radius: 0.75rem;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      max-width: 360px;
+      pointer-events: auto;
+      animation: slideIn 0.2s ease-out;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9998;
+      padding: 1rem;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen overflow-x-hidden">
+
+  <div id="toastArea" class="toast-area"></div>
+
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-card space-y-4">
+      <h3 id="confirmTitle" class="text-lg font-extrabold text-slate-900">Confirmar</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="btn btn-ghost">Cancelar</button>
+        <button id="confirmBtn" type="button" class="btn btn-danger">Confirmar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Tela de Bloqueio / Login Master -->
   <div id="authGate" class="min-h-screen flex items-center justify-center p-4 bg-slate-950">
@@ -229,6 +285,7 @@
           <p id="masterUserInfo" class="text-xs sm:text-sm text-slate-300 mt-1 truncate">
             Sessão autenticada • Acesso direto a todas as telas do sistema e gestão das lojas.
           </p>
+          <p id="lastUpdateInfo" class="text-[11px] text-slate-400 mt-0.5">Última atualização: —</p>
         </div>
 
         <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 lg:flex-wrap lg:overflow-visible">
@@ -247,7 +304,6 @@
           <a href="./vendas.html" target="_blank" rel="noopener noreferrer" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">Vendas Alternativa (vendas.html)</a>
           <a href="./app-v2.html" target="_blank" rel="noopener noreferrer" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-white transition">PDV + Totem (app-v2.html)</a>
           <a href="./v2.html" target="_blank" rel="noopener noreferrer" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition">Caixa Sem Totem (v2.html)</a>
-          <a href="./v2-stotem" target="_blank" rel="noopener noreferrer" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Arquivo v2-stotem</a>
         </div>
 
         <!-- Abrir Loja com Parâmetro ?loja= -->
@@ -256,17 +312,21 @@
           <input id="quickLojaInput" type="text" value="franque-food" placeholder="id-da-loja"
                  oninput="updateQuickLinkPreview()"
                  class="rounded-xl bg-slate-900/90 border border-slate-600 px-3 py-1.5 font-mono text-white w-full sm:w-44" />
+          <button type="button" onclick="openLojaLink('index.html')"
+                  class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 font-extrabold cursor-pointer">
+            Abrir index.html?loja=
+          </button>
           <button type="button" onclick="openLojaLink('app-v2.html')"
                   class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 text-orange-200 border border-orange-400/40 font-extrabold cursor-pointer">
-            Abrir em app-v2.html?loja=
-          </button>
-          <button type="button" onclick="openLojaLink('v2.html')"
-                  class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 font-extrabold cursor-pointer">
-            Abrir em v2.html?loja=
+            Abrir app-v2.html?loja=
           </button>
           <button type="button" onclick="copyLojaLinks()"
                   class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer">
-            Copiar Link
+            Copiar Link PDV
+          </button>
+          <button type="button" onclick="copyLojaTotemLink()"
+                  class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 text-orange-200 font-bold cursor-pointer">
+            Copiar Link Totem
           </button>
           <span id="copyFeedback" class="text-emerald-300 font-bold"></span>
         </div>
@@ -313,8 +373,8 @@
           <p class="text-xs text-slate-500 truncate">Registro: <code class="font-mono">master_registry/{id}</code> + <code class="font-mono">lojas/{id}/pdv/main</code></p>
         </div>
         <div class="flex items-center gap-2 text-xs flex-wrap">
-          <span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-900 font-bold">Com Totem → app-v2.html</span>
-          <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 font-bold">Sem Totem → v2.html</span>
+          <span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-900 font-bold">Com Totem → index.html</span>
+          <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 font-bold">Sem Totem → index.html</span>
         </div>
       </div>
 
@@ -368,8 +428,10 @@
           <span id="tenantsCountLabel" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700">0 loja(s)</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="tenantSearchInput" oninput="renderTenantsList()" type="text" placeholder="Buscar loja por nome, ID ou operador..."
-                 class="field-input w-full sm:w-56 text-xs sm:text-sm bg-slate-50" />
+          <input id="tenantSearchInput" oninput="renderTenantsList()" type="text" placeholder="Buscar loja..."
+                 class="field-input w-full sm:w-44 text-xs sm:text-sm bg-slate-50" />
+          <input id="tenantOperatorFilter" oninput="renderTenantsList()" type="text" placeholder="Operador..."
+                 class="field-input w-full sm:w-32 text-xs sm:text-sm bg-slate-50" />
           <select id="tenantPlanFilter" onchange="renderTenantsList()" class="field-input w-auto text-xs sm:text-sm font-bold bg-slate-50">
             <option value="all">Todos os planos</option>
             <option value="com_totem">Com Totem</option>
@@ -380,6 +442,13 @@
             <option value="ativo">Ativo</option>
             <option value="suspenso">Suspenso</option>
             <option value="bloqueado">Bloqueado</option>
+          </select>
+          <select id="tenantSortSelect" onchange="renderTenantsList()" class="field-input w-auto text-xs sm:text-sm font-bold bg-slate-50">
+            <option value="name">Ordenar: Nome</option>
+            <option value="todaySales">Vendas Hoje</option>
+            <option value="totalSales">Faturamento</option>
+            <option value="status">Status</option>
+            <option value="expiresAt">Vencimento</option>
           </select>
           <button type="button" onclick="exportMasterCSV()" class="btn btn-slate">Exportar CSV</button>
         </div>
@@ -397,8 +466,8 @@
           <p id="detailStoreMeta" class="text-xs text-slate-500 font-mono truncate"></p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <a id="detailOpenTotemLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-orange">Abrir app-v2.html</a>
-          <a id="detailOpenCashLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Abrir v2.html</a>
+          <a id="detailOpenTotemLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-orange">Abrir Totem</a>
+          <a id="detailOpenCashLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Abrir PDV</a>
           <button type="button" onclick="closeTenantDetail()" class="btn btn-ghost">Fechar</button>
         </div>
       </div>
@@ -407,9 +476,15 @@
         <button id="dtab-sales" type="button" onclick="switchDetailTab('sales')" class="tab-btn active">Vendas Recentes</button>
         <button id="dtab-customers" type="button" onclick="switchDetailTab('customers')" class="tab-btn">Clientes (Saldo / Fiado)</button>
         <button id="dtab-stock" type="button" onclick="switchDetailTab('stock')" class="tab-btn">Estoque Crítico</button>
+        <button id="dtab-config" type="button" onclick="switchDetailTab('config')" class="tab-btn">Configurações</button>
       </div>
 
       <div id="detailTabContent" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 max-h-96 overflow-y-auto scroll-thin text-xs sm:text-sm"></div>
+
+      <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200">
+        <button type="button" onclick="resetTenantAdminPassword()" class="btn btn-amber">Resetar senha do admin (1234)</button>
+        <button type="button" onclick="deleteTenant()" class="btn btn-danger">Excluir loja</button>
+      </div>
     </section>
 
     <!-- Log -->
@@ -425,7 +500,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, doc, getDoc, setDoc, onSnapshot
+      getFirestore, collection, doc, getDoc, setDoc, deleteDoc, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
       getAuth,
@@ -446,8 +521,10 @@
 
     const ALLOWED_ADMIN_EMAILS = [];
     const REQUIRE_MASTER_CLAIM = true;
-
+    const RESERVED_TENANT_IDS = ["master_registry", "lojas", "pdv", "main", "config", "admin", "system"];
     const KNOWN_TENANTS_KEY = "franque_food_master_tenants_v1";
+    const DEFAULT_STORE_FILE = "index.html";
+
     const app = initializeApp(DEFAULT_FIREBASE_CONFIG, "master_panel_auth_v1");
     const db = getFirestore(app);
     const auth = getAuth(app);
@@ -457,6 +534,7 @@
     let activeDetailTab = "sales";
     let isAuthorized = false;
     let registryUnsub = null;
+    let confirmCallback = null;
     const storeUnsubs = new Map();
     const registryMeta = new Map();
     const storeDocs = new Map();
@@ -476,6 +554,42 @@
       const day = String(d.getDate()).padStart(2, "0");
       return `${y}-${m}-${day}`;
     }
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function toast(msg, tipo = "ok") {
+      const a = document.getElementById("toastArea");
+      if (!a) return;
+      const el = document.createElement("div");
+      const c = { ok: "bg-emerald-600", err: "bg-rose-600", warn: "bg-amber-600", info: "bg-blue-600" };
+      el.className = "toast-item " + (c[tipo] || c.ok);
+      el.textContent = msg;
+      a.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      confirmCallback = onConfirm;
+      const m = document.getElementById("confirmModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      document.getElementById("confirmBtn").onclick = () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (cb) cb();
+      };
+    }
+
+    window.closeConfirmModal = function() {
+      confirmCallback = null;
+      const m = document.getElementById("confirmModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    };
 
     function showAuthError(msg) {
       const el = document.getElementById("authError");
@@ -500,13 +614,22 @@
       storeDocs.clear();
     }
 
+    function detachStoreListener(id) {
+      const clean = sanitizeTenantId(id);
+      const u = storeUnsubs.get(clean);
+      if (typeof u === "function") u();
+      storeUnsubs.delete(clean);
+      storeDocs.delete(clean);
+      registryMeta.delete(clean);
+    }
+
     function getBaseUrl() {
       const cleanPath = window.location.pathname.replace(/[^/]*$/, "");
       return `${window.location.origin}${cleanPath}`;
     }
 
-    function buildStoreUrl(file, lojaId) {
-      return `${getBaseUrl()}${file}?loja=${encodeURIComponent(lojaId)}`;
+    function buildStoreUrl(file, lojaId, extraParams = "") {
+      return `${getBaseUrl()}${file}?loja=${encodeURIComponent(lojaId)}${extraParams}`;
     }
 
     async function copyTextSafe(text, feedbackEl) {
@@ -538,28 +661,32 @@
     window.updateQuickLinkPreview = function() {
       const id = sanitizeTenantId(document.getElementById("quickLojaInput")?.value) || "franque-food";
       const el = document.getElementById("quickLinkPreview");
-      if (el) el.textContent = buildStoreUrl("app-v2.html", id);
+      if (el) el.textContent = buildStoreUrl(DEFAULT_STORE_FILE, id);
     };
 
     window.updateProvisionLinkPreview = function() {
       const id = sanitizeTenantId(document.getElementById("tenantIdInput")?.value) || "nova-loja";
-      const plan = document.getElementById("tenantPlanSelect")?.value || "com_totem";
-      const file = plan === "sem_totem" ? "v2.html" : "app-v2.html";
       const el = document.getElementById("provisionLinkPreview");
-      if (el) el.textContent = buildStoreUrl(file, id);
+      if (el) el.textContent = buildStoreUrl(DEFAULT_STORE_FILE, id);
     };
 
     window.copyProvisionLink = async function() {
       const id = sanitizeTenantId(document.getElementById("tenantIdInput")?.value) || "nova-loja";
-      const plan = document.getElementById("tenantPlanSelect")?.value || "com_totem";
-      const file = plan === "sem_totem" ? "v2.html" : "app-v2.html";
-      await copyTextSafe(buildStoreUrl(file, id), document.getElementById("copyFeedback"));
+      await copyTextSafe(buildStoreUrl(DEFAULT_STORE_FILE, id), document.getElementById("copyFeedback"));
     };
 
-    window.copyTenantLink = async function(tenantId, planType, btnEl) {
-      const file = planType === "sem_totem" ? "v2.html" : "app-v2.html";
-      const originalText = btnEl?.textContent || "Copiar Link";
-      const copied = await copyTextSafe(buildStoreUrl(file, tenantId), null);
+    window.copyTenantLink = async function(tenantId, _planType, btnEl) {
+      const originalText = btnEl?.textContent || "Copiar Link PDV";
+      const copied = await copyTextSafe(buildStoreUrl(DEFAULT_STORE_FILE, tenantId), null);
+      if (btnEl) {
+        btnEl.textContent = copied ? "Copiado!" : "Falha";
+        setTimeout(() => { btnEl.textContent = originalText; }, 1800);
+      }
+    };
+
+    window.copyTenantTotemLink = async function(tenantId, btnEl) {
+      const originalText = btnEl?.textContent || "Copiar Link Totem";
+      const copied = await copyTextSafe(buildStoreUrl(DEFAULT_STORE_FILE, tenantId, "&modo=totem"), null);
       if (btnEl) {
         btnEl.textContent = copied ? "Copiado!" : "Falha";
         setTimeout(() => { btnEl.textContent = originalText; }, 1800);
@@ -668,12 +795,12 @@
       startRealtimeSync();
     });
 
-    function formatBRL(v) { return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
     function logMaster(msg) {
       const el = document.getElementById("masterLog");
       const time = new Date().toLocaleTimeString("pt-BR");
       if (el) el.textContent = `[${time}] ${msg}\n` + el.textContent;
     }
+
     function setMasterBadge(text, ok = true) {
       const el = document.getElementById("masterCloudStatus");
       if (!el) return;
@@ -682,6 +809,12 @@
         ? "shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40"
         : "shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-200 border border-rose-400/40";
     }
+
+    function updateLastUpdateInfo() {
+      const el = document.getElementById("lastUpdateInfo");
+      if (el) el.textContent = `Última atualização: ${new Date().toLocaleTimeString("pt-BR")}`;
+    }
+
     function sanitizeTenantId(raw) { return String(raw || "").toLowerCase().trim().replace(/[^a-z0-9-]/g, ""); }
     function getSavedIds() {
       try {
@@ -733,7 +866,10 @@
         results.push({
           id, storeName, status, expiresAt, planType,
           activeOperator: extractActiveOperator(data),
-          sales, customers, products, todaySales, totalSales, totalDebt, totalBalance
+          sales, customers, products, todaySales, totalSales, totalDebt, totalBalance,
+          settings: data.settings || {},
+          subscription: sub,
+          cashRegister: data.cashRegister || {}
         });
       }
 
@@ -742,6 +878,7 @@
       renderTenantsList();
       if (activeDetailTenantId) renderTenantDetailContent();
       setMasterBadge("Firestore Tempo Real", true);
+      updateLastUpdateInfo();
     }
 
     function attachStoreListener(lojaId) {
@@ -797,9 +934,9 @@
 
     window.syncAllTenants = async function(rehydrateRegistry = true) {
       if (!isAuthorized || !auth.currentUser) return;
-      if (rehydrateRegistry || !registryUnsub) {
+      if (!registryUnsub) {
         startRealtimeSync();
-        logMaster("Sincronização em tempo real reiniciada.");
+        logMaster("Sincronização em tempo real iniciada.");
         return;
       }
       const ids = [...new Set([...getSavedIds(), ...registryMeta.keys()])];
@@ -809,6 +946,12 @@
           storeDocs.set(id, snap.exists() ? snap.data() : {});
         } catch (err) {
           logMaster(`Falha ao reidratar "${id}": ${err.message}`);
+        }
+        if (rehydrateRegistry) {
+          try {
+            const snapR = await getDoc(doc(db, "master_registry", id));
+            if (snapR.exists()) registryMeta.set(id, snapR.data() || {});
+          } catch {}
         }
       }
       rebuildTenantsCache();
@@ -822,10 +965,17 @@
       const id = sanitizeTenantId(document.getElementById("quickLojaInput").value) || "franque-food";
       window.open(buildStoreUrl(file, id), "_blank", "noopener,noreferrer");
     };
+
     window.copyLojaLinks = async function() {
       if (!isAuthorized) return;
       const id = sanitizeTenantId(document.getElementById("quickLojaInput").value) || "franque-food";
-      await copyTextSafe(buildStoreUrl("app-v2.html", id), document.getElementById("copyFeedback"));
+      await copyTextSafe(buildStoreUrl(DEFAULT_STORE_FILE, id), document.getElementById("copyFeedback"));
+    };
+
+    window.copyLojaTotemLink = async function() {
+      if (!isAuthorized) return;
+      const id = sanitizeTenantId(document.getElementById("quickLojaInput").value) || "franque-food";
+      await copyTextSafe(buildStoreUrl(DEFAULT_STORE_FILE, id, "&modo=totem"), document.getElementById("copyFeedback"));
     };
 
     window.clearTenantForm = function() {
@@ -834,6 +984,7 @@
       document.getElementById("tenantStatusSelect").value = "ativo";
       updateProvisionLinkPreview();
     };
+
     window.editTenantForm = function(tenantId) {
       if (!isAuthorized) return;
       const item = tenantsCache.find(t => t.id === tenantId);
@@ -846,29 +997,42 @@
       updateProvisionLinkPreview();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
-    window.setTenantPlanQuick = async function(tenantId, planType) {
+
+    window.setTenantPlanQuick = function(tenantId, planType) {
       if (!isAuthorized || !auth.currentUser) return;
-      const updatedAt = new Date().toISOString();
-      try {
-        await setDoc(doc(db, "lojas", tenantId, "pdv", "main"), { subscription: { planType, totemEnabled: planType === "com_totem" }, updatedAt }, { merge: true });
-        await setDoc(doc(db, "master_registry", tenantId), { planType, updatedAt }, { merge: true });
-        logMaster(`Plano de "${tenantId}" atualizado para ${planType}.`);
-      } catch (err) { alert("Erro: " + err.message); }
+      openConfirmModal(
+        "Alterar plano",
+        `Alterar o plano de "${tenantId}" para ${planType === "com_totem" ? "Com Totem" : "Sem Totem"}?`,
+        async () => {
+          const updatedAt = new Date().toISOString();
+          try {
+            await setDoc(doc(db, "lojas", tenantId, "pdv", "main"), { subscription: { planType, totemEnabled: planType === "com_totem" }, updatedAt }, { merge: true });
+            await setDoc(doc(db, "master_registry", tenantId), { planType, updatedAt }, { merge: true });
+            logMaster(`Plano de "${tenantId}" atualizado para ${planType}.`);
+            toast(`Plano de ${tenantId} atualizado`);
+          } catch (err) { toast("Erro ao alterar plano: " + err.message, "err"); }
+        }
+      );
     };
-    window.toggleTenantStatusQuick = async function(tenantId, currentStatus) {
+
+    window.toggleTenantStatusQuick = function(tenantId, currentStatus) {
       if (!isAuthorized || !auth.currentUser) return;
       const nextStatus = currentStatus === "ativo" ? "suspenso" : "ativo";
-      if (!confirm(`Deseja alterar o status de "${tenantId}" para "${nextStatus}"?`)) {
-        renderTenantsList();
-        return;
-      }
-      const updatedAt = new Date().toISOString();
-      try {
-        await setDoc(doc(db, "lojas", tenantId, "pdv", "main"), { subscription: { status: nextStatus }, updatedAt }, { merge: true });
-        await setDoc(doc(db, "master_registry", tenantId), { status: nextStatus, updatedAt }, { merge: true });
-        logMaster(`Status de "${tenantId}" alterado para "${nextStatus}".`);
-      } catch (err) { alert("Erro: " + err.message); }
+      openConfirmModal(
+        "Alterar status",
+        `Deseja alterar o status de "${tenantId}" para "${nextStatus}"?`,
+        async () => {
+          const updatedAt = new Date().toISOString();
+          try {
+            await setDoc(doc(db, "lojas", tenantId, "pdv", "main"), { subscription: { status: nextStatus }, updatedAt }, { merge: true });
+            await setDoc(doc(db, "master_registry", tenantId), { status: nextStatus, updatedAt }, { merge: true });
+            logMaster(`Status de "${tenantId}" alterado para "${nextStatus}".`);
+            toast(`Status de ${tenantId} alterado para ${nextStatus}`);
+          } catch (err) { toast("Erro ao alterar status: " + err.message, "err"); }
+        }
+      );
     };
+
     window.saveTenantConfig = async function(event) {
       event.preventDefault();
       if (!isAuthorized || !auth.currentUser) return;
@@ -878,7 +1042,8 @@
       const status = document.getElementById("tenantStatusSelect").value;
       const expiresAt = document.getElementById("tenantExpiresInput").value || "";
       const updatedAt = new Date().toISOString();
-      if (!tenantId) return alert("Informe um ID de loja válido.");
+      if (!tenantId) return toast("Informe um ID de loja válido.", "err");
+      if (RESERVED_TENANT_IDS.includes(tenantId)) return toast(`O ID "${tenantId}" é reservado. Escolha outro.`, "err");
       try {
         await setDoc(doc(db, "lojas", tenantId, "pdv", "main"), {
           settings: { storeName },
@@ -891,7 +1056,63 @@
         const ids = getSavedIds(); ids.push(tenantId); saveIds(ids);
         attachStoreListener(tenantId);
         logMaster(`Loja "${tenantId}" provisionada e registrada.`);
-      } catch (err) { alert("Erro: " + err.message); }
+        toast(`Loja ${tenantId} salva com sucesso`);
+      } catch (err) { toast("Erro ao salvar: " + err.message, "err"); }
+    };
+
+    window.resetTenantAdminPassword = function() {
+      if (!isAuthorized || !activeDetailTenantId) return;
+      const id = activeDetailTenantId;
+      openConfirmModal(
+        "Resetar senha do admin",
+        `Resetar a senha do modo Caixa da loja "${id}" para "1234"? O admin da loja precisará trocar no próximo acesso.`,
+        async () => {
+          try {
+            const legacyHash = "h_" + (() => {
+              let h = 2166136261;
+              const s = "ff_pin_1234_cantina";
+              for (let i = 0; i < s.length; i++) {
+                h ^= s.charCodeAt(i);
+                h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+              }
+              return (h >>> 0).toString(16);
+            })();
+            await setDoc(doc(db, "lojas", id, "pdv", "main"), {
+              settings: { adminPasswordHash: legacyHash },
+              updatedAt: new Date().toISOString()
+            }, { merge: true });
+            logMaster(`Senha do admin de "${id}" resetada para 1234.`);
+            toast(`Senha de ${id} resetada para 1234`);
+          } catch (err) { toast("Erro ao resetar senha: " + err.message, "err"); }
+        }
+      );
+    };
+
+    window.deleteTenant = function() {
+      if (!isAuthorized || !activeDetailTenantId) return;
+      const id = activeDetailTenantId;
+      openConfirmModal(
+        "Excluir loja",
+        `Excluir a loja "${id}"? Isso apaga o registro master_registry e o documento lojas/${id}/pdv/main. Não pode ser desfeito.`,
+        async () => {
+          openConfirmModal(
+            "Confirmar exclusão",
+            `Tem certeza absoluta? A loja "${id}" e todos os dados (vendas, clientes, produtos) serão apagados.`,
+            async () => {
+              try {
+                await deleteDoc(doc(db, "lojas", id, "pdv", "main"));
+                await deleteDoc(doc(db, "master_registry", id));
+                detachStoreListener(id);
+                saveIds(getSavedIds().filter(x => x !== id));
+                closeTenantDetail();
+                rebuildTenantsCache();
+                logMaster(`Loja "${id}" excluída.`);
+                toast(`Loja ${id} excluída`);
+              } catch (err) { toast("Erro ao excluir: " + err.message, "err"); }
+            }
+          );
+        }
+      );
     };
 
     function renderSummaryKPIs() {
@@ -907,13 +1128,24 @@
 
     function getFilteredTenants() {
       const q = (document.getElementById("tenantSearchInput")?.value || "").trim().toLowerCase();
+      const op = (document.getElementById("tenantOperatorFilter")?.value || "").trim().toLowerCase();
       const plan = document.getElementById("tenantPlanFilter")?.value || "all";
       const status = document.getElementById("tenantStatusFilter")?.value || "all";
-      return tenantsCache.filter(t =>
+      const sort = document.getElementById("tenantSortSelect")?.value || "name";
+      let list = tenantsCache.filter(t =>
         (plan === "all" || t.planType === plan)
         && (status === "all" || t.status === status)
         && (!q || t.storeName.toLowerCase().includes(q) || t.id.toLowerCase().includes(q) || t.activeOperator.toLowerCase().includes(q))
+        && (!op || t.activeOperator.toLowerCase().includes(op))
       );
+      list.sort((a, b) => {
+        if (sort === "todaySales") return b.todaySales - a.todaySales;
+        if (sort === "totalSales") return b.totalSales - a.totalSales;
+        if (sort === "status") return String(a.status).localeCompare(String(b.status));
+        if (sort === "expiresAt") return String(a.expiresAt || "9999").localeCompare(String(b.expiresAt || "9999"));
+        return a.storeName.localeCompare(b.storeName, "pt-BR");
+      });
+      return list;
     }
 
     window.renderTenantsList = function() {
@@ -951,9 +1183,10 @@
               <button type="button" onclick="toggleTenantStatusQuick('${safeId}', '${escapeHtml(t.status)}')" class="btn btn-amber">${t.status === "ativo" ? "Suspender" : "Ativar"}</button>
               <button type="button" onclick="openTenantDetail('${safeId}')" class="btn btn-indigo">Detalhes</button>
               <button type="button" onclick="editTenantForm('${safeId}')" class="btn btn-slate">Editar</button>
-              <button type="button" onclick="copyTenantLink('${safeId}', '${escapeHtml(t.planType)}', this)" class="btn btn-ghost">Copiar Link</button>
-              <a href="./app-v2.html?loja=${encodeURIComponent(t.id)}" target="_blank" rel="noopener noreferrer" class="btn btn-orange">Totem</a>
-              <a href="./v2.html?loja=${encodeURIComponent(t.id)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Caixa</a>
+              <button type="button" onclick="copyTenantLink('${safeId}', '${escapeHtml(t.planType)}', this)" class="btn btn-ghost">Copiar Link PDV</button>
+              <button type="button" onclick="copyTenantTotemLink('${safeId}', this)" class="btn btn-amber">Copiar Totem</button>
+              <a href="./${DEFAULT_STORE_FILE}?loja=${encodeURIComponent(t.id)}&modo=totem" target="_blank" rel="noopener noreferrer" class="btn btn-orange">Totem</a>
+              <a href="./${DEFAULT_STORE_FILE}?loja=${encodeURIComponent(t.id)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">PDV</a>
             </div>
           </div>
         `;
@@ -964,11 +1197,9 @@
     window.closeTenantDetail = function() { activeDetailTenantId = null; document.getElementById("tenantDetailPanel")?.classList.add("hidden"); };
     window.switchDetailTab = function(tab) {
       activeDetailTab = tab;
-      ["sales","customers","stock"].forEach(t => {
+      ["sales","customers","stock","config"].forEach(t => {
         const btn = document.getElementById(`dtab-${t}`);
-        if (btn) {
-          btn.classList.toggle("active", t === tab);
-        }
+        if (btn) btn.classList.toggle("active", t === tab);
       });
       renderTenantDetailContent();
     };
@@ -977,8 +1208,8 @@
       if (!t) return;
       document.getElementById("detailStoreTitle").textContent = t.storeName;
       document.getElementById("detailStoreMeta").textContent = `${t.id} • Operador: ${t.activeOperator} • ${t.sales.length} vendas • ${t.customers.length} clientes • Fiado: ${formatBRL(t.totalDebt)}`;
-      document.getElementById("detailOpenTotemLink").href = `./app-v2.html?loja=${encodeURIComponent(t.id)}`;
-      document.getElementById("detailOpenCashLink").href = `./v2.html?loja=${encodeURIComponent(t.id)}`;
+      document.getElementById("detailOpenTotemLink").href = `./${DEFAULT_STORE_FILE}?loja=${encodeURIComponent(t.id)}&modo=totem`;
+      document.getElementById("detailOpenCashLink").href = `./${DEFAULT_STORE_FILE}?loja=${encodeURIComponent(t.id)}`;
       const box = document.getElementById("detailTabContent");
       if (activeDetailTab === "sales") {
         const recent = [...t.sales]
@@ -987,9 +1218,11 @@
         box.innerHTML = recent.length === 0 ? `<p class="text-slate-400 text-center py-6">Nenhuma venda registrada.</p>` : `<table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 text-xs text-slate-500"><th class="py-2 pr-2">Data</th><th class="py-2 px-2">Cliente</th><th class="py-2 px-2">Pagamento</th><th class="py-2 pl-2 text-right">Total</th></tr></thead><tbody class="divide-y divide-slate-200">${recent.map(s => `<tr><td class="py-2 pr-2 text-xs">${escapeHtml(s.dateStr || "-")}</td><td class="py-2 px-2 font-bold">${escapeHtml(s.customerName || "Avulso")}</td><td class="py-2 px-2 text-xs">${escapeHtml(s.method || "-")}</td><td class="py-2 pl-2 text-right font-extrabold text-emerald-700 tabular-nums">${formatBRL(s.total)}</td></tr>`).join("")}</tbody></table>`;
       } else if (activeDetailTab === "customers") {
         box.innerHTML = t.customers.length === 0 ? `<p class="text-slate-400 text-center py-6">Nenhum cliente cadastrado.</p>` : `<div class="divide-y divide-slate-200">${t.customers.map(c => `<div class="py-2.5 flex flex-wrap items-center justify-between gap-2"><div><span class="font-bold">${escapeHtml(c.name)}</span> <span class="text-xs font-mono text-slate-500">(${escapeHtml(c.accountCode || "-")})</span></div><div class="text-xs font-extrabold flex gap-3 tabular-nums"><span class="text-emerald-700">Saldo: ${formatBRL(c.balance)}</span><span class="text-orange-700">Fiado: ${formatBRL(c.debt || 0)}</span></div></div>`).join("")}</div>`;
-      } else {
+      } else if (activeDetailTab === "stock") {
         const sorted = [...t.products].sort((a,b) => Number(a.stock||0) - Number(b.stock||0));
-        box.innerHTML = sorted.length === 0 ? `<p class="text-slate-400 text-center py-6">Nenhum produto cadastrado.</p>` : `<div class="divide-y divide-slate-200">${sorted.map(p => `<div class="py-2 flex justify-between"><span class="font-bold">${p.emoji ? escapeHtml(p.emoji) + " " : ""}${escapeHtml(p.name)}</span><span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-200 tabular-nums">${Number(p.stock||0)} un.</span></div>`).join("")}</div>`;
+        box.innerHTML = sorted.length === 0 ? `<p class="text-slate-400 text-center py-6">Nenhum produto cadastrado.</p>` : `<div class="divide-y divide-slate-200">${sorted.map(p => `<div class="py-2 flex justify-between"><span class="font-bold">${p.emoji ? escapeHtml(p.emoji) + " " : ""}${escapeHtml(p.name)}</span><span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${Number(p.stock||0) <= 5 ? "bg-rose-100 text-rose-800" : "bg-slate-200"} tabular-nums">${Number(p.stock||0)} un.</span></div>`).join("")}</div>`;
+      } else {
+        box.innerHTML = `<div class="space-y-3 text-xs"><div><div class="font-bold text-slate-500 uppercase text-[10px] mb-1">Settings</div><pre class="bg-white border border-slate-200 rounded-xl p-2.5 overflow-x-auto">${escapeHtml(JSON.stringify(t.settings, null, 2))}</pre></div><div><div class="font-bold text-slate-500 uppercase text-[10px] mb-1">Subscription</div><pre class="bg-white border border-slate-200 rounded-xl p-2.5 overflow-x-auto">${escapeHtml(JSON.stringify(t.subscription, null, 2))}</pre></div><div><div class="font-bold text-slate-500 uppercase text-[10px] mb-1">Cash Register</div><pre class="bg-white border border-slate-200 rounded-xl p-2.5 overflow-x-auto">${escapeHtml(JSON.stringify(t.cashRegister, null, 2))}</pre></div></div>`;
       }
     }
     window.exportMasterCSV = function() {
@@ -999,6 +1232,7 @@
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a"); a.href = url; a.download = `master-lojas-${getLocalDateISO()}.csv`; a.click(); URL.revokeObjectURL(url);
+      toast("CSV exportado");
     };
   </script>
 </body>
